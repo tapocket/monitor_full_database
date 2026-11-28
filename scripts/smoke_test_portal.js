@@ -325,6 +325,11 @@ if (!html.includes('id="btnLabNativeFullscreen1to1"') || !html.includes('id="div
   console.error('CI_SMOKE_FAIL: Wave 34 feature check failed');
   process.exit(1);
 }
+// 23. Verify Wave 40 Cable Bandwidth Calculator & Recent Monitors Strip
+if (!html.includes('id="divCableBandwidthCalc"') || !html.includes('id="divRecentMonitorsStrip"')) {
+  console.error('CI_SMOKE_FAIL: Wave 40 feature check failed');
+  process.exit(1);
+}
 console.log(
   `CI_SMOKE_PASS! EXIT: 0 | zeroCDN=true | catalog=${DB.catalog.length} | openModal_ms=${t1 - t0} | finderCnt=${finderCnt} | compareSize=${compareIds.size} | priceHistoryModels=${phCount} | pvzMode=${pvzOk}`
 );

@@ -1,13 +1,13 @@
 # 🖥️ monitor_full_database
 
-![Модели](https://img.shields.io/badge/Моделей-2%20710-005fb8?style=for-the-badge)
-![Бренды](https://img.shields.io/badge/Брендов-85-0f7b0f?style=for-the-badge)
+![Модели](https://img.shields.io/badge/Моделей-2%20745-005fb8?style=for-the-badge)
+![Бренды](https://img.shields.io/badge/Брендов-80-0f7b0f?style=for-the-badge)
 ![Excel](https://img.shields.io/badge/Excel-18%20вкладок%20%7C%200%20ошибок-1d4ed8?style=for-the-badge)
 ![HTML Portal](https://img.shields.io/badge/HTML%20Портал-Zero--CDN%20WinUI%203%20PWA-334155?style=for-the-badge)
 ![Static API](https://img.shields.io/badge/JSON%20API-api%2Fv1%2F-7c3aed?style=for-the-badge)
 ![CI](https://img.shields.io/badge/CI%20%2B%20Smoke%20Test-Passing-16a34a?style=for-the-badge)
 
-Открытая инженерная база мониторов (**2 710 моделей**, **85 брендов**, 361 OLED, 235 Mini-LED) с единым источником истины (`database_master.json`), книгой Excel на **18 вкладок** (0 ошибок формул), плоской выгрузкой CSV (**30 столбцов**), полностью автономным веб-порталом в стиле **WinUI 3 / Fluent Design 2** (Zero-CDN), статическим **JSON API (`api/v1/`)**, **Тест-Лабораторией и Режимом ПВЗ**, CI/CD на GitHub Actions и **Telegram-ботом** подбора.
+Открытая инженерная база мониторов (**2 745 моделей**, **80 брендов**, 367 OLED, 236 Mini-LED) с единым источником истины (`database_master.json`), книгой Excel на **18 вкладок** (0 ошибок формул), плоской выгрузкой CSV (**30 столбцов**), полностью автономным веб-порталом в стиле **WinUI 3 / Fluent Design 2** (Zero-CDN), статическим **JSON API (`api/v1/`)**, **Тест-Лабораторией и Режимом ПВЗ**, CI/CD на GitHub Actions и **Telegram-ботом** подбора.
 
 🌐 **Живой портал (GitHub Pages):** https://tapocket.github.io/monitor_full_database/
 
@@ -52,7 +52,7 @@
 | `api/v1/miniled.json` | Компактный каталог всех **235 Mini-LED**-моделей |
 | `api/v1/market_rf.json` | Витрина **«Рынок РФ»** (53 модели) |
 | `api/v1/flagships.json` | Витрина **«Флагманы»** (41 модель) |
-| `api/v1/brands.json` | Список всех **85 брендов** |
+| `api/v1/brands.json` | Список всех **80 брендов** |
 | `api/v1/monitors.json` | Полный каталог всех 2 710 моделей |
 
 **Пример в JavaScript / Discord-боте:**
@@ -72,7 +72,7 @@ print(f"OLED в базе: {len(oleds)}")
 
 ## 🤖 Telegram-бот (`bot/telegram_bot.py`)
 
-* Пошаговый кнопочный подбор и команды: `/find`, `/pick` (подбор дня), `/truehdr [бюджет]`, `/oled [бюджет]`, `/miniled [бюджет]`, `/drops` (скидки РФ по истории цен), `/digest` (еженедельный дайджест новинок и скидок), `/model`, `/compare A vs B`, `/pvz <бренд>` (сервисные меню 47 брендов), `/alert`, `/myalerts`, `/delalert`.
+* Пошаговый кнопочный подбор и команды: `/find`, `/pick` (подбор дня), `/truehdr [бюджет]`, `/oled [дюймы] [бюджет]`, `/miniled [дюймы] [бюджет]`, `/drops` (скидки РФ по истории цен), `/digest` (еженедельный дайджест новинок и скидок), `/model`, `/compare A vs B`, `/pvz <бренд>` (сервисные меню 47 брендов), `/alert`, `/myalerts`, `/delalert`.
 * **Inline-режим** (`@имя_бота <модель>`): отправка карточек мониторов в любые чаты Telegram с кнопками портала, ПВЗ и магазинов.
 * Автоматическая загрузка токена из локального `bot/.env` (`TELEGRAM_BOT_TOKEN=...`, файл исключён из Git).
 

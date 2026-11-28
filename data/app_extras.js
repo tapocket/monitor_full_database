@@ -3533,6 +3533,7 @@ updated++;
 });
 const badge = document.getElementById("lblCustomDutyBadge");
 if (badge) badge.textContent = `(активно: EUR=${eurRate} ₽, порог ${thresholdEur} €, ставка ${dutyPct}%)`;
+if (document.getElementById("chkCatDirectRfFirst") && !window.__wiredDirectRfFirst) { window.__wiredDirectRfFirst = true; document.getElementById("chkCatDirectRfFirst").addEventListener("change", () => { if (typeof renderCatalog === "function") renderCatalog(1); }); if (document.getElementById("chkCatWorkMac")) document.getElementById("chkCatWorkMac").addEventListener("change", () => { if (typeof renderCatalog === "function") renderCatalog(1); }); if (document.getElementById("chkCatOnlyPriced")) document.getElementById("chkCatOnlyPriced").addEventListener("change", () => { if (typeof renderCatalog === "function") renderCatalog(1); }); }
 if (typeof renderCatalog === "function") renderCatalog();
 if (typeof renderFinder === "function") renderFinder();
 return updated;

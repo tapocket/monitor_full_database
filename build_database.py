@@ -1198,6 +1198,7 @@ def build_static_api(master: dict, outdir: str) -> None:
 
     oled_rows = [compact(m) for m in cat if "oled" in (str(m.get("ptype", "")) + " " + str(m.get("model", ""))).lower()]
     miniled_rows = [compact(m) for m in cat if "mini-led" in str(m.get("ptype", "")).lower() or "miniled" in str(m.get("ptype", "")).lower()]
+    true_hdr_rows = [compact(m) for m in cat if "oled" in str(m.get("ptype", "")).lower() or (isinstance(m.get("zones"), (int, float)) and m["zones"] >= 300)]
     brands = sorted({m.get("brand_canonical") or m.get("brand") or "" for m in cat if m.get("brand")})
 
     summary = {
@@ -1211,12 +1212,15 @@ def build_static_api(master: dict, outdir: str) -> None:
             "lcd": len(cat) - len(oled_rows) - len(miniled_rows),
             "market_rf": len(master.get("market_rf", [])),
             "flagships": len(master.get("flagships", [])),
+            "direct_rf_cards": sum(1 for r in cat if has_direct_rf_card(r)),
+            "true_hdr": len(true_hdr_rows),
         },
         "rates": master.get("meta", {}).get("rates", {}),
         "endpoints": {
             "summary": "api/v1/summary.json",
             "oled": "api/v1/oled.json",
             "miniled": "api/v1/miniled.json",
+            "true_hdr": "api/v1/true_hdr.json",
             "market_rf": "api/v1/market_rf.json",
             "flagships": "api/v1/flagships.json",
             "brands": "api/v1/brands.json",
@@ -1231,11 +1235,105 @@ def build_static_api(master: dict, outdir: str) -> None:
     dump_j("summary.json", summary)
     dump_j("oled.json", oled_rows)
     dump_j("miniled.json", miniled_rows)
+    dump_j("true_hdr.json", true_hdr_rows)
     dump_j("market_rf.json", master.get("market_rf", []))
     dump_j("flagships.json", master.get("flagships", []))
     dump_j("brands.json", {"count": len(brands), "brands": brands})
     print(f"[API]  Built static JSON API in {api_dir} (summary, oled={len(oled_rows)}, miniled={len(miniled_rows)}, market_rf, flagships, brands)")
 
+
+
+
+
+DIRECT_RF_STORE_RE = re.compile(
+    r"(dns-shop\.ru/product/|citilink\.ru/product/|ozon\.ru/product/|"
+    r"market\.yandex\.ru/(product|card)/|wildberries\.ru/catalog/\d+/detail|"
+    r"regard\.ru/product/|onlinetrade\.ru/catalogue/.+-p\d+\.html|"
+    r"mvideo\.ru/products/|eldorado\.ru/cat/detail/)",
+    re.I,
+)
+
+
+def has_direct_rf_card(r: dict) -> bool:
+    return any(
+        isinstance(s, dict) and DIRECT_RF_STORE_RE.search(str(s.get("url") or ""))
+        for s in (r.get("stores") or [])
+    )
+
+
+def build_og_cover_png(master: dict, out_dir: str) -> None:
+    """Auto-regenerate minimalist WinUI 3 og-cover.png (1200x630) with live counts if Pillow is installed."""
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        return
+    cat = master.get("catalog") or []
+    n_models = f"{len(cat):,}".replace(",", " ")
+    n_brands = len({r.get("brand_canonical") or r.get("brand") for r in cat if r.get("brand")})
+    n_oled = sum(1 for r in cat if "oled" in str(r.get("ptype") or "").lower())
+    n_mled = sum(1 for r in cat if "mini-led" in str(r.get("ptype") or "").lower() or "miniled" in str(r.get("ptype") or "").lower())
+    n_direct = sum(1 for r in cat if has_direct_rf_card(r))
+
+    def load_f(sz, bold=False):
+        for p in (
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        ):
+            if os.path.isfile(p):
+                return ImageFont.truetype(p, sz)
+        return ImageFont.load_default()
+
+    W, H = 1200, 630
+    img = Image.new("RGB", (W, H), "#202020")
+    dr = ImageDraw.Draw(img)
+    for x in range(0, W, 60): dr.line([(x, 0), (x, H)], fill="#262626", width=1)
+    for y in range(0, H, 60): dr.line([(0, y), (W, y)], fill="#262626", width=1)
+    dr.rounded_rectangle([56, 56, W - 56, H - 56], radius=18, fill="#2c2c2c", outline="#3d3d3d", width=2)
+    dr.rounded_rectangle([96, 98, 495, 138], radius=10, fill="#252525", outline="#60cdff", width=2)
+    dr.text((118, 108), "OPEN ZERO-CDN WINUI 3 PORTAL • 2026", font=load_f(16, True), fill="#60cdff")
+    dr.text((96, 166), "monitor_full_database", font=load_f(56, True), fill="#f3f3f3")
+    dr.text((96, 244), "База мониторов: замеры, цены РФ, 7 разделов и 26 HiDPI-тестов", font=load_f(23, False), fill="#a6a6a6")
+    kpis = [
+        (n_models, f"Моделей ({n_brands} брендов)"),
+        (str(n_oled), "OLED / QD-OLED"),
+        (str(n_mled), "Mini-LED FALD"),
+        (f"{n_direct}+", "Прямых карточек РФ"),
+        ("26", "HiDPI-тестов"),
+    ]
+    kx = 96
+    for val, lbl in kpis:
+        dr.rounded_rectangle([kx, 326, kx + 190, 444], radius=14, fill="#252525", outline="#3d3d3d", width=2)
+        dr.text((kx + 20, 344), val, font=load_f(36, True), fill="#60cdff")
+        dr.text((kx + 20, 396), lbl, font=load_f(15, False), fill="#d0d0d0")
+        kx += 204
+    dr.text((96, 504), "tapocket.github.io/monitor_full_database/", font=load_f(22, True), fill="#e2e8f0")
+    dr.text((96, 536), "Таблица «МАНИТОРЫ» (автор Гоша) • YouTube-канал «Джун» • TFTCentral • RTINGS", font=load_f(15, False), fill="#64748b")
+    img.save(os.path.join(out_dir, "og-cover.png"), "PNG", optimize=True)
+    print(f"[OG]   Updated og-cover.png ({n_models} models, {n_oled} OLED, {n_direct}+ direct RF cards)")
+
+
+def sync_readme_stats(master: dict, out_dir: str) -> None:
+    """Keep README.md model/brand/OLED/Mini-LED counters synced with database_master.json."""
+    rm_path = os.path.join(out_dir, "README.md")
+    if not os.path.isfile(rm_path):
+        return
+    cat = master.get("catalog") or []
+    n_models = len(cat)
+    n_brands = len({r.get("brand_canonical") or r.get("brand") for r in cat if r.get("brand")})
+    n_oled = sum(1 for r in cat if "oled" in str(r.get("ptype") or "").lower())
+    n_mled = sum(1 for r in cat if "mini-led" in str(r.get("ptype") or "").lower() or "miniled" in str(r.get("ptype") or "").lower())
+    n_fmt = f"{n_models:,}".replace(",", " ")
+    n_url = n_fmt.replace(" ", "%20")
+    with open(rm_path, "r", encoding="utf-8") as fp:
+        rm = fp.read()
+    rm = re.sub(r"Моделей-\d+(?:%20\d+)?-005fb8", f"Моделей-{n_url}-005fb8", rm)
+    rm = re.sub(r"Брендов-\d+-0f7b0f", f"Брендов-{n_brands}-0f7b0f", rm)
+    rm = re.sub(r"\*\*\d[\d\s]*моделей\*\*", f"**{n_fmt} моделей**", rm)
+    rm = re.sub(r"\*\*\d+\s*брендов\*\*", f"**{n_brands} брендов**", rm)
+    rm = re.sub(r"\d+\s+OLED,\s+\d+\s+Mini-LED", f"{n_oled} OLED, {n_mled} Mini-LED", rm)
+    with open(rm_path, "w", encoding="utf-8") as fp:
+        fp.write(rm)
+    print(f"[README] Synced counters: {n_models} models, {n_brands} brands, {n_oled} OLED, {n_mled} Mini-LED")
 
 
 def build_seo_landing_pages(master: dict, out_dir: str) -> None:
@@ -1247,7 +1345,7 @@ def build_seo_landing_pages(master: dict, out_dir: str) -> None:
 
     def sort_key(r):
         t = tier_rank.get(str(r.get("tier") or "").split()[0], 9)
-        has_direct = 0 if any(isinstance(s, dict) and "/product/" in str(s.get("url", "")) for s in (r.get("stores") or [])) else 1
+        has_direct = 0 if has_direct_rf_card(r) else 1
         return (t, has_direct, int(r.get("hand") or 9999999))
 
     pages = [
@@ -1308,6 +1406,23 @@ def build_seo_landing_pages(master: dict, out_dir: str) -> None:
             sorted([r for r in cat if 26.5 <= float(r.get("diag") or 0) <= 27.5 and "2560" in str(r.get("res") or "") and int(r.get("hand") or 0) > 0], key=sort_key)[:25],
         ),
         (
+            "true-hdr",
+            "Лучшие мониторы с настоящим HDR (OLED и Mini-LED FALD) 2026 — цены РФ",
+            "Топ-25 мониторов с реальным аппаратным HDR (OLED с попиксельным затемнением и Mini-LED от 300 зон FALD), без псевдо-HDR400, с ценами РФ и прямыми ссылками.",
+            f"{base_url}/#hdr=1&rf=1",
+            sorted(
+                [
+                    r for r in cat
+                    if (
+                        "oled" in str(r.get("ptype") or "").lower()
+                        or (isinstance(r.get("zones"), (int, float)) and r["zones"] >= 300)
+                    )
+                    and int(r.get("hand") or 0) > 0
+                ],
+                key=sort_key,
+            )[:25],
+        ),
+        (
             "tests",
             "Онлайн-тест монитора на битые пиксели, засветы, UFO и HDR (26 HiDPI-стендов)",
             "Бесплатный офлайн-набор из 26 HiDPI-тестов для проверки монитора в ПВЗ и дома: битые пиксели, IPS Glow, 9-зонный тинт, UFO Ghosting, VRR Flicker и резкость 1:1.",
@@ -1335,16 +1450,23 @@ def build_seo_landing_pages(master: dict, out_dir: str) -> None:
                 nm = _html.escape(f"{r.get('brand', '')} {r.get('model', '')}".strip())
                 spec = _html.escape(f"{r.get('diag', '')}″ • {r.get('res', '')} • {r.get('hz', '')} Гц")
                 pan = _html.escape(str(r.get("ptype") or ""))
-                pr = f"{int(r.get('hand') or 0):,}".replace(",", " ") + " ₽"
+                pr = (f"{int(r.get('hand') or 0):,}".replace(",", " ") + " ₽") if int(r.get("hand") or 0) > 0 else "Уточняется"
                 tier = _html.escape(str(r.get("tier") or ""))
                 mdl_link = f"{base_url}/#model={r.get('id')}"
+                direct_btns = []
+                for s in (r.get("stores") or []):
+                    if isinstance(s, dict) and any(p in str(s.get("url", "")) for p in ("/product/", "/card/", "/catalogue/")):
+                        snm = _html.escape(str(s.get("name") or "Магазин").replace("🛒 ", ""))
+                        surl = _html.escape(str(s.get("url") or ""))
+                        direct_btns.append(f"<a href='{surl}' target='_blank' rel='noopener' style='display:inline-block;padding:2px 7px;border-radius:6px;border:1px solid var(--b);margin:1px 3px 1px 0;font-size:12px;'>{snm}</a>")
+                st_cell = "".join(direct_btns[:2]) if direct_btns else f"<a href='{mdl_link}' style='font-size:12px;'>Паспорт →</a>"
                 trs.append(
                     f"<tr><td>{idx}</td><td><a href='{mdl_link}'><strong>{nm}</strong></a></td>"
-                    f"<td>{tier}</td><td>{spec}</td><td>{pan}</td><td><strong>{pr}</strong></td></tr>"
+                    f"<td>{tier}</td><td>{spec}</td><td>{pan}</td><td><strong>{pr}</strong></td><td>{st_cell}</td></tr>"
                 )
             rows_html = (
                 "<div class='tbl-wrap'><table><thead><tr><th>#</th><th>Модель</th><th>Тир</th>"
-                "<th>Экран</th><th>Матрица</th><th>Цена «на руки»</th></tr></thead><tbody>"
+                "<th>Экран</th><th>Матрица</th><th>Цена «на руки»</th><th>Магазины РФ</th></tr></thead><tbody>"
                 + "".join(trs) + "</tbody></table></div>"
             )
         else:
@@ -1357,6 +1479,27 @@ def build_seo_landing_pages(master: dict, out_dir: str) -> None:
                 "</div>"
             )
 
+        ld_items = [
+            {
+                "@type": "ListItem",
+                "position": idx,
+                "name": f"{r.get('brand', '')} {r.get('model', '')}".strip(),
+                "url": f"{base_url}/#model={r.get('id')}",
+            }
+            for idx, r in enumerate(items[:15], 1)
+        ]
+        ld_json_str = json.dumps(
+            {
+                "@context": "https://schema.org",
+                "@type": "ItemList" if ld_items else "WebPage",
+                "name": title,
+                "url": canon,
+                "description": desc,
+                **({"numberOfItems": len(ld_items), "itemListElement": ld_items} if ld_items else {}),
+            },
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
         page_html = f"""<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -1366,40 +1509,26 @@ def build_seo_landing_pages(master: dict, out_dir: str) -> None:
   <meta name="description" content="{_html.escape(desc)}" />
   <meta name="yandex-distribution-verification" content="xkr6xrfzbxub7md6" />
   <link rel="canonical" href="{canon}" />
+  <script type="application/ld+json">{ld_json_str}</script>
   <link rel="icon" type="image/svg+xml" href="{base_url}/favicon.svg" />
-  <style>
-    :root {{ --bg:#f8fafc; --card:#fff; --b:#e2e8f0; --t:#0f172a; --m:#475569; --a:#005fb8; }}
-    @media (prefers-color-scheme:dark) {{ :root {{ --bg:#0b1120; --card:#111827; --b:#1e293b; --t:#f1f5f9; --m:#94a3b8; --a:#38bdf8; }} }}
-    body {{ margin:0; font-family:"Segoe UI",-apple-system,Roboto,sans-serif; background:var(--bg); color:var(--t); line-height:1.5; }}
-    header {{ background:#0f172a; color:#fff; padding:14px 20px; border-bottom:1px solid #1e293b; }}
-    .in {{ max-width:1120px; margin:0 auto; padding:24px 20px 44px; }}
-    .hdr-in {{ max-width:1120px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }}
-    .hdr-in a {{ color:#fff; text-decoration:none; font-weight:800; }}
-    h1 {{ margin:0 0 10px; font-size:clamp(22px,3.2vw,32px); }}
-    .lead {{ color:var(--m); margin:0 0 20px; max-width:820px; }}
-    .btn {{ display:inline-block; background:#005fb8; color:#fff; padding:10px 18px; border-radius:10px; text-decoration:none; font-weight:700; font-size:14px; margin-bottom:22px; }}
-    .tbl-wrap {{ overflow-x:auto; background:var(--card); border:1px solid var(--b); border-radius:14px; }}
-    table {{ width:100%; border-collapse:collapse; font-size:13.5px; }}
-    th,td {{ padding:10px 12px; border-bottom:1px solid var(--b); text-align:left; }}
-    th {{ background:#0f172a; color:#f8fafc; font-size:12px; }}
-    td a {{ color:var(--a); text-decoration:none; }}
-    td a:hover {{ text-decoration:underline; }}
-    .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; }}
-    .card {{ background:var(--card); border:1px solid var(--b); border-radius:12px; padding:16px; }}
-    .card h3 {{ margin:0 0 6px; font-size:15px; }}
-    .card p {{ margin:0; font-size:13px; color:var(--m); }}
-    footer {{ margin-top:28px; padding-top:16px; border-top:1px solid var(--b); font-size:12px; color:var(--m); }}
-    footer a {{ color:var(--a); text-decoration:none; }}
-  </style>
+  <style>:root{{--bg:#f3f3f3;--card:#ffffff;--t:#1b1b1b;--m:#5d5d5d;--b:rgba(0,0,0,.08);--ac:#005fb8;--hdr:rgba(243,243,243,.90)}}body.dark{{--bg:#202020;--card:#2c2c2c;--t:#f3f3f3;--m:#a6a6a6;--b:rgba(255,255,255,.09);--ac:#60cdff;--hdr:rgba(32,32,32,.90)}}*{{box-sizing:border-box}}body{{margin:0;font-family:'Segoe UI Variable','Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--t);line-height:1.5;transition:background .15s,color .15s}}.seo-bar{{position:sticky;top:0;z-index:20;background:var(--hdr);backdrop-filter:blur(18px);border-bottom:1px solid var(--b);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}}.seo-bar a{{font-weight:700;color:var(--t);text-decoration:none;font-size:15px}}.seo-theme-btn{{background:var(--card);color:var(--t);border:1px solid var(--b);border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer}}.wrap{{max-width:1120px;margin:0 auto;padding:24px 20px 44px}}a{{color:var(--ac);text-decoration:none}}a:hover{{text-decoration:underline}}.hero{{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:24px;margin-bottom:18px;box-shadow:0 2px 8px rgba(0,0,0,.04)}}h1{{margin:0 0 8px;font-size:24px;line-height:1.25}}p{{margin:0 0 14px;color:var(--m);font-size:14px}}.cta{{display:inline-block;background:var(--ac);color:#fff;padding:9px 16px;border-radius:6px;font-weight:600;font-size:13px}}body.dark .cta{{color:#1b1b1b}}.tbl-wrap{{background:var(--card);border:1px solid var(--b);border-radius:12px;overflow-x:auto}}table{{width:100%;border-collapse:collapse;font-size:13px}}th,td{{padding:10px 12px;border-bottom:1px solid var(--b);text-align:left}}th{{background:rgba(128,128,128,.06);font-size:12px;color:var(--m)}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}}.card{{background:var(--card);border:1px solid var(--b);border-radius:10px;padding:16px}}.card h3{{margin:0 0 6px;font-size:15px}}footer{{margin-top:24px;font-size:12px;color:var(--m);border-top:1px solid var(--b);padding-top:14px}}</style>
 </head>
 <body>
-  <header><div class="hdr-in"><a href="{base_url}/">monitor_full_database</a><a href="{cta_url}" style="font-size:13px;color:#38bdf8;">Открыть интерактивный портал →</a></div></header>
-  <main class="in">
-    <h1>{_html.escape(title)}</h1>
-    <p class="lead">{_html.escape(desc)}</p>
-    <a class="btn" href="{cta_url}">Открыть полную интерактивную выборку →</a>
+  <header class="seo-bar">
+    <a href="{base_url}/">monitor_full_database</a>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <a href="{cta_url}" style="font-size:13px;color:var(--ac);font-weight:600;">Открыть интерактивный портал →</a>
+      <button id="seoThemeBtn" class="seo-theme-btn" type="button" aria-label="Переключить тему">🌙 Тема</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <h1>{_html.escape(title)}</h1>
+      <p>{_html.escape(desc)}</p>
+      <a class="cta" href="{cta_url}">Открыть полную интерактивную выборку →</a>
+    </section>
     {rows_html}
-    <nav style='margin-top:24px;font-size:12.5px;color:var(--m);'><strong>Другие подборки:</strong> {seo_nav_links}</nav>
+    <nav style="margin-top:24px;font-size:12.5px;color:var(--m);"><strong>Другие подборки:</strong> {seo_nav_links}</nav>
     <footer>
       Источники: <a href="https://docs.google.com/spreadsheets/d/1wTcNBG28l6VL7BXuO_vIlj0ncRNvrCEExy-iGrNFARU/edit?gid=830910660#gid=830910660" target="_blank" rel="noopener">Таблица «МАНИТОРЫ» (автор Гоша)</a> •
       <a href="https://www.youtube.com/@djunn/videos" target="_blank" rel="noopener">YouTube-канал «Джун»</a> •
@@ -1407,6 +1536,24 @@ def build_seo_landing_pages(master: dict, out_dir: str) -> None:
       <a href="https://www.rtings.com/monitor" target="_blank" rel="noopener">RTINGS</a>
     </footer>
   </main>
+  <script>
+  (function(){{
+    var b=document.getElementById('seoThemeBtn');
+    function apply(dark){{
+      document.body.classList.toggle('dark',dark);
+      if(b) b.textContent=dark?'☀️ Светлая':'🌙 Тёмная';
+    }}
+    var saved='';
+    try{{saved=localStorage.getItem('mon_db_theme')||'';}}catch(e){{}}
+    var isDark=saved==='dark'||(!saved&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+    apply(isDark);
+    if(b) b.addEventListener('click',function(){{
+      var next=!document.body.classList.contains('dark');
+      apply(next);
+      try{{localStorage.setItem('mon_db_theme',next?'dark':'light');}}catch(e){{}}
+    }});
+  }})();
+  </script>
 </body>
 </html>
 """
@@ -1446,6 +1593,8 @@ def main():
     build_html(portal_master, args.template_html, out_html)
     build_static_api(portal_master, args.outdir)
     build_seo_landing_pages(portal_master, args.outdir)
+    sync_readme_stats(portal_master, args.outdir)
+    build_og_cover_png(portal_master, args.outdir)
 
     if args.recalc:
         recalculate_xlsx_libreoffice(out_xlsx)

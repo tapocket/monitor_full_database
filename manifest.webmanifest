@@ -1,5 +1,5 @@
 {
-  "name": "monitor_full_database — Инженерная база мониторов",
+  "name": "monitor_full_database — База мониторов",
   "short_name": "Monitor DB",
   "description": "Автономный каталог 2 763 мониторов, калькуляторы, сравнение и офлайн Тест-Лаборатория для ПВЗ.",
   "start_url": "./monitor_full_database.html",

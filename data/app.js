@@ -1104,43 +1104,7 @@ const FORM_FACTOR_PRESETS = [
 { key: "ff_34_38_uw", icon: "🏎", title: "29–38″ UltraWide 21:9", areaDesc: "~2 680–3 150 см² (+33% шире 27″ — 3 окна в ряд и симрейсинг)", fn: r => r.aspect === "21:9" || (r.cat === "UW" && r.diag <= 38.5) },
 { key: "ff_40_plus", icon: "🛸", title: "39–83″ Кокпит 32:9 / 5K2K", areaDesc: "~3 600+ см² (заменяет два-три монитора без рамок посередине)", fn: r => r.diag >= 39.0 || r.aspect === "32:9" },
 ];
-function renderFormFactorMatrixBar() {
-const box = document.getElementById("divFormFactorMatrixBar");
-if (!box) return;
-box.innerHTML = `<div class="bg-slate-100/90 border border-slate-300 rounded-xl p-2.5 shadow-sm text-xs">
-<div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-<span class="font-bold text-slate-900">📏 Навигатор по форм-фактору, диагонали и полезной площади экрана (в см²):</span>
-${activeFormFactorKey ? `<button type="button" id="btnClearFormFactor" class="text-rose-600 font-bold hover:underline">✕ Сбросить форм-фактор</button>` : `<span class="text-[11px] text-slate-500">Сравнение площади относительно 24″ (1 580 см²) и 27″ (2 010 см²)</span>`}
-</div>
-<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-${FORM_FACTOR_PRESETS.map(ff => {
-const cnt = DB.catalog.filter(ff.fn).length;
-const isAct = activeFormFactorKey === ff.key;
-return `<button type="button" data-ff-key="${ff.key}" class="ff-preset-btn text-left p-2 rounded-lg border transition ${isAct ? 'bg-teal-700 text-white border-teal-900 shadow-md' : 'bg-white hover:bg-teal-50/60 border-slate-300 text-slate-900'}">
-<div class="font-extrabold flex items-center justify-between gap-1">
-<span>${ff.icon} ${ff.title}</span>
-<span class="${isAct ? 'bg-teal-900 text-amber-300' : 'bg-teal-100 text-teal-950'} px-1.5 py-0.5 rounded text-[10px]">${cnt}</span>
-</div>
-<div class="text-[10px] ${isAct ? 'text-teal-100' : 'text-slate-500'} mt-0.5">${ff.areaDesc}</div>
-</button>`;
-}).join("")}
-</div>
-</div>`;
-box.querySelectorAll(".ff-preset-btn").forEach(btn => {
-btn.addEventListener("click", () => {
-const k = btn.dataset.ffKey;
-activeFormFactorKey = (activeFormFactorKey === k) ? "" : k;
-renderCatalog();
-});
-});
-const clr = document.getElementById("btnClearFormFactor");
-if (clr) {
-clr.addEventListener("click", () => {
-activeFormFactorKey = "";
-renderCatalog();
-});
-}
-}
+function renderFormFactorMatrixBar() { return ""; }
 function isLinuxReadyMonitor(r) {
 const subp = String(r.subp || "").toLowerCase();
 const ptype = String(r.ptype || "").toLowerCase();
@@ -1550,27 +1514,7 @@ const dpTierStr = ports.includes("UHBR20") || ports.includes("80 ГБИТ")
 : "Стандарт VESA DisplayPort 1.4 HBR3 (32.4 Гбит/с с поддержкой VESA DSC 1.2a)"));
 return { hdrCert, hdrExplain, clearMrTier, adaptiveSyncStr, dpTierStr };
 }
-function buildVesaCertificationAuditCardHtml(r) {
-const vc = computeVesaCertificationsAudit(r);
-return `<div class="vesa-cert-card p-3 rounded-xl space-y-2 shadow-sm">
-<div class="flex flex-wrap items-center justify-between gap-2">
-<div class="vesa-cert-title font-bold text-xs">🏅 Аудит официальных сертификатов VESA (DisplayHDR / True Black, ClearMR 3000–21000, AdaptiveSync 1.1a & DP 2.1):</div>
-<a href="https://displayhdr.org/certified-products/" target="_blank" rel="noopener" class="text-[11px] font-bold text-indigo-700 dark:text-indigo-300 hover:underline">🔗 Проверить в реестре VESA DisplayHDR / ClearMR</a>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px]">
-<div class="vesa-cert-item p-2 rounded-lg">
-<strong>1. Сертификат HDR (VESA DisplayHDR / True Black):</strong><br/>
-<span class="font-bold">${vc.hdrCert}.</span> ${vc.hdrExplain}
-</div>
-<div class="vesa-cert-item p-2 rounded-lg">
-<strong>2. Чёткость в движении (VESA ClearMR) и VRR / DP:</strong><br/>
-• <strong>ClearMR:</strong> ${vc.clearMrTier}<br/>
-• <strong>Синхронизация:</strong> ${vc.adaptiveSyncStr}<br/>
-• <strong>Профиль DP:</strong> ${vc.dpTierStr}
-</div>
-</div>
-</div>`;
-}
+function buildVesaCertificationAuditCardHtml() { return ""; }
 function computeOsScalingAndHidpiVramAudit(r) {
 const geo = computePhysicalSizeAndRetina(r);
 const ppi = geo.ppi || 109;
@@ -3262,43 +3206,7 @@ const SCENARIO_PRESETS = [
 { key: "ps5_console", icon: "🎮", title: "Топ под PS5 Pro / Xbox", desc: "Полный HDMI 2.1 (4K 120Hz HDR VRR)", fn: r => computeConsoleReadinessScore(r).isConsoleReady },
 { key: "value_30k", icon: "💎", title: "Народный Топ до 30 000 ₽", desc: "Лучшие модели Тир S/A до 30 тыс. ₽ на руки", fn: r => r.hand <= 30000 && (r.tier.startsWith("S") || r.tier.startsWith("A")) },
 ];
-function renderScenarioPresetsBar() {
-const box = document.getElementById("divScenarioPresetsBar");
-if (!box) return;
-box.innerHTML = `<div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-2.5 shadow-sm text-xs">
-<div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-<span class="font-bold text-indigo-950">🎯 Быстрые жизненные сценарии подбора (в 1 клик):</span>
-${activeScenarioPresetKey ? `<button type="button" id="btnClearScenarioPreset" class="text-rose-600 font-bold hover:underline">✕ Сбросить сценарий</button>` : `<span class="text-[11px] text-slate-500">Выберите готовый профиль задач</span>`}
-</div>
-<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-${SCENARIO_PRESETS.map(sp => {
-const cnt = DB.catalog.filter(sp.fn).length;
-const isAct = activeScenarioPresetKey === sp.key;
-return `<button type="button" data-scen-key="${sp.key}" class="scen-preset-btn text-left p-2 rounded-lg border transition ${isAct ? 'bg-indigo-600 text-white border-indigo-800 shadow-md' : 'bg-white hover:bg-indigo-50/60 border-indigo-200 text-slate-900'}">
-<div class="font-extrabold flex items-center justify-between gap-1">
-<span>${sp.icon} ${sp.title}</span>
-<span class="${isAct ? 'bg-indigo-800 text-amber-300' : 'bg-indigo-100 text-indigo-900'} px-1.5 py-0.5 rounded text-[10px]">${cnt}</span>
-</div>
-<div class="text-[10px] ${isAct ? 'text-indigo-100' : 'text-slate-500'} mt-0.5">${sp.desc}</div>
-</button>`;
-}).join("")}
-</div>
-</div>`;
-box.querySelectorAll(".scen-preset-btn").forEach(btn => {
-btn.addEventListener("click", () => {
-const k = btn.dataset.scenKey;
-activeScenarioPresetKey = (activeScenarioPresetKey === k) ? "" : k;
-renderCatalog();
-});
-});
-const clr = document.getElementById("btnClearScenarioPreset");
-if (clr) {
-clr.addEventListener("click", () => {
-activeScenarioPresetKey = "";
-renderCatalog();
-});
-}
-}
+function renderScenarioPresetsBar() { return ""; }
 function computeStreamingAndCaptureAudit(r) {
 const ports = String(r.ports || "").toUpperCase();
 const hasHdmi21 = ports.includes("HDMI 2.1");
@@ -4325,7 +4233,7 @@ return `<div class="font-bold text-slate-900 flex flex-wrap items-center">${base
 <div class="mt-0.5 mb-1">${deal.badgeHtml} <span class="text-[10px] text-purple-800 font-medium" title="${gpuInfo.verdict}">• Поток ${gpuInfo.gbps10bit} Гбит/с</span></div>`;
 }
 return `<div class="font-bold text-slate-900 mb-0.5 flex flex-wrap items-center">${baseStr}${secSuffix}${deal.sparkSvg}${liveBadge}${syncBtn}</div>
-<div class="text-[10px] text-emerald-800">Пошлина 0 ₽ (${r.hand.toLocaleString("ru-RU")} ₽ на руки)</div>
+<div class="text-[10px] text-emerald-800">${Number(r.hand) > 0 ? `Пошлина 0 ₽ (${r.hand.toLocaleString("ru-RU")} ₽ на руки)` : "Цена уточняется в магазине"}</div>
 <div class="mt-0.5 mb-1">${deal.badgeHtml} <span class="text-[10px] text-purple-800 font-medium" title="${gpuInfo.verdict}">• Поток ${gpuInfo.gbps10bit} Гбит/с</span></div>`;
 }
 let currentModalModelId = null;
@@ -8875,14 +8783,17 @@ currentModalModelId = id;
 const r = DB.catalog.find(x => x.id === id);
 if (!r) return;
 pushRecentlyViewedMonitor(r.id);
+if (typeof window.__recordRecentMonitor === "function") window.__recordRecentMonitor(r.id);
 document.getElementById("mdlTitle").textContent = `${r.brand} — ${r.model} (${r.year} г., ${r.rel_date || ""})`;
 const _cmpBtnHdr = document.getElementById("btnModalCompareToggle");
 if (_cmpBtnHdr) _cmpBtnHdr.textContent = compareIds.has(r.id) ? "✅ В сравнении" : "⚖️ Сравнить";
 const _issHdr = document.getElementById("lnkModalReportIssueHdr");
 if (_issHdr) _issHdr.href = "https://github.com/tapocket/monitor_full_database/issues/new?template=fix-error.yml&title=" + encodeURIComponent("[Ошибка] " + (r.brand || "") + " " + (r.model || ""));
-const dutyLine = r.duty > 0
+const dutyLine = !(Number(r.hand) > 0)
+? `<strong>Цена в РФ уточняется</strong> — проверьте актуальный ценник по прямой карточке магазина`
+: (r.duty > 0
 ? `Цена витрины: <strong>${r.rub.toLocaleString("ru-RU")} ₽</strong> ($${r.usd} / ¥${r.cny}) + Таможенная пошлина РФ (>200€): <strong>+${r.duty.toLocaleString("ru-RU")} ₽</strong> = <strong>${r.hand.toLocaleString("ru-RU")} ₽ ИТОГО «НА РУКИ»</strong>`
-: `<strong>${r.rub.toLocaleString("ru-RU")} ₽</strong> ($${r.usd} / ¥${r.cny}) — Пошлина РФ: 0 ₽ (Итого на руки: ${r.hand.toLocaleString("ru-RU")} ₽)`;
+: `<strong>${r.rub.toLocaleString("ru-RU")} ₽</strong> ($${r.usd} / ¥${r.cny}) — Пошлина РФ: 0 ₽ (Итого на руки: ${r.hand.toLocaleString("ru-RU")} ₽)`);
 const revHtml = r.rev_url
 ? `<a href="${r.rev_url}" target="_blank" rel="noopener" class="text-blue-600 font-bold hover:underline">▶ ${r.rev_auth} (${r.rev_url})</a>`
 : `<span class="text-slate-500">${r.rev_auth || "Нет обзора (Ожидается лабораторный тест)"}</span>`;
@@ -8996,6 +8907,11 @@ return `<strong>${r.diag}"</strong> • ${r.res || "—"} • <strong>${g.ppi} P
 ["Обзоры и заметки", `${r.rev_url ? `<a href="${r.rev_url}" target="_blank" rel="noopener" class="text-blue-600 dark:text-sky-400 underline font-semibold">${r.rev_auth || "Открыть обзор"}</a>` : "Нет ссылки на обзор"}${r.comm ? `<div class="mt-1 text-slate-600 dark:text-slate-300">${r.comm}</div>` : ""}`]
 ];
 document.getElementById("mdlBody").innerHTML =
+`<div id="mdlQuickNav" class="sticky top-0 z-10 -mx-1 px-2 py-1.5 mb-2 rounded-lg bg-slate-100/95 dark:bg-slate-800/95 backdrop-blur border border-slate-200 dark:border-slate-700 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">` +
+`<button type="button" data-mdl-jump="mdlSecPassport" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition">🪪 Паспорт</button>` +
+`<button type="button" data-mdl-jump="divCleanSpecsTable" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition">📑 Характеристики</button>` +
+`<button type="button" data-mdl-jump="dtlModalLazyEngineering" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition">🔬 Аналитика</button>` +
+`</div><div id="mdlSecPassport"></div>` +
 buildLiteBuyerSummaryCardHtml(r) +
 buildTop3CompetitorsInBudgetCardHtml(r) +
 buildUserNoteCardHtml(r) +
@@ -9014,6 +8930,15 @@ cleanSpecRows.map(([k, v]) => `
 </summary>
 <div id="divModalLazyEngineeringBody" class="pt-3 space-y-3 text-xs opacity-80">Загрузка модулей...</div>
 </details>`;
+document.querySelectorAll("#mdlQuickNav [data-mdl-jump]").forEach(btn => {
+btn.addEventListener("click", () => {
+const tid = btn.getAttribute("data-mdl-jump");
+const el = document.getElementById(tid);
+if (!el) return;
+if (tid === "dtlModalLazyEngineering" && el.tagName === "DETAILS" && !el.open) el.open = true;
+el.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+});
 const dtlLazy = document.getElementById("dtlModalLazyEngineering");
 if (dtlLazy) {
 dtlLazy.addEventListener("toggle", () => {
@@ -9215,6 +9140,8 @@ const maxHand = Number(document.getElementById("fltCatMaxHand").value || 500000)
 const onlyRu = document.getElementById("chkCatOnlyRu").checked;
 const only2026 = (document.getElementById("chkCatOnly2026") || {}).checked || false;
 const onlyTrueHdr = (document.getElementById("chkCatTrueHdr") || {}).checked || false;
+const onlyWorkMac = (document.getElementById("chkCatWorkMac") || {}).checked || false;
+const onlyPriced = (document.getElementById("chkCatOnlyPriced") || {}).checked || false;
 const onlyReviewed = (document.getElementById("chkCatOnlyReviewed") || {}).checked || false;
 const noTierE = document.getElementById("chkCatNoTierE").checked;
 const onlyFav = (document.getElementById("chkCatOnlyFav") || {}).checked || false;
@@ -9396,11 +9323,37 @@ if (!tokens.every(tok => hay.includes(tok))) return false;
 }
 return true;
 });
+if (onlyWorkMac) filtered = filtered.filter(r => /(3840|5120|6016|4K|5K|6K)/i.test(String(r.res || "")) && (r.has_kvm || /(usb-c|type-c|thunderbolt|kvm)/i.test(String(r.ports || "") + " " + String(r.kvm || ""))));
+if (onlyPriced) filtered = filtered.filter(r => Number(r.hand) > 0);
 window.__lastCatalogFiltered = filtered;
+const _expCsvBtn = document.getElementById("btnExportCatalogCsv"); if (_expCsvBtn) _expCsvBtn.textContent = `⬇ CSV (${filtered.length})`;
+const _rstBtn = document.getElementById("btnResetFilters");
+if (_rstBtn) {
+let _activeFltCnt = 0;
+if ((document.getElementById("fltSearch") || {}).value?.trim()) _activeFltCnt++;
+if (Number((document.getElementById("fltCatMaxHand") || {}).value) > 0) _activeFltCnt++;
+Object.values(catalogMultiState || {}).forEach(s => { if (s && s.size) _activeFltCnt += s.size; });
+["chkCatOnlyRu","chkCatOnly2026","chkCatTrueHdr","chkCatDirectRfFirst","chkCatWorkMac", "chkCatOnlyPriced","chkCatOnlyDjun","chkCatOnlyFav","chkCatOnlyReviewed"].forEach(cid => { if ((document.getElementById(cid) || {}).checked) _activeFltCnt++; });
+_rstBtn.textContent = _activeFltCnt > 0 ? `Сбросить (${_activeFltCnt})` : "Сбросить";
+}
+const _cntInfoEl = document.getElementById("lblShownInfo") || document.getElementById("lblCatShown");
+if (_cntInfoEl) {
+const _dRe = /(dns-shop\.ru\/product\/|citilink\.ru\/product\/|ozon\.ru\/product\/|market\.yandex\.ru\/(product|card)\/|wildberries\.ru\/catalog\/\d+\/detail|regard\.ru\/product\/|onlinetrade\.ru\/catalogue\/.+-p\d+\.html|mvideo\.ru\/products\/|eldorado\.ru\/cat\/detail\/)/i;
+const _rfCnt = filtered.filter(x => Array.isArray(x.stores) && x.stores.some(s => s && _dRe.test(String(s.url || "")))).length;
+const _rvCnt = filtered.filter(x => String(x.rev_url || "").startsWith("http")).length;
+let _bd = document.getElementById("lblCatalogMetaBreakdown");
+if (!_bd) {
+_bd = document.createElement("span");
+_bd.id = "lblCatalogMetaBreakdown";
+_bd.className = "ml-2 text-[11px] opacity-75";
+_cntInfoEl.appendChild(_bd);
+}
+_bd.textContent = `• с карточкой РФ: ${_rfCnt} • с обзором: ${_rvCnt}`;
+}
 if (activeHeaderCol) {
 const dir = activeHeaderAsc ? 1 : -1;
 filtered.sort((a, b) => {
-if (activeHeaderCol === "hand") return (a.hand - b.hand) * dir;
+if (activeHeaderCol === "hand") { const ah = Number(a.hand) > 0 ? Number(a.hand) : (dir > 0 ? 1e12 : -1); const bh = Number(b.hand) > 0 ? Number(b.hand) : (dir > 0 ? 1e12 : -1); return (ah - bh) * dir; }
 if (activeHeaderCol === "gtg") return (a.gtg80 - b.gtg80) * dir;
 if (activeHeaderCol === "hz") return (a.max_hz - b.max_hz) * dir;
 if (activeHeaderCol === "zones") {
@@ -9414,6 +9367,13 @@ if (activeHeaderCol === "tier") return (tierRankValue(a.tier) - tierRankValue(b.
 if (activeHeaderCol === "model") return a.model.localeCompare(b.model, "ru") * dir;
 return 0;
 });
+}
+const _selSortVal = (document.getElementById("selCatalogSort") || {}).value || "default";
+const _directRfFirst = ((document.getElementById("chkCatDirectRfFirst") || {}).checked || _selSortVal === "direct_rf_first");
+if (_directRfFirst) {
+const _directRe = /(dns-shop\.ru\/product\/|citilink\.ru\/product\/|ozon\.ru\/product\/|market\.yandex\.ru\/(product|card)\/|wildberries\.ru\/catalog\/\d+\/detail|regard\.ru\/product\/|onlinetrade\.ru\/catalogue\/.+-p\d+\.html|mvideo\.ru\/products\/|eldorado\.ru\/cat\/detail\/)/i;
+const _hasDirect = (m) => Array.isArray(m.stores) && m.stores.some(s => s && _directRe.test(String(s.url || "")));
+filtered.sort((a, b) => (_hasDirect(b) ? 1 : 0) - (_hasDirect(a) ? 1 : 0));
 }
 document.querySelectorAll(".sort-th").forEach(th => {
 const ind = th.querySelector(".sort-ind");
@@ -10043,7 +10003,7 @@ updateGpuCalcBarSummary();
 let deferredPwaPrompt = null;
 try {
 const manifestObj = {
-name: "monitor_full_database — Инженерная база мониторов",
+name: "monitor_full_database — База мониторов",
 short_name: "Мониторы БД",
 start_url: "./monitor_full_database.html",
 display: "standalone",
@@ -11188,6 +11148,30 @@ const btnRndEmpty = box.querySelector("#btnRandomSTierBattleEmpty");
 if (btnRndEmpty) btnRndEmpty.addEventListener("click", launchRandomSTierBattle);
 return;
 }
+let singleSuggestHtml = "";
+if (items.length === 1) {
+const base = items[0];
+const baseHand = Number(base.hand) || 0;
+const baseDiag = Number(base.diag) || 27;
+const cands = DB.catalog
+.filter(x => x.id !== base.id && x.cat === base.cat && (Number(x.hand) || 0) > 0)
+.sort((a, b) => {
+const da = Math.abs((Number(a.diag) || 27) - baseDiag) * 15000 + Math.abs((Number(a.hand) || 0) - baseHand);
+const db = Math.abs((Number(b.diag) || 27) - baseDiag) * 15000 + Math.abs((Number(b.hand) || 0) - baseHand);
+return da - db;
+})
+.slice(0, 3);
+if (cands.length) {
+singleSuggestHtml = `<div id="divCompareSingleSuggest" class="mb-3 p-3 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/60 dark:bg-slate-800/70">
+<div class="text-xs font-bold text-slate-800 dark:text-slate-100 mb-2">⚡ Выбрана 1 модель — добавьте ближайших конкурентов по классу и бюджету в 1 клик:</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-2">` +
+cands.map(c => `<div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex flex-col justify-between gap-1.5 text-xs">
+<div><div class="font-bold text-slate-900 dark:text-white">${c.brand} ${c.model}</div><div class="text-[11px] text-slate-500 dark:text-slate-400">${c.diag}" • ${c.res} • ${c.hz} Гц • ${(Number(c.hand) || 0).toLocaleString("ru-RU")} ₽</div></div>
+<button type="button" class="btn-add-cmp-cand bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold px-2.5 py-1 rounded transition self-start" data-add-cmp-cand="${c.id}">+ Добавить в сравнение</button>
+</div>`).join("") +
+`</div></div>`;
+}
+}
 const colors = ["#3b82f6", "#10b981", "#f59e0b", "#ec4899"];
 const geoItems = items.map((it, idx) => ({ it, geo: computePhysicalSizeAndRetina(it), col: colors[idx % colors.length] }));
 const maxW = Math.max(85, ...geoItems.map(x => x.geo.widthCm));
@@ -11205,6 +11189,7 @@ const quickWinnersHtml = items.length >= 2 ? `<div id="divCompareQuickWinners" c
 <span>• ⚡ Частота: <strong>${bestHz.model}</strong> (${bestHz.hz} Гц)</span>
 <span>• 🎯 Отклик: <strong>${bestGtg.model}</strong> (${bestGtg.gtg80} мс)</span>
 <span>• ☀️ HDR: <strong>${bestHdr.model}</strong> (${bestHdr.hdr || "—"} нит)</span>
+<span class="ml-auto inline-flex items-center gap-1.5"><button type="button" id="btnToggleCompareDiffOnly" class="px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold text-[11px]">🔍 Только отличия</button><button type="button" id="btnCopyCompareChatSummary" class="px-2.5 py-0.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-[11px]">📋 Скопировать сравнение</button></span>
 </div>` : "";
 const sizeSimHtml = `<div class="mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
 <div class="font-bold text-slate-900">📏 Визуальное сопоставление физических габаритов экранов в масштабе (в сантиметрах и PPI, как на DisplayWars):</div>
@@ -11440,7 +11425,7 @@ battleScoreboardHtml = `<div class="mb-4 p-3.5 rounded-xl bg-emerald-50/70 borde
 ${scores.map(s => `<div class="bg-white p-2.5 rounded-lg border ${s === overallWin ? 'border-2 border-emerald-500' : 'border-slate-200'} flex items-center justify-between gap-2">
 <div>
 <div class="font-bold text-slate-900">${s.it.model}</div>
-<div class="text-[10px] text-slate-500">${s.it.hand.toLocaleString("ru-RU")} ₽ • ${s.it.tier.split(" ")[0]}</div>
+<div class="text-[10px] text-slate-500">${Number(s.it.hand) > 0 ? s.it.hand.toLocaleString("ru-RU") + " ₽" : "Уточняется"} • ${s.it.tier.split(" ")[0]}</div>
 </div>
 <div class="text-sm font-extrabold text-emerald-700 whitespace-nowrap">${s.totalPts} / 12 🏆</div>
 </div>`).join("")}
@@ -11554,7 +11539,7 @@ const cmpExportToolbarHtml = `<div class="mb-3 p-2.5 rounded-xl bg-slate-100 bor
 </div>`;
 const eightDiscHtml = cmpExportToolbarHtml + buildEightDisciplineScoreboardHtml(items);
 const verdictHtml = (items.length >= 2 && typeof buildCompareVerdictHtml === "function") ? buildCompareVerdictHtml(items) : "";
-box.innerHTML = verdictHtml + eightDiscHtml + (isLiteMode ? sizeSimHtml : (battleScoreboardHtml + compareAdvisorHtml + multiRadarHtml + sizeSimHtml + multiMonSetupHtml)) + `<table class="w-full border-collapse text-xs">
+box.innerHTML = singleSuggestHtml + verdictHtml + eightDiscHtml + (isLiteMode ? sizeSimHtml : (battleScoreboardHtml + compareAdvisorHtml + multiRadarHtml + sizeSimHtml + multiMonSetupHtml)) + `<table class="w-full border-collapse text-xs">
 <thead>
 <tr class="bg-slate-800 text-white">
 <th class="p-2.5 w-48">Параметр</th>
@@ -11678,7 +11663,7 @@ const dutyHtml = m.duty > 0
 ? `<div class="text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded mt-1">
 +${m.duty.toLocaleString("ru-RU")} ₽ пошлина → <strong>${m.hand.toLocaleString("ru-RU")} ₽ на руки</strong>
 </div>`
-: `<div class="text-[10px] text-emerald-800 mt-0.5">Пошлина 0 ₽ (${m.hand.toLocaleString("ru-RU")} ₽ на руки)</div>`;
+: `<div class="text-[10px] text-emerald-800 mt-0.5">${Number(m.hand) > 0 ? `Пошлина 0 ₽ (${m.hand.toLocaleString("ru-RU")} ₽ на руки)` : "Цена уточняется"}</div>`;
 return `<tr class="hover:bg-slate-50 align-top">
 <td class="p-2.5 font-bold">${m.idx}</td>
 <td class="p-2.5 font-semibold text-slate-700">${m.seg}</td>
@@ -12251,7 +12236,7 @@ function syncAllDynamicStats() {
 const totalModels = DB.catalog.length;
 const uniqueBrands = new Set(DB.catalog.map(r => r.brand)).size;
 const revPairsCnt = DB.catalog.filter(r => r.is_rev_pair).length;
-document.title = `monitor_full_database — Инженерная база мониторов (${uniqueBrands} брендов, ${totalModels} моделей, 62 параметра)`;
+document.title = `monitor_full_database — База мониторов (${uniqueBrands} брендов, ${totalModels} моделей, 62 параметра)`;
 const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
 const activeSubBrandsTotal = SUBBRAND_RULES.filter(([, , , fn]) => DB.catalog.some(fn)).length;
 setTxt("hdrBrandCount", uniqueBrands);
@@ -12373,6 +12358,10 @@ Object.entries(catalogMultiState).forEach(([k, s]) => {
 if (s.size > 0) params.set(k, Array.from(s).join(","));
 });
 if (compareIds.size > 0) params.set("cmp", Array.from(compareIds).join(","));
+if ((document.getElementById("chkCatTrueHdr") || {}).checked) params.set("hdr", "1");
+if ((document.getElementById("chkCatDirectRfFirst") || {}).checked) params.set("rf", "1");
+if ((document.getElementById("chkCatWorkMac") || {}).checked) params.set("work", "1");
+if ((document.getElementById("chkCatOnlyPriced") || {}).checked) params.set("priced", "1");
 const hashStr = params.toString();
 if (window.history && window.history.replaceState) {
 window.history.replaceState(null, "", hashStr ? "#" + hashStr : window.location.pathname + window.location.search);
@@ -12419,6 +12408,22 @@ if (yEl) yEl.checked = true;
 if (params.has("reviewed") && params.get("reviewed") === "1") {
 const rvEl = document.getElementById("chkCatOnlyReviewed");
 if (rvEl) rvEl.checked = true;
+}
+if (params.has("hdr") && params.get("hdr") === "1") {
+const hdrEl = document.getElementById("chkCatTrueHdr");
+if (hdrEl) hdrEl.checked = true;
+}
+if (params.has("rf") && params.get("rf") === "1") {
+const rfEl = document.getElementById("chkCatDirectRfFirst");
+if (rfEl) rfEl.checked = true;
+}
+if (params.has("work") && params.get("work") === "1") {
+const wkEl = document.getElementById("chkCatWorkMac");
+if (wkEl) wkEl.checked = true;
+}
+if (params.has("priced") && params.get("priced") === "1") {
+const prEl = document.getElementById("chkCatOnlyPriced");
+if (prEl) prEl.checked = true;
 }
 const rawMdl = params.get("mdl") || params.get("model");
 if (rawMdl) {
@@ -14777,6 +14782,69 @@ recalculateDutyAndCurrency();
 showToast(`↺ Восстановлена эталонная база: ${new Set(DB.catalog.map(x => x.brand)).size} брендов, ${DB.catalog.length} моделей`);
 });
 syncAllDynamicStats();
+(function initWave40Features() {
+try {
+function updateCableCalc() {
+const resEl = document.getElementById("selCableCalcRes");
+const hzEl = document.getElementById("selCableCalcHz");
+const bitEl = document.getElementById("selCableCalcBit");
+const out = document.getElementById("divCableCalcResult");
+if (!resEl || !hzEl || !bitEl || !out) return;
+const [w, h] = resEl.value.split("x").map(Number);
+const hz = Number(hzEl.value) || 240;
+const bpc = Number(bitEl.value) || 10;
+const gbps = (w * h * hz * bpc * 3 * 1.06) / 1e9;
+const fmt = (cap, label) => {
+if (gbps <= cap) return `<span class="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300 font-bold">✅ ${label} (без DSC)</span>`;
+if (gbps <= cap * 2.8) return `<span class="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 font-semibold">⚡ ${label} (через DSC)</span>`;
+return `<span class="px-2 py-0.5 rounded bg-rose-100 dark:bg-rose-950/60 text-rose-900 dark:text-rose-300">❌ ${label} (не хватит)</span>`;
+};
+out.innerHTML =
+`<div>Требуемая полоса без сжатия: <strong class="text-blue-700 dark:text-sky-400">${gbps.toFixed(1)} Гбит/с</strong> (${w}×${h} @ ${hz} Гц, ${bpc}-bit RGB 4:4:4)</div>`
++ `<div class="flex flex-wrap gap-1.5 pt-1">`
++ fmt(25.92, "DP 1.4 (HBR3)")
++ fmt(42.6, "HDMI 2.1 (FRL6)")
++ fmt(52.22, "DP 2.1 (UHBR13.5 / DP54)")
++ fmt(77.37, "DP 2.1 (UHBR20 / DP80)")
++ `</div>`;
+}
+["selCableCalcRes", "selCableCalcHz", "selCableCalcBit"].forEach(id => {
+const el = document.getElementById(id);
+if (el) el.addEventListener("change", updateCableCalc);
+});
+updateCableCalc();
+const REC_KEY = "mon_db_recent_5_v1";
+function getRecentIds() {
+try { return JSON.parse(localStorage.getItem(REC_KEY) || "[]").filter(Number); } catch(e) { return []; }
+}
+function renderRecentStrip() {
+const box = document.getElementById("divRecentMonitorsStrip");
+if (!box || typeof DB === "undefined" || !Array.isArray(DB.catalog)) return;
+const ids = getRecentIds();
+const items = ids.map(id => DB.catalog.find(x => x.id === id)).filter(Boolean).slice(0, 5);
+if (!items.length) { box.classList.add("hidden"); return; }
+box.classList.remove("hidden");
+box.innerHTML = '<span class="font-bold text-slate-500 dark:text-slate-400 mr-1">Недавние:</span>'
++ items.map(r => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600"><button type="button" data-rec-open="${r.id}" class="font-semibold text-blue-700 dark:text-sky-400 hover:underline">${r.model}</button><button type="button" data-rec-cmp="${r.id}" class="text-[10px] opacity-75 hover:opacity-100" title="В сравнение">⚖️</button></span>`).join("")
++ '<button type="button" id="btnClearRecentStrip" class="ml-auto text-[11px] text-slate-500 hover:underline">Очистить</button>';
+box.querySelectorAll("[data-rec-open]").forEach(b => b.addEventListener("click", () => openModelModal(Number(b.dataset.recOpen))));
+box.querySelectorAll("[data-rec-cmp]").forEach(b => b.addEventListener("click", () => {
+const cid = Number(b.dataset.recCmp);
+if (compareIds.size < 4) { compareIds.add(cid); updateCompareBadge(); renderCatalog(); showToast("⚖️ Добавлено в сравнение"); }
+}));
+const clr = document.getElementById("btnClearRecentStrip");
+if (clr) clr.addEventListener("click", () => { try { localStorage.removeItem(REC_KEY); } catch(e) {} renderRecentStrip(); });
+}
+window.__recordRecentMonitor = function(id) {
+if (!id) return;
+const prev = getRecentIds().filter(x => x !== id);
+prev.unshift(id);
+try { localStorage.setItem(REC_KEY, JSON.stringify(prev.slice(0, 5))); } catch(e) {}
+renderRecentStrip();
+};
+renderRecentStrip();
+} catch(e) {}
+})();
 (function initWave34Features() {
 try {
 const fsBtn = document.getElementById("btnLabNativeFullscreen1to1");

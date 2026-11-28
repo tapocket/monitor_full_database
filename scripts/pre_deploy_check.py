@@ -34,6 +34,8 @@ def main() -> None:
     assert bad_stores == 0, f"Found {bad_stores} non-dict store entries!"
     print(f"OK: {len(cat)} models, 0 invalid store objects")
 
+    run_step("2b. Automated data quality & hygiene audit (audit_data_quality.py)", [sys.executable, "scripts/audit_data_quality.py", "--master", "database_master.json"])
+
     run_step("3. Node DOM smoke test — standalone offline HTML", ["node", "scripts/smoke_test_portal.js", "monitor_full_database.html"])
     run_step("4. Node DOM smoke test — fast split web index.html + data/db_payload.js", ["node", "scripts/smoke_test_portal.js", "index.html"])
 
@@ -48,7 +50,7 @@ def main() -> None:
             "th = tb.filter_true_hdr(max_rub=80000, limit=5); "
             "assert len(th) == 5, f'Expected 5 truehdr, got {len(th)}'; "
             "ppi = tb.compute_ppi_and_distance(th[0]); "
-            "assert 'PPI' in ppi, f'Bad PPI: {ppi}'; pk = tb.pick_monitor_of_the_day(); assert pk and pk.get('model'); "
+            "assert 'PPI' in ppi, f'Bad PPI: {ppi}'; pk = tb.pick_monitor_of_the_day(); assert pk and pk.get('model'); post = tb.build_channel_post_digest(); assert 'Выбор дня' in post; "
             "print(f'OK: bot offline test passed (truehdr={len(th)}, sample_ppi={ppi})')"
         )],
         text=True
@@ -56,6 +58,35 @@ def main() -> None:
     if bot_check.returncode != 0:
         print("FAILED: 5. Offline Telegram bot logic test")
         sys.exit(bot_check.returncode)
+
+    print("\n==> 6. Static API & SEO integrity check (api/v1/, seo/, sitemap.xml)")
+    req_api = ["summary.json", "oled.json", "miniled.json", "true_hdr.json", "market_rf.json", "flagships.json", "brands.json"]
+    for fn in req_api:
+        p = os.path.join("api", "v1", fn)
+        assert os.path.isfile(p) and os.path.getsize(p) > 20, f"Missing or empty API file: {p}"
+    seo_pages = sorted(glob.glob(os.path.join("seo", "*", "index.html")))
+    assert len(seo_pages) >= 10, f"Expected >= 10 SEO pages, found {len(seo_pages)}"
+    for sp in seo_pages:
+        with open(sp, "r", encoding="utf-8") as spf:
+            s_html = spf.read()
+        for tok in ("#f3f3f3", "#202020", "mon_db_theme", "Segoe UI Variable"):
+            assert tok in s_html, f"SEO page missing WinUI 3 token {tok}: {sp}"
+    assert os.path.isfile("sitemap.xml"), "Missing sitemap.xml"
+    with open("sitemap.xml", "r", encoding="utf-8") as sf:
+        sm = sf.read()
+    assert sm.count("<loc>") >= 11, f"Expected >= 11 URLs in sitemap.xml, got {sm.count('<loc>')}"
+    print(f"OK: {len(req_api)} API files, {len(seo_pages)} SEO pages, {sm.count('<loc>')} sitemap URLs")
+
+    print("\n==> 7. Root showcase WinUI 3 & live sync check (tapocket_github_io_root/index.html)")
+    root_idx = os.path.normpath(os.path.join("..", "tapocket_github_io_root", "index.html"))
+    if os.path.isfile(root_idx):
+        with open(root_idx, "r", encoding="utf-8") as rf:
+            rhtml = rf.read()
+        for tok in ("statRootModels", "statRootOled", "statRootDirectRf", "lnkRootPickerGo", "summary.json", "#f3f3f3", "#202020", "#005fb8", "#60cdff", "Segoe UI Variable"):
+            assert tok in rhtml, f"Root showcase missing required WinUI 3 / sync token: {tok}"
+        print("OK: tapocket_github_io_root/index.html passed WinUI 3 & live counter sync check")
+    else:
+        print("SKIP: tapocket_github_io_root/index.html not present in standalone repo checkout")
 
     print("\nALL PRE-DEPLOY CHECKS PASSED! Ready for `git add . && git commit && git push`.")
 

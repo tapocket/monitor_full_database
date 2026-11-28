@@ -34,8 +34,12 @@ jobs:
         run: python3 scripts/update_checklist.py
       - name: Run daily RSS/Telegram review radar
         run: python3 scripts/check_new_reviews.py
+      - name: Generate direct RF store coverage report
+        run: python3 scripts/coverage_report.py --master database_master.json --out data/COVERAGE_REPORT.md
       - name: Run sample link health check
-        run: python3 scripts/check_links.py --master database_master.json --out data/link_health_report.json --md-out data/LINK_AUDIT_REPORT.md --sample 120
+        run: python3 scripts/check_links.py --master database_master.json --out data/link_health_report.json --md-out data/LINK_AUDIT_REPORT.md data/COVERAGE_REPORT.md --sample 120
+      - name: Run automated data quality & hygiene audit
+        run: python3 scripts/audit_data_quality.py --master database_master.json
       - name: Rebuild portal, Excel & API and verify parity
         run: |
           python3 build_database.py --master database_master.json --template-xlsx monitor_full_database.xlsx --template-html monitor_full_database.html --outdir . --recalc --verify

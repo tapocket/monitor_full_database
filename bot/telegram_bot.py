@@ -386,8 +386,8 @@ def format_model_card(m: dict) -> str:
     rf_count = sum(1 for s in stores if any(k in str(s.get("name", "")).lower() for k in ("dns", "ситилинк", "регард", "онлайнтрейд")))
     pvz_note = f"Розница РФ ({rf_count} маг., локальная гарантия)" if rf_count > 0 else "Маркетплейс / зарубеж (проверьте матрицу в ПВЗ)"
     ppi_info = compute_ppi_and_distance(m)
-    if ppi_info:
-        lines.append(f"📐 Плотность и посадка: {ppi_info}")
+    ppi_line = f"\n• 📐 Плотность и посадка: {ppi_info}" if ppi_info else ""
+    price_line = f"{price_line}{ppi_line}" if mp > 0 else "*уточняется в магазине*"
     return (
         f"🖥 *{m['model']}*\n"
         f"• Бренд: {m.get('brand_canonical', m.get('brand'))} | Год: {m.get('year')} | Тир: `{str(m.get('tier',''))[:1]}`\n"
@@ -496,6 +496,376 @@ def compute_ppi_and_distance(m: dict) -> str:
     return f"{ppi} PPI • дистанция ~{dist_cm}–{dist_cm + 15} см • масштаб {scale}"
 
 
+
+
+
+
+
+
+
+
+
+
+
+def filter_dual_mode(max_rub: int | None = None, limit: int = 5) -> list[dict]:
+    """Return top-rated Dual-Mode monitors (e.g., 4K 240Hz / FHD 480Hz, QHD 540Hz / HD 720Hz)."""
+    pool = []
+    for r in CATALOG:
+        hay = f"{r.get('res', '')} {r.get('hz', '')} {r.get('model', '')} {r.get('alttab', '')}".lower()
+        if not ("dual-mode" in hay or "dual mode" in hay or ("/" in str(r.get("hz") or "") and any(ch.isdigit() for ch in str(r.get("hz") or "")))):
+            continue
+        hand = int(r.get("hand") or 0)
+        if max_rub and (hand <= 0 or hand > max_rub):
+            continue
+        pool.append(r)
+    tier_rank = {"S+": 0, "S": 1, "A+": 2, "A": 3, "B+": 4, "B": 5}
+    def _has_direct(m: dict) -> int:
+        return 0 if any(isinstance(s, dict) and "/product/" in str(s.get("url", "")) for s in (m.get("stores") or [])) else 1
+    pool.sort(key=lambda x: (tier_rank.get(str(x.get("tier") or "").split()[0], 9), _has_direct(x), int(x.get("hand") or 9999999)))
+    return pool[:limit]
+
+
+async def cmd_dualmode(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    raw = "".join(ch for ch in " ".join(context.args or []) if ch.isdigit())
+    max_rub = int(raw) if raw else None
+    res = filter_dual_mode(max_rub=max_rub, limit=5)
+    if not res:
+        await update.message.reply_text("Dual-Mode мониторы по заданному бюджету не найдены.")
+        return
+    hdr = "⚡ Топ-5 Dual-Mode мониторов (4K/FHD или QHD/HD)" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
+    await send_search_results(update.message.reply_text, res, hdr)
+
+def filter_priced_models(max_rub: int | None = None, limit: int = 5) -> list[dict]:
+    """Return top-rated models with confirmed price > 0 (and optional max_rub cap)."""
+    pool = [r for r in CATALOG if int(r.get("hand") or 0) > 0 and (not max_rub or int(r.get("hand") or 0) <= max_rub)]
+    tier_rank = {"S+": 0, "S": 1, "A+": 2, "A": 3, "B+": 4, "B": 5}
+    def _has_direct(m: dict) -> int:
+        return 0 if any(isinstance(s, dict) and "/product/" in str(s.get("url", "")) for s in (m.get("stores") or [])) else 1
+    pool.sort(key=lambda x: (tier_rank.get(str(x.get("tier") or "").split()[0], 9), _has_direct(x), int(x.get("hand") or 9999999)))
+    return pool[:limit]
+
+
+async def cmd_priced(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    raw = "".join(ch for ch in " ".join(context.args or []) if ch.isdigit())
+    max_rub = int(raw) if raw else None
+    res = filter_priced_models(max_rub=max_rub, limit=5)
+    if not res:
+        await update.message.reply_text("Модели с подтверждённой ценой по заданному бюджету не найдены.")
+        return
+    hdr = "🏷️ Топ-5 моделей с подтверждённой ценой" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
+    await send_search_results(update.message.reply_text, res, hdr)
+
+def search_reviewed_models(query_tokens: list[str], limit: int = 5) -> list[dict]:
+    """Return models that have a verified review URL (http/https), optionally filtered by query tokens."""
+    toks = [t.strip().lower() for t in (query_tokens or []) if t.strip()]
+    pool = []
+    for r in CATALOG:
+        rev_u = str(r.get("rev_url") or "").strip()
+        if not rev_u.startswith("http"):
+            continue
+        if toks:
+            hay = f"{r.get('brand', '')} {r.get('model', '')} {r.get('rev_auth', '')} {r.get('ptype', '')}".lower()
+            if not all(t in hay for t in toks):
+                continue
+        pool.append(r)
+    tier_rank = {"S+": 0, "S": 1, "A+": 2, "A": 3, "B+": 4, "B": 5}
+    pool.sort(key=lambda x: (tier_rank.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    return pool[:limit]
+
+
+async def cmd_review(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    res = search_reviewed_models(list(context.args or []), limit=5)
+    if not res:
+        await update.message.reply_text("Модели с подтверждённым обзором по этому запросу не найдены. Пример: `/review oled` или `/review asus`.", parse_mode="Markdown")
+        return
+    await send_search_results(update.message.reply_text, res, "🎬 *Модели с проверенным обзором:*")
+
+def build_help_message() -> str:
+    """Return a concise grouped command reference for /help."""
+    return (
+        "📖 *Справка по командам monitor_full_database*\n\n"
+        "*Поиск и быстрый подбор:*\n"
+        "• `/find <запрос>` — поиск по модели/бренду\n"
+        "• `/budget <сумма>` — топ-5 в бюджете (напр. `/budget 35000`)\n• `/priced [бюджет]` — только модели с подтверждённой ценой\n"
+        "• `/size <дюймы> [бюджет]` — топ-5 по диагонали (напр. `/size 27 40000`)\n"
+        "• `/brand <бренд> [бюджет]` — топ-5 бренда (напр. `/brand lg 60000`)\n"
+        "• `/hz <герцовка> [бюджет]` — от заданной частоты (напр. `/hz 240`)\n• `/dualmode [бюджет]` — двухрежимные (4K 240 ↔ FHD 480 Гц)\n"
+        "• `/4k [бюджет]` / `/ultrawide [бюджет]` / `/kvm [бюджет]`\n"
+        "• `/truehdr [бюджет]` / `/oled [дюймы] [бюджет]` / `/miniled [дюймы] [бюджет]`\n\n"
+        "*Анализ, ПВЗ и алерты:*\n"
+        "• `/model <название>` — подробная карточка + PPI и дистанция\n• `/review [запрос]` — модели с прямой ссылкой на обзор\n"
+        "• `/compare A vs B` (или `/compare A`) — сравнение в лоб + автоподбор пары\n"
+        "• `/pvz <бренд>` — вход в сервисное меню (47 брендов)\n"
+        "• `/pick` — выбор дня • `/drops` — скидки РФ • `/stats` — сводка базы\n"
+        "• `/alert <модель> <цена>`, `/myalerts`, `/delalert <id>`"
+    )
+
+
+async def cmd_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await update.message.reply_text(build_help_message(), parse_mode="Markdown")
+
+def build_stats_message() -> str:
+    """Return a concise live summary of the monitor database for /stats."""
+    total = len(CATALOG)
+    brands = len({str(r.get("brand_canonical") or r.get("brand") or "").strip() for r in CATALOG if r.get("brand")})
+    oled = sum(1 for r in CATALOG if "oled" in str(r.get("ptype") or "").lower())
+    miniled = sum(1 for r in CATALOG if "mini-led" in str(r.get("ptype") or "").lower() or "miniled" in str(r.get("ptype") or "").lower())
+    true_hdr = sum(1 for r in CATALOG if "oled" in str(r.get("ptype") or "").lower() or (isinstance(r.get("zones"), (int, float)) and r["zones"] >= 300))
+    direct_rf = sum(1 for r in CATALOG if any(isinstance(s, dict) and any(k in str(s.get("url") or "") for k in ("/product/", "/card/", "/detail")) for s in (r.get("stores") or [])))
+    return (
+        f"📊 *Сводка базы monitor_full_database*\n"
+        f"• Моделей в базе: *{total:,}* ({brands} брендов)\n"
+        f"• OLED / QD-OLED / Tandem: *{oled}*\n"
+        f"• Mini-LED FALD: *{miniled}*\n"
+        f"• Настоящий HDR (OLED + Mini-LED ≥300 зон): *{true_hdr}*\n"
+        f"• Прямых карточек магазинов РФ: *{direct_rf}*\n"
+        f"🌐 Портал: {PORTAL_URL}"
+    ).replace(",", " ")
+
+
+async def cmd_stats(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await update.message.reply_text(build_stats_message(), parse_mode="Markdown", disable_web_page_preview=True)
+
+def filter_by_hz(min_hz: int, max_rub: int | None = None, limit: int = 5) -> list[dict]:
+    """Return top-rated high-refresh monitors with refresh rate >= min_hz and optional budget."""
+    pool = []
+    for r in CATALOG:
+        hz_val = 0
+        for field in ("max_hz", "hz"):
+            nums = re.findall(r"\d+", str(r.get(field) or ""))
+            if nums:
+                hz_val = max(hz_val, max(int(n) for n in nums))
+        if hz_val < min_hz:
+            continue
+        hand = int(r.get("hand") or 0)
+        if max_rub and (hand <= 0 or hand > max_rub):
+            continue
+        pool.append(r)
+    tier_rank = {"S+": 0, "S": 1, "A+": 2, "A": 3, "B+": 4, "B": 5}
+    def _has_direct(m: dict) -> int:
+        return 0 if any(isinstance(s, dict) and "/product/" in str(s.get("url", "")) for s in (m.get("stores") or [])) else 1
+    pool.sort(key=lambda x: (tier_rank.get(str(x.get("tier") or "").split()[0], 9), _has_direct(x), int(x.get("hand") or 9999999)))
+    return pool[:limit]
+
+
+async def cmd_hz(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    args = context.args or []
+    if not args:
+        await update.message.reply_text("Укажите минимальную герцовку и (опционально) бюджет, например: /hz 240 40000 или /hz 360")
+        return
+    digits_hz = "".join(ch for ch in args[0] if ch.isdigit())
+    if not digits_hz:
+        await update.message.reply_text("Не удалось распознать частоту. Пример: /hz 240 или /hz 360 70000")
+        return
+    min_hz = int(digits_hz)
+    max_rub = None
+    if len(args) >= 2:
+        digits_b = "".join(ch for ch in args[1] if ch.isdigit())
+        if digits_b:
+            max_rub = int(digits_b)
+    res = filter_by_hz(min_hz=min_hz, max_rub=max_rub, limit=5)
+    if not res:
+        await update.message.reply_text(f"Мониторы от {min_hz} Гц по заданному бюджету не найдены.")
+        return
+    hdr = f"⚡ Топ-5 мониторов от {min_hz} Гц" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
+    await send_search_results(update.message.reply_text, res, hdr)
+
+def filter_by_kvm(max_rub: int | None = None, limit: int = 5) -> list[dict]:
+    """Return top-rated monitors with hardware KVM switch (and optional max_rub budget)."""
+    pool = []
+    for r in CATALOG:
+        has_kvm = bool(r.get("has_kvm")) or ("kvm" in str(r.get("ports") or "").lower()) or ("kvm" in str(r.get("kvm") or "").lower() and "нет" not in str(r.get("kvm") or "").lower()[:6])
+        if not has_kvm:
+            continue
+        hand = int(r.get("hand") or 0)
+        if max_rub and (hand <= 0 or hand > max_rub):
+            continue
+        pool.append(r)
+    tier_rank = {"S+": 0, "S": 1, "A+": 2, "A": 3, "B+": 4, "B": 5}
+    def _has_direct(m: dict) -> int:
+        return 0 if any(isinstance(s, dict) and "/product/" in str(s.get("url", "")) for s in (m.get("stores") or [])) else 1
+    pool.sort(key=lambda x: (tier_rank.get(str(x.get("tier") or "").split()[0], 9), _has_direct(x), int(x.get("hand") or 9999999)))
+    return pool[:limit]
+
+
+async def cmd_kvm(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    raw = "".join(ch for ch in " ".join(context.args or []) if ch.isdigit())
+    max_rub = int(raw) if raw else None
+    res = filter_by_kvm(max_rub=max_rub, limit=5)
+    if not res:
+        await update.message.reply_text("Мониторы с KVM-переключателем по заданному бюджету не найдены.")
+        return
+    hdr = "🔌 Топ-5 мониторов с KVM и USB-C" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
+    await send_search_results(update.message.reply_text, res, hdr)
+
+def filter_by_4k(max_rub: int | None = None, limit: int = 5) -> list[dict]:
+    """Return top-rated 4K UHD (3840x2160) models with optional budget."""
+    pool = []
+    for r in CATALOG:
+        res_s = str(r.get("res") or "").lower()
+        cat_s = str(r.get("cat") or "").lower()
+        if "3840" not in res_s and "4k" not in cat_s:
+            continue
+        hand = int(r.get("hand") or 0)
+        if max_rub and (hand <= 0 or hand > max_rub):
+            continue
+        pool.append(r)
+    tier_rank = {"S+": 0, "S": 1, "A+": 2, "A": 3, "B+": 4, "B": 5}
+    def _has_direct(m: dict) -> int:
+        return 0 if any(isinstance(s, dict) and "/product/" in str(s.get("url", "")) for s in (m.get("stores") or [])) else 1
+    pool.sort(key=lambda x: (tier_rank.get(str(x.get("tier") or "").split()[0], 9), _has_direct(x), int(x.get("hand") or 9999999)))
+    return pool[:limit]
+
+
+def filter_by_ultrawide(max_rub: int | None = None, limit: int = 5) -> list[dict]:
+    """Return top-rated UltraWide (21:9 / 32:9, 3440x1440 / 5120x1440 / 5120x2160) models."""
+    pool = []
+    for r in CATALOG:
+        res_s = str(r.get("res") or "").lower()
+        asp_s = str(r.get("aspect") or "").lower()
+        if not any(k in res_s for k in ("3440", "5120", "3840x1600", "uwqhd", "dqhd")) and not any(k in asp_s for k in ("21:9", "32:9")):
+            continue
+        hand = int(r.get("hand") or 0)
+        if max_rub and (hand <= 0 or hand > max_rub):
+            continue
+        pool.append(r)
+    tier_rank = {"S+": 0, "S": 1, "A+": 2, "A": 3, "B+": 4, "B": 5}
+    def _has_direct(m: dict) -> int:
+        return 0 if any(isinstance(s, dict) and "/product/" in str(s.get("url", "")) for s in (m.get("stores") or [])) else 1
+    pool.sort(key=lambda x: (tier_rank.get(str(x.get("tier") or "").split()[0], 9), _has_direct(x), int(x.get("hand") or 9999999)))
+    return pool[:limit]
+
+
+async def cmd_4k(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    raw = "".join(ch for ch in " ".join(context.args or []) if ch.isdigit())
+    max_rub = int(raw) if raw else None
+    res = filter_by_4k(max_rub=max_rub, limit=5)
+    if not res:
+        await update.message.reply_text("4K-мониторы по заданному бюджету не найдены.")
+        return
+    hdr = "🖥️ Топ-5 4K-мониторов" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
+    await send_search_results(update.message.reply_text, res, hdr)
+
+
+async def cmd_ultrawide(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    raw = "".join(ch for ch in " ".join(context.args or []) if ch.isdigit())
+    max_rub = int(raw) if raw else None
+    res = filter_by_ultrawide(max_rub=max_rub, limit=5)
+    if not res:
+        await update.message.reply_text("UltraWide-мониторы по заданному бюджету не найдены.")
+        return
+    hdr = "🎬 Топ-5 UltraWide-мониторов (21:9 / 32:9)" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
+    await send_search_results(update.message.reply_text, res, hdr)
+
+def filter_by_brand(brand_query: str, max_rub: int | None = None, limit: int = 5) -> list[dict]:
+    """Return top-rated models for a brand substring and optional max_rub budget."""
+    q = (brand_query or "").strip().lower()
+    if not q:
+        return []
+    pool = []
+    for r in CATALOG:
+        hay = f"{r.get('brand', '')} {r.get('brand_canonical', '')} {r.get('subbrand', '')}".lower()
+        if q not in hay:
+            continue
+        hand = int(r.get("hand") or 0)
+        if max_rub and (hand <= 0 or hand > max_rub):
+            continue
+        pool.append(r)
+    tier_rank = {"S+": 0, "S": 1, "A+": 2, "A": 3, "B+": 4, "B": 5}
+    def _has_direct(m: dict) -> int:
+        return 0 if any(isinstance(s, dict) and "/product/" in str(s.get("url", "")) for s in (m.get("stores") or [])) else 1
+    pool.sort(key=lambda x: (tier_rank.get(str(x.get("tier") or "").split()[0], 9), _has_direct(x), int(x.get("hand") or 9999999)))
+    return pool[:limit]
+
+
+async def cmd_brand(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    args = context.args or []
+    if not args:
+        await update.message.reply_text("Укажите бренд и (опционально) бюджет, например: /brand lg 60000 или /brand msi")
+        return
+    brand_q = args[0]
+    max_rub = None
+    if len(args) >= 2:
+        digits = "".join(ch for ch in args[1] if ch.isdigit())
+        if digits:
+            max_rub = int(digits)
+    res = filter_by_brand(brand_query=brand_q, max_rub=max_rub, limit=5)
+    if not res:
+        await update.message.reply_text(f"Модели бренда «{brand_q}» не найдены.")
+        return
+    hdr = f"🏷️ Топ-5 мониторов {brand_q.upper()}" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
+    await send_search_results(update.message.reply_text, res, hdr)
+
+def filter_by_size(diag: float, max_rub: int | None = None, limit: int = 5) -> list[dict]:
+    """Return top-rated models matching target diagonal (±0.8 inch) and optional budget."""
+    pool = []
+    for r in CATALOG:
+        try:
+            d = float(r.get("diag") or 0)
+        except (TypeError, ValueError):
+            continue
+        if abs(d - diag) > 0.8:
+            continue
+        hand = int(r.get("hand") or 0)
+        if max_rub and (hand <= 0 or hand > max_rub):
+            continue
+        pool.append(r)
+    tier_rank = {"S+": 0, "S": 1, "A+": 2, "A": 3, "B+": 4, "B": 5}
+    def _has_direct(m: dict) -> int:
+        return 0 if any(isinstance(s, dict) and "/product/" in str(s.get("url", "")) for s in (m.get("stores") or [])) else 1
+    pool.sort(key=lambda x: (tier_rank.get(str(x.get("tier") or "").split()[0], 9), _has_direct(x), int(x.get("hand") or 9999999)))
+    return pool[:limit]
+
+
+async def cmd_size(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    args = context.args or []
+    if not args:
+        await update.message.reply_text("Укажите диагональ в дюймах и (опционально) бюджет, например: /size 27 или /size 32 90000")
+        return
+    try:
+        diag = float(args[0].replace(",", ".").replace('"', "").replace("″", ""))
+    except ValueError:
+        await update.message.reply_text("Не удалось распознать диагональ. Пример: /size 27 или /size 34 80000")
+        return
+    max_rub = None
+    if len(args) >= 2:
+        digits = "".join(ch for ch in args[1] if ch.isdigit())
+        if digits:
+            max_rub = int(digits)
+    res = filter_by_size(diag=diag, max_rub=max_rub, limit=5)
+    if not res:
+        await update.message.reply_text(f"Мониторы с диагональю ~{diag:g}″ не найдены.")
+        return
+    hdr = f"📐 Топ-5 мониторов ~{diag:g}″" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
+    await send_search_results(update.message.reply_text, res, hdr)
+
+def filter_by_budget(max_rub: int, limit: int = 5) -> list[dict]:
+    """Return top-rated models within max_rub budget (hand price > 0 and <= max_rub)."""
+    pool = []
+    for r in CATALOG:
+        hand = int(r.get("hand") or 0)
+        if hand <= 0 or hand > max_rub:
+            continue
+        pool.append(r)
+    tier_rank = {"S+": 0, "S": 1, "A+": 2, "A": 3, "B+": 4, "B": 5}
+    def _has_direct(m: dict) -> int:
+        return 0 if any(isinstance(s, dict) and "/product/" in str(s.get("url", "")) for s in (m.get("stores") or [])) else 1
+    pool.sort(key=lambda x: (tier_rank.get(str(x.get("tier") or "").split()[0], 9), _has_direct(x), -int(x.get("hand") or 0)))
+    return pool[:limit]
+
+
+async def cmd_budget(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    raw = "".join(ch for ch in " ".join(context.args or []) if ch.isdigit())
+    if not raw:
+        await update.message.reply_text("Укажите бюджет в рублях, например: /budget 35000")
+        return
+    max_rub = int(raw)
+    res = filter_by_budget(max_rub=max_rub, limit=5)
+    if not res:
+        await update.message.reply_text(f"Мониторы в бюджете до {fmt_rub(max_rub)} ₽ не найдены.")
+        return
+    await send_search_results(update.message.reply_text, res, f"💰 Топ-5 мониторов в бюджете до {fmt_rub(max_rub)} ₽:")
+
 def filter_true_hdr(max_rub: int | None = None, limit: int = 5) -> list[dict]:
     """Return top True HDR models (OLED or Mini-LED >= 300 zones)."""
     pool = []
@@ -531,6 +901,34 @@ def pick_monitor_of_the_day() -> dict | None:
     return pool[idx]
 
 
+
+def build_channel_post_digest() -> str:
+    """Build a ready-to-publish Telegram channel post (Top-3 RF drops + Pick of the Day)."""
+    lines = ["🔥 *Дайджест мониторов — лучшие цены и выбор дня*\n"]
+    drops = find_top_rf_drops(limit=3) if "find_top_rf_drops" in globals() else []
+    if drops:
+        lines.append("📉 *Топ-3 выгодных цены в РФ:*")
+        for i, d in enumerate(drops[:3], 1):
+            lines.append(f"{i}. *{d['model']}* — *{fmt_rub(d['cur'])} ₽* (−{d['pct']}%, {d['store']})")
+        lines.append("")
+    pick = pick_monitor_of_the_day()
+    if pick:
+        hand = fmt_rub(int(pick.get("hand") or 0))
+        lines.append(f"🏆 *Выбор дня:* *{pick.get('brand', '')} {pick.get('model', '')}*")
+        lines.append(f"• {pick.get('diag', '')}″ {pick.get('res', '')} • {pick.get('hz', '')} Гц • {pick.get('ptype', '')}")
+        lines.append(f"• Итого на руки: *{hand} ₽*")
+        ppi = compute_ppi_and_distance(pick)
+        if ppi:
+            lines.append(f"• {ppi}")
+        lines.append("")
+    lines.append(f"🌐 Полная база ({len(CATALOG)} моделей) и 26 тестов: {PORTAL_URL}")
+    return "\n".join(lines)
+
+
+async def cmd_post(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await update.message.reply_text(build_channel_post_digest(), parse_mode="Markdown")
+
+
 async def cmd_pick(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     m = pick_monitor_of_the_day()
     if not m:
@@ -557,22 +955,82 @@ async def cmd_truehdr(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     await send_search_results(update.message.reply_text, results, title)
 
 
+
+def filter_panel_tech(tech_kind: str, diag: float | None = None, max_rub: int | None = None, limit: int = 5) -> list[dict]:
+    """Filter OLED or Mini-LED models with optional diagonal (±0.8") and max_rub budget."""
+    pool = []
+    for r in CATALOG:
+        ptype = str(r.get("ptype") or "").lower()
+        zones = r.get("zones") if isinstance(r.get("zones"), (int, float)) else 0
+        if tech_kind == "oled":
+            if "oled" not in ptype:
+                continue
+        else:
+            if not ("mini-led" in ptype or "miniled" in ptype or zones >= 300):
+                continue
+        if diag is not None:
+            try:
+                if abs(float(r.get("diag") or 0) - diag) > 0.8:
+                    continue
+            except (TypeError, ValueError):
+                continue
+        hand = int(r.get("hand") or 0)
+        if max_rub and (hand <= 0 or hand > max_rub):
+            continue
+        pool.append(r)
+    tier_rank = {"S+": 0, "S": 1, "A+": 2, "A": 3, "B+": 4, "B": 5}
+    def _has_direct(m: dict) -> int:
+        return 0 if any(isinstance(s, dict) and "/product/" in str(s.get("url", "")) for s in (m.get("stores") or [])) else 1
+    pool.sort(key=lambda x: (tier_rank.get(str(x.get("tier") or "").split()[0], 9), _has_direct(x), int(x.get("hand") or 9999999)))
+    return pool[:limit]
+
+
+def _parse_diag_and_budget(args: list[str]) -> tuple[float | None, int | None]:
+    diag = None
+    max_rub = None
+    for tok in (args or []):
+        clean = tok.replace(",", ".").replace('"', "").replace("″", "").strip()
+        try:
+            val = float(clean)
+        except ValueError:
+            digits = "".join(ch for ch in clean if ch.isdigit())
+            if not digits:
+                continue
+            val = float(digits)
+        if 13 <= val <= 65 and diag is None:
+            diag = val
+        elif val >= 1000 and max_rub is None:
+            max_rub = int(val)
+    return diag, max_rub
+
 async def cmd_oled(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    tokens = ["oled"] + list(context.args or [])
-    results = search_models(tokens, limit=5)
+    diag, max_rub = _parse_diag_and_budget(list(context.args or []))
+    results = filter_panel_tech("oled", diag=diag, max_rub=max_rub, limit=5)
     if not results:
-        await update.message.reply_text("OLED-модели по этим параметрам не найдены. Пример: `/oled 70000` или `/oled 32`.", parse_mode="Markdown", reply_markup=main_menu_keyboard())
+        await update.message.reply_text("OLED-модели по этим параметрам не найдены. Пример: `/oled 32 100000` или `/oled 27`.", parse_mode="Markdown", reply_markup=main_menu_keyboard())
         return
-    await send_search_results(update.message.reply_text, results, "🔥 *Топ OLED-мониторов:*")
+    parts = ["🔥 *Топ OLED-мониторов"]
+    if diag:
+        parts.append(f" ~{diag:g}″")
+    if max_rub:
+        parts.append(f" до {fmt_rub(max_rub)} ₽")
+    parts.append(":*")
+    await send_search_results(update.message.reply_text, results, "".join(parts))
 
 
 async def cmd_miniled(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    tokens = ["mini-led"] + list(context.args or [])
-    results = search_models(tokens, limit=5)
+    diag, max_rub = _parse_diag_and_budget(list(context.args or []))
+    results = filter_panel_tech("miniled", diag=diag, max_rub=max_rub, limit=5)
     if not results:
-        await update.message.reply_text("Mini-LED модели по этим параметрам не найдены. Пример: `/miniled 45000` или `/miniled 27`.", parse_mode="Markdown", reply_markup=main_menu_keyboard())
+        await update.message.reply_text("Mini-LED модели по этим параметрам не найдены. Пример: `/miniled 27 40000` или `/miniled 32`.", parse_mode="Markdown", reply_markup=main_menu_keyboard())
         return
-    await send_search_results(update.message.reply_text, results, "⚡ *Топ Mini-LED мониторов (FALD):*")
+    parts = ["⚡ *Топ Mini-LED мониторов (FALD)"]
+    if diag:
+        parts.append(f" ~{diag:g}″")
+    if max_rub:
+        parts.append(f" до {fmt_rub(max_rub)} ₽")
+    parts.append(":*")
+    await send_search_results(update.message.reply_text, results, "".join(parts))
 
 
 def format_drops_message(drops: list[dict]) -> tuple[str, InlineKeyboardMarkup]:
@@ -694,17 +1152,48 @@ async def cmd_model(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.message.reply_text(format_model_card(m), parse_mode="Markdown", reply_markup=model_card_keyboard(m))
 
 
+
+def find_closest_competitor(base: dict) -> dict | None:
+    """Find the closest same-class competitor for single-model /compare <model>."""
+    base_id = base.get("id")
+    base_cat = str(base.get("cat") or "")
+    base_diag = float(base.get("diag") or 27)
+    base_hand = int(base.get("hand") or 0)
+    cands = [r for r in CATALOG if r.get("id") != base_id and str(r.get("cat") or "") == base_cat]
+    if not cands:
+        cands = [r for r in CATALOG if r.get("id") != base_id]
+    if not cands:
+        return None
+    def _dist(x: dict) -> float:
+        d_diag = abs(float(x.get("diag") or 27) - base_diag) * 20000
+        x_hand = int(x.get("hand") or 0)
+        d_price = abs(x_hand - base_hand) if (base_hand > 0 and x_hand > 0) else 15000
+        return d_diag + d_price
+    cands.sort(key=_dist)
+    return cands[0]
+
 async def cmd_compare(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     raw = " ".join(context.args or []).strip()
-    if " vs " not in raw.lower():
-        await update.message.reply_text("Формат: `/compare PG32UCDM vs 321URX`", parse_mode="Markdown")
+    if not raw:
+        await update.message.reply_text("Формат: `/compare PG32UCDM vs 321URX` или `/compare PG32UCDM` (автоподбор конкурента)", parse_mode="Markdown")
         return
-    p1, p2 = re.split(r"\s+vs\s+", raw, maxsplit=1, flags=re.I)
-    r1, r2 = search_models(p1.split(), limit=1), search_models(p2.split(), limit=1)
-    if not r1 or not r2:
-        await update.message.reply_text("Не удалось найти одну из моделей для сравнения. Проверьте названия.")
-        return
-    a, b = r1[0], r2[0]
+    if " vs " in raw.lower():
+        p1, p2 = re.split(r"\s+vs\s+", raw, maxsplit=1, flags=re.I)
+        r1, r2 = search_models(p1.split(), limit=1), search_models(p2.split(), limit=1)
+        if not r1 or not r2:
+            await update.message.reply_text("Не удалось найти одну из моделей для сравнения. Проверьте названия.")
+            return
+        a, b = r1[0], r2[0]
+    else:
+        r1 = search_models(raw.split(), limit=1)
+        if not r1:
+            await update.message.reply_text("Модель для сравнения не найдена. Проверьте название.")
+            return
+        a = r1[0]
+        b = find_closest_competitor(a)
+        if not b:
+            await update.message.reply_text("Не удалось подобрать конкурента для этой модели.")
+            return
     text = (
         f"⚔️ *Сравнение в лоб:*\n"
         f"1️⃣ *{a['model']}*\n"
@@ -1013,8 +1502,21 @@ def main() -> None:
     app.add_handler(CommandHandler("start", cmd_start))
     app.add_handler(CommandHandler("find", cmd_find))
     app.add_handler(CommandHandler("oled", cmd_oled))
+    app.add_handler(CommandHandler("budget", cmd_budget))
+    app.add_handler(CommandHandler("size", cmd_size))
+    app.add_handler(CommandHandler("brand", cmd_brand))
+    app.add_handler(CommandHandler("4k", cmd_4k))
+    app.add_handler(CommandHandler("ultrawide", cmd_ultrawide))
+    app.add_handler(CommandHandler("kvm", cmd_kvm))
+    app.add_handler(CommandHandler("hz", cmd_hz))
+    app.add_handler(CommandHandler("stats", cmd_stats))
+    app.add_handler(CommandHandler("help", cmd_help))
+    app.add_handler(CommandHandler("review", cmd_review))
+    app.add_handler(CommandHandler("priced", cmd_priced))
+    app.add_handler(CommandHandler("dualmode", cmd_dualmode))
     app.add_handler(CommandHandler("truehdr", cmd_truehdr))
     app.add_handler(CommandHandler("pick", cmd_pick))
+    app.add_handler(CommandHandler("post", cmd_post))
     app.add_handler(CommandHandler("miniled", cmd_miniled))
     app.add_handler(CommandHandler("drops", cmd_drops))
     app.add_handler(CommandHandler("digest", cmd_digest))
