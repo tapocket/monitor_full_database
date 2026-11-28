@@ -16,6 +16,16 @@ DIRECT_RF_RE = re.compile(
 )
 
 
+GENERIC_CATALOG_RE = re.compile(r"(citilink\.ru/catalog/|regard\.ru/catalog/|onlinetrade\.ru/catalogue/(?!.+-p\d+\.html)|dns-shop\.ru/search/)", re.I)
+
+
+def has_generic_catalog(m: dict) -> bool:
+    return any(
+        isinstance(s, dict) and GENERIC_CATALOG_RE.search(str(s.get("url") or ""))
+        for s in (m.get("stores") or [])
+    )
+
+
 def has_direct_rf(m: dict) -> bool:
     return any(
         isinstance(s, dict) and DIRECT_RF_RE.search(str(s.get("url") or ""))
@@ -46,6 +56,8 @@ def generate_coverage_report(master_path: str, out_path: str) -> dict:
 
     brand_total = Counter(str(m.get("brand") or "Unknown") for m in cat)
     brand_direct = Counter(str(m.get("brand") or "Unknown") for m in direct)
+    generic_cat = [m for m in cat if has_generic_catalog(m)]
+    brand_generic = Counter(str(m.get("brand") or "Unknown") for m in generic_cat)
 
     missing_sa = [
         m for m in cat
@@ -78,16 +90,18 @@ def generate_coverage_report(master_path: str, out_path: str) -> dict:
         f"| **Вся база** | {total} | **{len(direct)}** | **{pct:.1f}%** |",
         f"| **OLED** | {len(oled)} | **{len(oled_direct)}** | **{oled_pct:.1f}%** |",
         f"| **Mini-LED** | {len(miniled)} | **{len(miniled_direct)}** | **{ml_pct:.1f}%** |",
+        f"| **С общими ссылками каталога** | {total} | **{len(generic_cat)}** | **{(100.0 * len(generic_cat) / total) if total else 0.0:.1f}%** |",
         "",
-        "## Топ-12 брендов по объёму и охвату РФ",
+        "## Топ-15 брендов по объёму и охвату РФ",
         "",
-        "| Бренд | Моделей | Прямых карточек РФ | Охват |",
-        "|---|---:|---:|---:|",
+        "| Бренд | Моделей | Прямых карточек РФ | Охват | Общих ссылок каталога |",
+        "|---|---:|---:|---:|---:|",
     ]
-    for brand, cnt in brand_total.most_common(12):
+    for brand, cnt in brand_total.most_common(15):
         dcnt = brand_direct.get(brand, 0)
         bpct = 100.0 * dcnt / cnt if cnt else 0.0
-        lines.append(f"| {brand} | {cnt} | {dcnt} | {bpct:.1f}% |")
+        gcnt = brand_generic.get(brand, 0)
+        lines.append(f"| {brand} | {cnt} | {dcnt} | {bpct:.1f}% | {gcnt} |")
 
     lines.extend([
         "",

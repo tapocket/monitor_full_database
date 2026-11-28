@@ -78,6 +78,33 @@ def audit_master(master_path: str) -> list[str]:
                 if mo_r and mo_r.group(1).lower() not in str(m.get("res") or "").lower():
                     errors.append(f"id={mid} ({m.get('model')}): res={m.get('res')!r} mismatches store URL res={mo_r.group(1)} ({u})")
 
+    CROSS_BRAND_TOKENS = ("samsung", "lg", "asus", "msi", "acer", "gigabyte", "philips", "benq", "dell", "alienware", "xiaomi", "huawei", "hisense", "viewsonic")
+    for m in cat:
+        mid = m.get("id")
+        brand_l = str(m.get("brand") or "").lower()
+        model_l = str(m.get("model") or "").lower()
+        for st in (m.get("stores") or []):
+            if not isinstance(st, dict):
+                continue
+            u_l = str(st.get("url") or "").lower()
+            if "/product/" not in u_l:
+                continue
+            for tok in CROSS_BRAND_TOKENS:
+                if f"-{tok}-" in u_l and tok not in brand_l and tok not in model_l:
+                    # Allow Dell <-> Alienware, Xiaomi <-> Redmi
+                    if (tok in ("dell", "alienware") and ("dell" in brand_l or "alienware" in brand_l)) or (tok == "xiaomi" and "redmi" in brand_l):
+                        continue
+                    errors.append(f"id={mid} ({m.get('brand')} {m.get('model')}): cross-brand store URL token '-{tok}-' ({u_l})")
+
+    brands_by_low = {}
+    for m in cat:
+        b = str(m.get("brand") or "").strip()
+        if b:
+            brands_by_low.setdefault(b.lower(), set()).add(b)
+    for bl, variants in brands_by_low.items():
+        if len(variants) > 1:
+            errors.append(f"case-duplicate brand '{bl}': {sorted(variants)}")
+
     return errors
 
 

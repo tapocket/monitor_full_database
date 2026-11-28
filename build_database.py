@@ -240,6 +240,9 @@ def upgrade_xlsx(master: dict, template_xlsx: str, out_xlsx: str) -> None:
             b_val = ws.cell(r, 1).value
             m_val = ws.cell(r, 2).value
             it = lookup_item(b_val, m_val)
+            if it and it.get("brand") and ws.cell(r, 1).value != it.get("brand"):
+                ws.cell(r, 1).value = it.get("brand")
+                b_val = it.get("brand")
             max_hz = it.get("max_hz") if it and isinstance(it.get("max_hz"), (int, float)) else extract_max_hz_fallback(ws.cell(r, 12).value)
             canon, sub = normalize_brand(b_val)
 
@@ -1458,7 +1461,7 @@ def build_seo_landing_pages(master: dict, out_dir: str) -> None:
                     if isinstance(s, dict) and any(p in str(s.get("url", "")) for p in ("/product/", "/card/", "/catalogue/")):
                         snm = _html.escape(str(s.get("name") or "Магазин").replace("🛒 ", ""))
                         surl = _html.escape(str(s.get("url") or ""))
-                        direct_btns.append(f"<a href='{surl}' target='_blank' rel='noopener' style='display:inline-block;padding:2px 7px;border-radius:6px;border:1px solid var(--b);margin:1px 3px 1px 0;font-size:12px;'>{snm}</a>")
+                        direct_btns.append(f"<a href='{surl}' target='_blank' rel='noopener' style='display:inline-block;padding:2px 7px;border-radius:6px;border:1px solid var(--ui-border);margin:1px 3px 1px 0;font-size:12px;'>{snm}</a>")
                 st_cell = "".join(direct_btns[:2]) if direct_btns else f"<a href='{mdl_link}' style='font-size:12px;'>Паспорт →</a>"
                 trs.append(
                     f"<tr><td>{idx}</td><td><a href='{mdl_link}'><strong>{nm}</strong></a></td>"
@@ -1505,19 +1508,21 @@ def build_seo_landing_pages(master: dict, out_dir: str) -> None:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f3f3f3" />
   <title>{_html.escape(title)} | monitor_full_database</title>
   <meta name="description" content="{_html.escape(desc)}" />
   <meta name="yandex-distribution-verification" content="xkr6xrfzbxub7md6" />
   <link rel="canonical" href="{canon}" />
   <script type="application/ld+json">{ld_json_str}</script>
   <link rel="icon" type="image/svg+xml" href="{base_url}/favicon.svg" />
-  <style>:root{{--bg:#f3f3f3;--card:#ffffff;--t:#1b1b1b;--m:#5d5d5d;--b:rgba(0,0,0,.08);--ac:#005fb8;--hdr:rgba(243,243,243,.90)}}body.dark{{--bg:#202020;--card:#2c2c2c;--t:#f3f3f3;--m:#a6a6a6;--b:rgba(255,255,255,.09);--ac:#60cdff;--hdr:rgba(32,32,32,.90)}}*{{box-sizing:border-box}}body{{margin:0;font-family:'Segoe UI Variable','Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--t);line-height:1.5;transition:background .15s,color .15s}}.seo-bar{{position:sticky;top:0;z-index:20;background:var(--hdr);backdrop-filter:blur(18px);border-bottom:1px solid var(--b);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}}.seo-bar a{{font-weight:700;color:var(--t);text-decoration:none;font-size:15px}}.seo-theme-btn{{background:var(--card);color:var(--t);border:1px solid var(--b);border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer}}.wrap{{max-width:1120px;margin:0 auto;padding:24px 20px 44px}}a{{color:var(--ac);text-decoration:none}}a:hover{{text-decoration:underline}}.hero{{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:24px;margin-bottom:18px;box-shadow:0 2px 8px rgba(0,0,0,.04)}}h1{{margin:0 0 8px;font-size:24px;line-height:1.25}}p{{margin:0 0 14px;color:var(--m);font-size:14px}}.cta{{display:inline-block;background:var(--ac);color:#fff;padding:9px 16px;border-radius:6px;font-weight:600;font-size:13px}}body.dark .cta{{color:#1b1b1b}}.tbl-wrap{{background:var(--card);border:1px solid var(--b);border-radius:12px;overflow-x:auto}}table{{width:100%;border-collapse:collapse;font-size:13px}}th,td{{padding:10px 12px;border-bottom:1px solid var(--b);text-align:left}}th{{background:rgba(128,128,128,.06);font-size:12px;color:var(--m)}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}}.card{{background:var(--card);border:1px solid var(--b);border-radius:10px;padding:16px}}.card h3{{margin:0 0 6px;font-size:15px}}footer{{margin-top:24px;font-size:12px;color:var(--m);border-top:1px solid var(--b);padding-top:14px}}</style>
+  <style>:root{{color-scheme:light;--ui-bg:#f3f3f3;--ui-card:#ffffff;--ui-text:#1b1b1b;--ui-muted:#5d5d5d;--ui-border:rgba(0,0,0,.08);--ui-border-strong:rgba(0,0,0,.16);--ui-accent:#005fb8;--ui-header:rgba(243,243,243,.90);--ui-radius-sm:4px;--ui-radius-md:6px;--ui-radius-lg:8px;--ui-shadow-sm:0 2px 4px rgba(0,0,0,.04);--ui-shadow-md:0 8px 16px rgba(0,0,0,.14);--ui-transition:120ms ease;--ui-badge-bg:rgba(0,0,0,.045);--ui-badge-text:var(--ui-text);--ui-surface-subtle:rgba(0,0,0,.025)}}table,td,th{{font-variant-numeric:tabular-nums}}tbody tr:hover{{background:var(--ui-surface-subtle)}}a{{text-underline-offset:3px}}.winui-skip-link{{position:fixed;left:12px;top:-60px;z-index:9999;padding:8px 14px;border-radius:var(--ui-radius-md);background:var(--ui-accent);color:#fff;font-size:13px;font-weight:600;text-decoration:none}}.winui-skip-link:focus{{top:12px}}html{{scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.22) transparent}}body.dark{{--ui-border-strong:rgba(255,255,255,.18);--ui-surface-subtle:rgba(255,255,255,.03);--ui-badge-bg:rgba(255,255,255,.06);--ui-badge-text:var(--ui-text);scrollbar-color:rgba(255,255,255,.22) transparent;--ui-shadow-sm:0 2px 6px rgba(0,0,0,.24);--ui-shadow-md:0 8px 20px rgba(0,0,0,.42)}}button:disabled{{opacity:.45;cursor:not-allowed}}button:active:not(:disabled){{transform:scale(.98)}}@media(prefers-reduced-motion:reduce){{button:active:not(:disabled){{transform:none}}}}footer{{margin-top:28px;padding-top:16px;border-top:1px solid var(--ui-border);font-size:12.5px;line-height:1.55;color:var(--ui-muted)}}@media(max-width:640px){{.seo-bar{{padding:0 12px}}main{{padding:16px 12px 32px}}}}body.dark{{color-scheme:dark;--ui-bg:#202020;--ui-card:#2c2c2c;--ui-text:#f3f3f3;--ui-muted:#a6a6a6;--ui-border:rgba(255,255,255,.09);--ui-accent:#60cdff;--ui-header:rgba(32,32,32,.90)}}::selection{{background:rgba(0,95,184,.22)}}body.dark ::selection{{background:rgba(96,205,255,.26)}}*{{box-sizing:border-box}}*:focus-visible{{outline:2px solid var(--ui-accent);outline-offset:2px}}body{{margin:0;accent-color:var(--ui-accent);font-family:'Segoe UI Variable','Segoe UI',system-ui,-apple-system,sans-serif;background:var(--ui-bg);color:var(--ui-text);line-height:1.5;transition:background .15s,color .15s}}.seo-bar{{position:sticky;top:0;z-index:20;min-height:56px;background:var(--ui-header);backdrop-filter:blur(18px);border-bottom:1px solid var(--ui-border);padding:8px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}}.seo-bar a{{font-weight:700;color:var(--ui-text);text-decoration:none;font-size:15px}}.seo-theme-btn{{background:var(--ui-card);color:var(--ui-text);border:1px solid var(--ui-border);border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer}}.wrap{{max-width:1120px;margin:0 auto;padding:24px 20px 44px}}a{{color:var(--ui-accent);text-decoration:none}}a:hover{{text-decoration:underline}}.hero{{background:var(--ui-card);border:1px solid var(--ui-border);border-radius:12px;padding:24px;margin-bottom:18px;box-shadow:0 2px 8px rgba(0,0,0,.04)}}h1{{margin:0 0 8px;font-size:24px;line-height:1.25}}p{{margin:0 0 14px;color:var(--ui-muted);font-size:14px}}.cta{{display:inline-block;background:var(--ui-accent);color:#fff;padding:9px 16px;border-radius:6px;font-weight:600;font-size:13px}}body.dark .cta{{color:#1b1b1b}}.tbl-wrap{{background:var(--ui-card);border:1px solid var(--ui-border);border-radius:12px;overflow-x:auto}}table{{width:100%;border-collapse:collapse;font-size:13px}}th,td{{padding:10px 12px;border-bottom:1px solid var(--ui-border);text-align:left}}th{{background:rgba(128,128,128,.06);font-size:12px;color:var(--ui-muted)}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}}.card{{background:var(--ui-card);border:1px solid var(--ui-border);border-radius:10px;padding:16px}}.card h3{{margin:0 0 6px;font-size:15px}}footer{{margin-top:24px;font-size:12px;color:var(--ui-muted);border-top:1px solid var(--ui-border);padding-top:14px}}@media print{{.seo-bar,.cta,nav{{display:none!important}}body{{background:#fff!important;color:#000!important}}}}</style>
 </head>
 <body>
+  <a class="winui-skip-link" href="#mainContent">Перейти к содержимому</a>
   <header class="seo-bar">
-    <a href="{base_url}/">monitor_full_database</a>
+    <a href="https://tapocket.github.io/" style="display:inline-flex;align-items:center;gap:9px;"><span style="width:26px;height:26px;border-radius:6px;background:var(--ui-accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><span>monitor_full_database</span></a>
     <div style="display:flex;align-items:center;gap:12px;">
-      <a href="{cta_url}" style="font-size:13px;color:var(--ac);font-weight:600;">Открыть интерактивный портал →</a>
+      <a href="{cta_url}" style="font-size:13px;color:var(--ui-accent);font-weight:600;">Открыть интерактивный портал →</a>
       <button id="seoThemeBtn" class="seo-theme-btn" type="button" aria-label="Переключить тему">🌙 Тема</button>
     </div>
   </header>
@@ -1528,12 +1533,15 @@ def build_seo_landing_pages(master: dict, out_dir: str) -> None:
       <a class="cta" href="{cta_url}">Открыть полную интерактивную выборку →</a>
     </section>
     {rows_html}
-    <nav style="margin-top:24px;font-size:12.5px;color:var(--m);"><strong>Другие подборки:</strong> {seo_nav_links}</nav>
+    <nav style="margin-top:24px;font-size:12.5px;color:var(--ui-muted);"><strong>Другие подборки:</strong> {seo_nav_links}</nav>
     <footer>
       Источники: <a href="https://docs.google.com/spreadsheets/d/1wTcNBG28l6VL7BXuO_vIlj0ncRNvrCEExy-iGrNFARU/edit?gid=830910660#gid=830910660" target="_blank" rel="noopener">Таблица «МАНИТОРЫ» (автор Гоша)</a> •
       <a href="https://www.youtube.com/@djunn/videos" target="_blank" rel="noopener">YouTube-канал «Джун»</a> •
       <a href="https://tftcentral.co.uk/category/reviews" target="_blank" rel="noopener">TFTCentral</a> •
-      <a href="https://www.rtings.com/monitor" target="_blank" rel="noopener">RTINGS</a>
+      <a href="https://www.rtings.com/monitor" target="_blank" rel="noopener">RTINGS</a> •
+      <a href="https://www.displayspecifications.com/" target="_blank" rel="noopener">DisplaySpecifications</a> •
+      <a href="https://testufo.com/ghosting" target="_blank" rel="noopener">Blur Busters TestUFO</a> •
+      <a href="https://vesa.org/displayport-developer/certified-components/" target="_blank" rel="noopener">VESA DisplayPort</a>
     </footer>
   </main>
   <script>
@@ -1541,7 +1549,7 @@ def build_seo_landing_pages(master: dict, out_dir: str) -> None:
     var b=document.getElementById('seoThemeBtn');
     function apply(dark){{
       document.body.classList.toggle('dark',dark);
-      if(b) b.textContent=dark?'☀️ Светлая':'🌙 Тёмная';
+      if(b) b.textContent=dark?'☀️ Светлая':'🌙 Тёмная';var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content',dark?'#202020':'#f3f3f3');
     }}
     var saved='';
     try{{saved=localStorage.getItem('mon_db_theme')||'';}}catch(e){{}}
@@ -1552,6 +1560,7 @@ def build_seo_landing_pages(master: dict, out_dir: str) -> None:
       apply(next);
       try{{localStorage.setItem('mon_db_theme',next?'dark':'light');}}catch(e){{}}
     }});
+    window.addEventListener('storage',function(ev){{if(ev.key==='mon_db_theme')apply(ev.newValue==='dark');}});
   }})();
   </script>
 </body>

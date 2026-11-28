@@ -456,7 +456,7 @@ def main_menu_keyboard() -> InlineKeyboardMarkup:
 
 async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     text = (
-        f"👋 *monitor_full_database* — инженерная база ({len(CATALOG)} моделей).\n\n"
+        f"👋 *monitor_full_database* — база мониторов ({len(CATALOG)} моделей).\n\n"
         "Выберите действие кнопками ниже или используйте команды:\n"
         "• `/find 50000 27 OLED` — быстрый поиск\n"
         "• `/oled [бюджет]` и `/miniled [бюджет]` — быстрые подборки\n"

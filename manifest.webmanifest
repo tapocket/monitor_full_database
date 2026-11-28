@@ -4,8 +4,8 @@
   "description": "Автономный каталог 2 763 мониторов, калькуляторы, сравнение и офлайн Тест-Лаборатория для ПВЗ.",
   "start_url": "./monitor_full_database.html",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#202020",
+  "theme_color": "#005fb8",
   "lang": "ru",
   "orientation": "any"
 }
