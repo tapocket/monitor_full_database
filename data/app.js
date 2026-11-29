@@ -45,7 +45,7 @@ function applyTheme(isDark) {
 document.documentElement.classList.toggle("dark", isDark);
 document.body.classList.toggle("dark", isDark);
 document.body.classList.toggle("dark-mode", isDark);
-document.getElementById("lblThemeIcon").textContent = isDark ? "☀️" : "🌙";
+document.getElementById("lblThemeIcon").innerHTML = isDark ? '<svg class="winui-mini-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>' : '<svg class="winui-mini-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
 document.getElementById("lblThemeText").textContent = isDark ? "Светлая тема" : "Тёмная тема";
 try { localStorage.setItem("monitor_db_theme", isDark ? "dark" : "light"); } catch(e) {}
 }
@@ -322,7 +322,7 @@ options: [
 ["D", "D — Такое"],
 ["F", "F — Ахтунг (Брак)"],
 ["E", "E — Новинка / Паспорт"],
-["STORES", "🛒 С проверенной ссылкой РФ"],
+["STORES", "С проверенной ссылкой РФ"],
 ],
 matcher: matchTierOption,
 },
@@ -517,16 +517,16 @@ function normalizeStoreBadgeLabel(rawName, url) {
 const n = String(rawName || "Магазин").replace(/^Прямая карточка\s*[—-]\s*/i, "").trim();
 const nl = n.toLowerCase();
 const ul = String(url || "").toLowerCase();
-if (nl.includes("регард") || nl.includes("regard") || ul.includes("regard.ru")) return "🛒 Регард";
-if (nl.includes("онлайнтрейд") || nl.includes("онлайн трейд") || nl.includes("onlinetrade") || ul.includes("onlinetrade.ru")) return "🛒 ОнлайнТрейд";
-if (nl.includes("ozon") || ul.includes("ozon.ru")) return "🛒 Ozon";
-if (nl.includes("dns") || nl.includes("днс") || ul.includes("dns-shop.ru")) return "🛒 DNS";
-if (nl.includes("wildberries") || nl.includes("wb") || ul.includes("wildberries.ru")) return "🛒 Wildberries";
-if (nl.includes("яндекс") || nl.includes("маркет") || ul.includes("market.yandex.ru")) return "🛒 Яндекс Маркет";
-if (nl.includes("ситилинк") || ul.includes("citilink.ru")) return "🛒 Ситилинк";
-if (nl.includes("м.видео") || ul.includes("mvideo.ru")) return "🛒 М.Видео";
-if (nl.includes("aliexpress") || ul.includes("aliexpress.ru")) return "🛒 AliExpress";
-return n.startsWith("🛒") ? n : "🛒 " + n;
+if (nl.includes("регард") || nl.includes("regard") || ul.includes("regard.ru")) return "Регард";
+if (nl.includes("онлайнтрейд") || nl.includes("онлайн трейд") || nl.includes("onlinetrade") || ul.includes("onlinetrade.ru")) return "ОнлайнТрейд";
+if (nl.includes("ozon") || ul.includes("ozon.ru")) return "Ozon";
+if (nl.includes("dns") || nl.includes("днс") || ul.includes("dns-shop.ru")) return "DNS";
+if (nl.includes("wildberries") || nl.includes("wb") || ul.includes("wildberries.ru")) return "Wildberries";
+if (nl.includes("яндекс") || nl.includes("маркет") || ul.includes("market.yandex.ru")) return "Яндекс Маркет";
+if (nl.includes("ситилинк") || ul.includes("citilink.ru")) return "Ситилинк";
+if (nl.includes("м.видео") || ul.includes("mvideo.ru")) return "М.Видео";
+if (nl.includes("aliexpress") || ul.includes("aliexpress.ru")) return "AliExpress";
+return n.startsWith("") ? n : "" + n;
 }
 function isDirectStoreCardUrl(url) {
 const u = String(url || "").trim().toLowerCase();
@@ -568,7 +568,7 @@ const isHighlighted = doesStoreBadgeMatchFilterKey(s, activeStoreFilter);
 const cls = isHighlighted
 ? "inline-block bg-amber-200 hover:bg-amber-300 text-slate-950 font-extrabold px-2 py-0.5 rounded mr-1 mb-1 border-2 border-amber-500 ring-2 ring-amber-400/50 shadow-sm transition"
 : "inline-block bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-semibold px-2 py-0.5 rounded mr-1 mb-1 border border-emerald-300 transition";
-return `<a href="${s.url}" target="_blank" rel="noopener" class="${cls}" title="${isHighlighted ? 'Выбранная в фильтре торговая площадка (приоритизирована первой)' : 'Прямая карточка товара в магазине'}">${isHighlighted ? '⭐ ' : ''}${dispLbl}</a>`;
+return `<a href="${s.url}" target="_blank" rel="noopener" class="${cls}" title="${isHighlighted ? 'Выбранная в фильтре торговая площадка (приоритизирована первой)' : 'Прямая карточка товара в магазине'}">${isHighlighted ? '' : ''}${dispLbl}</a>`;
 }).join("") + `</div>`;
 }
 function computeDealStatusAndSparkline(r) {
@@ -578,13 +578,13 @@ const diffPct = Math.round(((rub - minRub) / Math.max(1, minRub)) * 100);
 let badgeHtml = "";
 let strokeCol = "#10b981";
 if (diffPct <= 6) {
-badgeHtml = `<span class="inline-block bg-emerald-100 text-emerald-900 text-[10px] font-bold px-1.5 py-0.5 rounded" title="Цена близка к историческому минимуму (${minRub.toLocaleString('ru-RU')} ₽)">📉 Выгодно (мин. ${minRub.toLocaleString("ru-RU")} ₽)</span>`;
+badgeHtml = `<span class="inline-block bg-emerald-100 text-emerald-900 text-[10px] font-bold px-1.5 py-0.5 rounded" title="Цена близка к историческому минимуму (${minRub.toLocaleString('ru-RU')} ₽)">Выгодно (мин. ${minRub.toLocaleString("ru-RU")} ₽)</span>`;
 strokeCol = "#059669";
 } else if (diffPct <= 13) {
-badgeHtml = `<span class="inline-block bg-sky-100 text-sky-900 text-[10px] font-semibold px-1.5 py-0.5 rounded" title="Рыночная норма, исторический минимум: ${minRub.toLocaleString('ru-RU')} ₽">📊 Норма (мин. ${minRub.toLocaleString("ru-RU")} ₽)</span>`;
+badgeHtml = `<span class="inline-block bg-sky-100 text-sky-900 text-[10px] font-semibold px-1.5 py-0.5 rounded" title="Рыночная норма, исторический минимум: ${minRub.toLocaleString('ru-RU')} ₽">Норма (мин. ${minRub.toLocaleString("ru-RU")} ₽)</span>`;
 strokeCol = "#0284c7";
 } else {
-badgeHtml = `<span class="inline-block bg-amber-100 text-amber-900 text-[10px] font-semibold px-1.5 py-0.5 rounded" title="Сейчас на +${diffPct}% дороже исторического минимума (${minRub.toLocaleString('ru-RU')} ₽)">📈 +${diffPct}% к мин. (${minRub.toLocaleString("ru-RU")} ₽)</span>`;
+badgeHtml = `<span class="inline-block bg-amber-100 text-amber-900 text-[10px] font-semibold px-1.5 py-0.5 rounded" title="Сейчас на +${diffPct}% дороже исторического минимума (${minRub.toLocaleString('ru-RU')} ₽)">+${diffPct}% к мин. (${minRub.toLocaleString("ru-RU")} ₽)</span>`;
 strokeCol = "#d97706";
 }
 const pts = [
@@ -704,7 +704,7 @@ ports: "DP 1.4 HBR3 (25.92 Гбит/с БЕЗ аппаратного блока 
 maxDataGbps: 25.92,
 hasDsc: false,
 hasDp21: false,
-cableRec: "⚠ ВНИМАНИЕ: видеокарты GTX 10 и части GTX 16 НЕ поддерживают сжатие DSC! Потолок по DP 1.4 = 25.92 Гбит/с (FHD 280Гц, QHD 200Гц 10-bit / 240Гц 8-bit, 4K 98Гц 10-bit / 120Гц 8-bit)",
+cableRec: "ВНИМАНИЕ: видеокарты GTX 10 и части GTX 16 НЕ поддерживают сжатие DSC! Потолок по DP 1.4 = 25.92 Гбит/с (FHD 280Гц, QHD 200Гц 10-bit / 240Гц 8-bit, 4K 98Гц 10-bit / 120Гц 8-bit)",
 espBase: 195, aaaNatBase: 34, aaaUpsBase: 52
 },
 mac_m: {
@@ -797,22 +797,22 @@ let shortBadge = "";
 let badgeCls = "bg-emerald-50 text-emerald-900 border-emerald-200";
 if (gpuKey === "rtx50" || gpuKey === "rtx5070") {
 if (hasDp21 && gbps10bit <= 77.4) {
-verdict = `⚡ ${meta.short} + DP 2.1 UHBR20: поток ${gbps10bit} Гбит/с идёт 10-bit 4:4:4 БЕЗ сжатия DSC (0.0 с Alt+Tab, полные ${hz} Гц)`;
-shortBadge = `⚡ ${meta.short}: ${gbps10bit} Гбит/с БЕЗ DSC (DP 2.1)`;
+verdict = `${meta.short} + DP 2.1 UHBR20: поток ${gbps10bit} Гбит/с идёт 10-bit 4:4:4 БЕЗ сжатия DSC (0.0 с Alt+Tab, полные ${hz} Гц)`;
+shortBadge = `${meta.short}: ${gbps10bit} Гбит/с БЕЗ DSC (DP 2.1)`;
 } else if (gbps10bit <= 25.92) {
-verdict = `✅ ${meta.short}: поток ${gbps10bit} Гбит/с проходит без сжатия DSC по стандартному DP 1.4 / HDMI 2.1 (полные ${hz} Гц)`;
-shortBadge = `✅ ${meta.short}: ${gbps10bit} Гбит/с без DSC`;
+verdict = `${meta.short}: поток ${gbps10bit} Гбит/с проходит без сжатия DSC по стандартному DP 1.4 / HDMI 2.1 (полные ${hz} Гц)`;
+shortBadge = `${meta.short}: ${gbps10bit} Гбит/с без DSC`;
 } else {
-verdict = `✅ ${meta.short}: поток ${gbps10bit} Гбит/с работает через аппаратный VESA DSC 1.2a (на Blackwell мгновенный Alt+Tab 0.1 с, все ${hz} Гц)`;
-shortBadge = `✅ ${meta.short}: ${gbps10bit} Гбит/с (DSC 1.2a, ${hz} Гц)`;
+verdict = `${meta.short}: поток ${gbps10bit} Гбит/с работает через аппаратный VESA DSC 1.2a (на Blackwell мгновенный Alt+Tab 0.1 с, все ${hz} Гц)`;
+shortBadge = `${meta.short}: ${gbps10bit} Гбит/с (DSC 1.2a, ${hz} Гц)`;
 }
 } else if (gpuKey === "rtx4090" || gpuKey === "rtx40" || gpuKey === "rtx4060") {
 if (gbps10bit <= 25.92) {
-verdict = `✅ ${meta.short}: поток ${gbps10bit} Гбит/с проходит по DP 1.4a HBR3 БЕЗ сжатия DSC (мгновенный Alt+Tab, все ${hz} Гц)`;
-shortBadge = `✅ ${meta.short}: ${gbps10bit} Гбит/с без DSC`;
+verdict = `${meta.short}: поток ${gbps10bit} Гбит/с проходит по DP 1.4a HBR3 БЕЗ сжатия DSC (мгновенный Alt+Tab, все ${hz} Гц)`;
+shortBadge = `${meta.short}: ${gbps10bit} Гбит/с без DSC`;
 } else if (hasHdmi21 && gbps10bit <= 42.6) {
-verdict = `💡 ${meta.short}: поток ${gbps10bit} Гбит/с — подключите кабелем HDMI 2.1 (48 Гбит/с), чтобы идти БЕЗ сжатия DSC (по DP 1.4a включится DSC)`;
-shortBadge = `💡 ${meta.short}: лучше по HDMI 2.1 48Гбит/с (${gbps10bit} Гбит/с)`;
+verdict = `${meta.short}: поток ${gbps10bit} Гбит/с — подключите кабелем HDMI 2.1 (48 Гбит/с), чтобы идти БЕЗ сжатия DSC (по DP 1.4a включится DSC)`;
+shortBadge = `${meta.short}: лучше по HDMI 2.1 48Гбит/с (${gbps10bit} Гбит/с)`;
 badgeCls = "bg-sky-50 text-sky-900 border-sky-200";
 } else {
 verdict = `ℹ ${meta.short}: поток ${gbps10bit} Гбит/с превышает 25.92 Гбит/с (DP 1.4a) — работает через VESA DSC 1.2a (все ${hz} Гц 10-bit; в играх ставьте «Оконный без рамок»)`;
@@ -821,8 +821,8 @@ badgeCls = "bg-amber-50 text-amber-900 border-amber-200";
 }
 } else if (gpuKey === "rtx30") {
 if (gbps10bit <= 25.92) {
-verdict = `✅ ${meta.short}: поток ${gbps10bit} Гбит/с идёт по DP 1.4a HBR3 без сжатия DSC (полные ${hz} Гц, G-Sync Compatible)`;
-shortBadge = `✅ ${meta.short}: ${gbps10bit} Гбит/с без DSC`;
+verdict = `${meta.short}: поток ${gbps10bit} Гбит/с идёт по DP 1.4a HBR3 без сжатия DSC (полные ${hz} Гц, G-Sync Compatible)`;
+shortBadge = `${meta.short}: ${gbps10bit} Гбит/с без DSC`;
 } else {
 verdict = `ℹ ${meta.short}: поток ${gbps10bit} Гбит/с идёт через VESA DSC 1.2a (на архитектуре Ampere при полноэкранном Alt+Tab возможна пауза 1–2 с — включите Borderless Windowed)`;
 shortBadge = `ℹ ${meta.short}: ${gbps10bit} Гбит/с (DSC, пауза Alt+Tab в Fullscreen)`;
@@ -831,20 +831,20 @@ badgeCls = "bg-amber-50 text-amber-900 border-amber-200";
 } else if (gpuKey === "rx9070" || gpuKey === "rx7000") {
 const capGbps = meta.maxDataGbps;
 if (hasDp21 && gbps10bit <= capGbps) {
-verdict = `⚡ ${meta.short} (DP 2.1 UHBR13.5): поток ${gbps10bit} Гбит/с идёт БЕЗ DSC в полосе DP 2.1 (${hz} Гц, FreeSync Premium Pro)`;
-shortBadge = `⚡ ${meta.short}: ${gbps10bit} Гбит/с без DSC (DP 2.1)`;
+verdict = `${meta.short} (DP 2.1 UHBR13.5): поток ${gbps10bit} Гбит/с идёт БЕЗ DSC в полосе DP 2.1 (${hz} Гц, FreeSync Premium Pro)`;
+shortBadge = `${meta.short}: ${gbps10bit} Гбит/с без DSC (DP 2.1)`;
 } else if (gbps10bit <= 25.92) {
-verdict = `✅ ${meta.short}: поток ${gbps10bit} Гбит/с проходит без сжатия DSC (полные ${hz} Гц 10-bit)`;
-shortBadge = `✅ ${meta.short}: ${gbps10bit} Гбит/с без DSC`;
+verdict = `${meta.short}: поток ${gbps10bit} Гбит/с проходит без сжатия DSC (полные ${hz} Гц 10-bit)`;
+shortBadge = `${meta.short}: ${gbps10bit} Гбит/с без DSC`;
 } else {
-verdict = `✅ ${meta.short}: полные ${hz} Гц 10-bit (${gbps10bit} Гбит/с через DSC 1.2a + AMD FreeSync Premium Pro)`;
-shortBadge = `✅ ${meta.short}: ${gbps10bit} Гбит/с (DSC, ${hz} Гц)`;
+verdict = `${meta.short}: полные ${hz} Гц 10-bit (${gbps10bit} Гбит/с через DSC 1.2a + AMD FreeSync Premium Pro)`;
+shortBadge = `${meta.short}: ${gbps10bit} Гбит/с (DSC, ${hz} Гц)`;
 badgeCls = "bg-sky-50 text-sky-900 border-sky-200";
 }
 } else if (gpuKey === "rtx20_rx6000") {
 if (gbps10bit <= 25.92) {
-verdict = `✅ ${meta.short}: поток ${gbps10bit} Гбит/с полностью проходит по DP 1.4 HBR3 без сжатия DSC (все ${hz} Гц)`;
-shortBadge = `✅ ${meta.short}: ${gbps10bit} Гбит/с без DSC`;
+verdict = `${meta.short}: поток ${gbps10bit} Гбит/с полностью проходит по DP 1.4 HBR3 без сжатия DSC (все ${hz} Гц)`;
+shortBadge = `${meta.short}: ${gbps10bit} Гбит/с без DSC`;
 } else {
 verdict = `ℹ ${meta.short}: подключать строго по DisplayPort 1.4 (поток ${gbps10bit} Гбит/с работает через DSC 1.2a; порт HDMI 2.0 на RTX 20 не выдаст ${hz} Гц!)`;
 shortBadge = `ℹ ${meta.short}: только по DP 1.4 с DSC (${hz} Гц)`;
@@ -852,24 +852,24 @@ badgeCls = "bg-amber-50 text-amber-900 border-amber-200";
 }
 } else if (gpuKey === "gtx16_rtx20") {
 if (gbps10bit <= 25.92) {
-verdict = `✅ ${meta.short}: поток ${gbps10bit} Гбит/с укладывается в предел DP 1.4 (25.92 Гбит/с) — доступны все ${hz} Гц даже без блока DSC!`;
-shortBadge = `✅ ${meta.short}: все ${hz} Гц (без DSC)`;
+verdict = `${meta.short}: поток ${gbps10bit} Гбит/с укладывается в предел DP 1.4 (25.92 Гбит/с) — доступны все ${hz} Гц даже без блока DSC!`;
+shortBadge = `${meta.short}: все ${hz} Гц (без DSC)`;
 } else {
-verdict = `⚠ ${meta.short} (НЕТ блока DSC!): поток ${gbps10bit} Гбит/с превышает 25.92 Гбит/с — частота ограничится до ~${maxHzDp14NoDsc} Гц (10-bit) или ~${maxHzDp14_8b} Гц (8-bit)!`;
-shortBadge = `⚠ ${meta.short}: лимит ~${maxHzDp14_8b} Гц (нет DSC!)`;
+verdict = `${meta.short} (НЕТ блока DSC!): поток ${gbps10bit} Гбит/с превышает 25.92 Гбит/с — частота ограничится до ~${maxHzDp14NoDsc} Гц (10-bit) или ~${maxHzDp14_8b} Гц (8-bit)!`;
+shortBadge = `${meta.short}: лимит ~${maxHzDp14_8b} Гц (нет DSC!)`;
 badgeCls = "bg-rose-50 text-rose-900 border-rose-300";
 }
 } else if (gpuKey === "mac_m") {
 const ppiMatch = String(r.subp || "").match(/(\d{2,3})\s*PPI/i);
 const ppi = ppiMatch ? Number(ppiMatch[1]) : 109;
-verdict = `🍎 ${meta.short}: ${hasUsbc ? "прямое подключение 1 кабелем USB-C/TB4" : "подключение кабелем USB-C → DisplayPort 1.4"} • ${ppi >= 140 ? "эталонная чёткость Retina HiDPI (" + ppi + " PPI)" : "включите HiDPI масштабирование в BetterDisplay (" + ppi + " PPI)"}`;
-shortBadge = `🍎 Mac: ${hasUsbc ? "USB-C прям." : "USB-C→DP"} (${ppi} PPI)`;
+verdict = `${meta.short}: ${hasUsbc ? "прямое подключение 1 кабелем USB-C/TB4" : "подключение кабелем USB-C → DisplayPort 1.4"} • ${ppi >= 140 ? "эталонная чёткость Retina HiDPI (" + ppi + " PPI)" : "включите HiDPI масштабирование в BetterDisplay (" + ppi + " PPI)"}`;
+shortBadge = `Mac: ${hasUsbc ? "USB-C прям." : "USB-C→DP"} (${ppi} PPI)`;
 badgeCls = "bg-indigo-50 text-indigo-900 border-indigo-200";
 } else if (gpuKey === "console") {
 verdict = hasHdmi21
-? `🎮 ${meta.short}: полная поддержка 4K 120Hz HDR + VRR + ALLM по порту HDMI 2.1 (40–48 Гбит/с)`
-: `🎮 ${meta.short}: порт HDMI 2.0 — консоль работает в 1080p/1440p 120Hz SDR (или 4K 60Hz Downscale без HDMI 2.1 VRR)`;
-shortBadge = hasHdmi21 ? `🎮 PS5/Xbox: 4K 120Hz VRR (HDMI 2.1)` : `🎮 PS5/Xbox: до 1440p 120Hz (HDMI 2.0)`;
+? `${meta.short}: полная поддержка 4K 120Hz HDR + VRR + ALLM по порту HDMI 2.1 (40–48 Гбит/с)`
+: `${meta.short}: порт HDMI 2.0 — консоль работает в 1080p/1440p 120Hz SDR (или 4K 60Hz Downscale без HDMI 2.1 VRR)`;
+shortBadge = hasHdmi21 ? `PS5/Xbox: 4K 120Hz VRR (HDMI 2.1)` : `PS5/Xbox: до 1440p 120Hz (HDMI 2.0)`;
 badgeCls = hasHdmi21 ? "bg-purple-50 text-purple-900 border-purple-200" : "bg-amber-50 text-amber-900 border-amber-200";
 }
 return { gbps10bit, verdict, shortBadge, badgeCls, gpuKey, gpuMeta: meta };
@@ -977,8 +977,8 @@ const recCable = hasDp21
 ? "Сертифицированный кабель Ultra High Speed HDMI 2.1 (48 Гбит/с) или VESA DisplayPort 1.4 HBR3 (32.4 Гбит/с)"
 : "Сертифицированный кабель VESA DisplayPort 1.4 HBR3 (32.4 Гбит/с, длина до 1.8–2.0 м)");
 const gtx10Note = needsDscOnDp14
-? `⚠ GTX 10xx (нет DSC): максимум ~${maxHzDp14_10b} Гц (10-bit); для всех ${hz} Гц нужна RTX 20+ / RX 5000+`
-: `✅ GTX 10xx / 16xx: доступны полные ${hz} Гц по DisplayPort 1.4 без DSC`;
+? `GTX 10xx (нет DSC): максимум ~${maxHzDp14_10b} Гц (10-bit); для всех ${hz} Гц нужна RTX 20+ / RX 5000+`
+: `GTX 10xx / 16xx: доступны полные ${hz} Гц по DisplayPort 1.4 без DSC`;
 return {
 gbps8bit, gbps10bit, gbps12bit,
 maxHzHdmi20_8b, maxHzDp14_10b,
@@ -1086,23 +1086,23 @@ function buildUserNoteCardHtml(r) {
 const curNote = getUserNote(r.id).replace(/"/g, "&quot;");
 return `<div class="user-note-card p-3 rounded-xl space-y-1.5 shadow-sm">
 <div class="flex flex-wrap items-center justify-between gap-2">
-<div class="font-bold text-xs">📝 Ваша персональная заметка к модели «${r.brand} ${r.model}» (сохраняется в браузере и JSON-бэкапе):</div>
+<div class="font-bold text-xs">Ваша персональная заметка к модели «${r.brand} ${r.model}» (сохраняется в браузере и JSON-бэкапе):</div>
 <span class="text-[10px] opacity-80">Например: цена по карте, адрес ПВЗ, проверенная ревизия матрицы</span>
 </div>
 <div class="flex items-center gap-2">
 <input id="inpModalUserNote" type="text" value="${curNote}" placeholder="Введите заметку (например: Проверил в ПВЗ, матрица NF8, без битых пикселей)..." class="flex-1 border border-amber-400 rounded-lg px-3 py-1.5 text-xs font-semibold bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-<button type="button" id="btnSaveModalUserNote" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs transition whitespace-nowrap">💾 Сохранить заметку</button>
+<button type="button" id="btnSaveModalUserNote" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs transition whitespace-nowrap"><svg class="winui-mini-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Сохранить заметку</button>
 </div>
 </div>`;
 }
 let activeTechTileKey = "";
 let activeFormFactorKey = "";
 const FORM_FACTOR_PRESETS = [
-{ key: "ff_24_esports", icon: "🎯", title: "23.8–25″ Киберспорт", areaDesc: "~1 580 см² (база 100% — весь экран в фокусе без поворота головы)", fn: r => r.diag <= 25.2 && r.aspect === "16:9" },
-{ key: "ff_27_golden", icon: "⚖️", title: "26.5–28″ Золотой 16:9", areaDesc: "~2 010 см² (+27% площади к 24″ — идеал для 2K QHD и 4K HiDPI)", fn: r => r.diag > 25.2 && r.diag <= 28.5 && r.aspect === "16:9" },
-{ key: "ff_32_cinema", icon: "🎬", title: "31.5–32″ Крупный 16:9", areaDesc: "~2 740 см² (+73% площади к 24″ и +36% к 27″ — кинотеатр и 4K)", fn: r => r.diag > 28.5 && r.diag <= 33.0 && r.aspect === "16:9" },
-{ key: "ff_34_38_uw", icon: "🏎", title: "29–38″ UltraWide 21:9", areaDesc: "~2 680–3 150 см² (+33% шире 27″ — 3 окна в ряд и симрейсинг)", fn: r => r.aspect === "21:9" || (r.cat === "UW" && r.diag <= 38.5) },
-{ key: "ff_40_plus", icon: "🛸", title: "39–83″ Кокпит 32:9 / 5K2K", areaDesc: "~3 600+ см² (заменяет два-три монитора без рамок посередине)", fn: r => r.diag >= 39.0 || r.aspect === "32:9" },
+{ key: "ff_24_esports", icon: "", title: "23.8–25″ Киберспорт", areaDesc: "~1 580 см² (база 100% — весь экран в фокусе без поворота головы)", fn: r => r.diag <= 25.2 && r.aspect === "16:9" },
+{ key: "ff_27_golden", icon: "", title: "26.5–28″ Золотой 16:9", areaDesc: "~2 010 см² (+27% площади к 24″ — идеал для 2K QHD и 4K HiDPI)", fn: r => r.diag > 25.2 && r.diag <= 28.5 && r.aspect === "16:9" },
+{ key: "ff_32_cinema", icon: "", title: "31.5–32″ Крупный 16:9", areaDesc: "~2 740 см² (+73% площади к 24″ и +36% к 27″ — кинотеатр и 4K)", fn: r => r.diag > 28.5 && r.diag <= 33.0 && r.aspect === "16:9" },
+{ key: "ff_34_38_uw", icon: "", title: "29–38″ UltraWide 21:9", areaDesc: "~2 680–3 150 см² (+33% шире 27″ — 3 окна в ряд и симрейсинг)", fn: r => r.aspect === "21:9" || (r.cat === "UW" && r.diag <= 38.5) },
+{ key: "ff_40_plus", icon: "", title: "39–83″ Кокпит 32:9 / 5K2K", areaDesc: "~3 600+ см² (заменяет два-три монитора без рамок посередине)", fn: r => r.diag >= 39.0 || r.aspect === "32:9" },
 ];
 function renderFormFactorMatrixBar() { return ""; }
 function isLinuxReadyMonitor(r) {
@@ -1130,10 +1130,10 @@ const advVs144Ms = Math.max(0, Number(((frame144Ms - frameMs) + Math.max(0, 3.2 
 const earlyPixelsVs60 = Math.round((advVs60Ms / 1000) * 1200);
 const earlyPixelsVs144 = Math.round((advVs144Ms / 1000) * 1200);
 const tierVerdict = hz >= 480
-? `🏆 Ультра-киберспортивный эшелон (${hz} Гц = ${frameMs} мс/кадр): вы видите выходящего из-за угла соперника на ${advVs60Ms} мс раньше (на ~${earlyPixelsVs60} пикселей раньше!), чем игрок на 60 Гц, и на ${advVs144Ms} мс (~${earlyPixelsVs144} пикс.) раньше игрока на 144 Гц!`
+? `Ультра-киберспортивный эшелон (${hz} Гц = ${frameMs} мс/кадр): вы видите выходящего из-за угла соперника на ${advVs60Ms} мс раньше (на ~${earlyPixelsVs60} пикселей раньше!), чем игрок на 60 Гц, и на ${advVs144Ms} мс (~${earlyPixelsVs144} пикс.) раньше игрока на 144 Гц!`
 : (hz >= 240
-? `🏅 Турнирный стандарт (${hz} Гц = ${frameMs} мс/кадр): преимущество первого выстрела (Peeker's Advantage) составляет +${advVs60Ms} мс (~${earlyPixelsVs60} пикс. хода модели врага) против 60 Гц и +${advVs144Ms} мс против 144 Гц.`
-: `🟢 Частота ${hz} Гц (${frameMs} мс между кадрами): выигрыш по времени кадра против офисных 60 Гц составляет +${advVs60Ms} мс (~${earlyPixelsVs60} пикс.).`);
+? `Турнирный стандарт (${hz} Гц = ${frameMs} мс/кадр): преимущество первого выстрела (Peeker's Advantage) составляет +${advVs60Ms} мс (~${earlyPixelsVs60} пикс. хода модели врага) против 60 Гц и +${advVs144Ms} мс против 144 Гц.`
+: `Частота ${hz} Гц (${frameMs} мс между кадрами): выигрыш по времени кадра против офисных 60 Гц составляет +${advVs60Ms} мс (~${earlyPixelsVs60} пикс.).`);
 return { hz, frameMs, totalReflexMs, advVs60Ms, advVs144Ms, earlyPixelsVs60, earlyPixelsVs144, tierVerdict };
 }
 function computeConferencingWebcamAndDacAudit(r) {
@@ -1144,15 +1144,15 @@ const portsStr = String(r.ports || "");
 const hasEssDac = (spkStr + " " + kvmStr + " " + r.comm).toLowerCase().includes("ess") || (spkStr + " " + kvmStr).toLowerCase().includes("цап") || (spkStr + " " + kvmStr).toLowerCase().includes("dac");
 const hasEarc = portsStr.toLowerCase().includes("earc");
 const camVerdict = hasCam
-? `📷 Встроенный конференц-комплекс (Веб-камера + Микрофон): монитор оснащён интегрированной камерой/микрофоном (${kvmStr}) — готов к видеозвонкам Zoom / Teams / Google Meet и авторизации Windows Hello без покупки внешней камеры!`
-: "📷 Встроенной веб-камеры и микрофона нет: для видеозвонков и стриминга рекомендуется внешняя USB-камера на верхнюю рамку (толщина кромки позволяет установку прищепки без перекрытия пикселей).";
+? `Встроенный конференц-комплекс (Веб-камера + Микрофон): монитор оснащён интегрированной камерой/микрофоном (${kvmStr}) — готов к видеозвонкам Zoom / Teams / Google Meet и авторизации Windows Hello без покупки внешней камеры!`
+: "Встроенной веб-камеры и микрофона нет: для видеозвонков и стриминга рекомендуется внешняя USB-камера на верхнюю рамку (толщина кромки позволяет установку прищепки без перекрытия пикселей).";
 const dacVerdict = hasEssDac
-? "🎧 Выделенный аудиофильский ЦАП (ESS Sabre / Hi-Res Audio): раскачивает студийные наушники до 300 Ом с кристально чистым звуком без фонового шума."
+? "Выделенный аудиофильский ЦАП (ESS Sabre / Hi-Res Audio): раскачивает студийные наушники до 300 Ом с кристально чистым звуком без фонового шума."
 : (hasEarc
-? "🔊 Поддержка обратного аудиоканала HDMI eARC: позволяет подключить внешний саундбар или ресивер Dolby Atmos напрямую к монитору с регулировкой громкости пультом!"
+? "Поддержка обратного аудиоканала HDMI eARC: позволяет подключить внешний саундбар или ресивер Dolby Atmos напрямую к монитору с регулировкой громкости пультом!"
 : (r.has_spk
-? `🔊 Встроенная акустика (${formatSpkShort(r.spk)}) + транзитный 3.5 мм аудиовыход со скалера для активных колонок или гарнитуры.`
-: "🎧 Только 3.5 мм транзитный аудиовыход (Line-Out со скалера HDMI/DP): для микрофона гарнитуры подключайте её к звуковой карте ПК или USB-хабу монитора."));
+? `Встроенная акустика (${formatSpkShort(r.spk)}) + транзитный 3.5 мм аудиовыход со скалера для активных колонок или гарнитуры.`
+: "Только 3.5 мм транзитный аудиовыход (Line-Out со скалера HDMI/DP): для микрофона гарнитуры подключайте её к звуковой карте ПК или USB-хабу монитора."));
 return { hasCam, camVerdict, dacVerdict };
 }
 function computeLinuxWaylandAndHyprlandCommandsAudit(r) {
@@ -1264,22 +1264,22 @@ const perceivedCr = Math.max(40, Math.round(peakDayLum / Math.max(0.001, ambient
 let luxVerdict = "";
 if (lux === 0) {
 luxVerdict = pt.includes("OLED")
-? "🌑 В полной темноте (0 люкс): идеальный бесконечный контраст ∞:1 (точка чёрного 0.0005 нит) без малейших ореолов!"
-: `🌑 В полной темноте (0 люкс): точка чёрного ~${ambientBlackNits} нит (${Number(r.zones) >= 500 ? "отличная глубина Mini-LED FALD" : "рекомендуется мягкая фоновая подсветка за монитором Bias Lighting 6500K"}).`;
+? "В полной темноте (0 люкс): идеальный бесконечный контраст ∞:1 (точка чёрного 0.0005 нит) без малейших ореолов!"
+: `В полной темноте (0 люкс): точка чёрного ~${ambientBlackNits} нит (${Number(r.zones) >= 500 ? "отличная глубина Mini-LED FALD" : "рекомендуется мягкая фоновая подсветка за монитором Bias Lighting 6500K"}).`;
 } else if (isQdOled && !isQuantumBlack3H && lux >= 150) {
-luxVerdict = `⚠️ При освещённости ${lux} люкс квантовые точки QD-OLED Gen 1–3 (без поляризатора) переизлучают падающий свет: точка чёрного поднимается до ~${ambientBlackNits} нит (воспринимаемый контраст ~${perceivedCr}:1, заметен пурпурно-серый отлив). Совет: приглушите верхний свет и не направляйте лампу на экран!`;
+luxVerdict = `При освещённости ${lux} люкс квантовые точки QD-OLED Gen 1–3 (без поляризатора) переизлучают падающий свет: точка чёрного поднимается до ~${ambientBlackNits} нит (воспринимаемый контраст ~${perceivedCr}:1, заметен пурпурно-серый отлив). Совет: приглушите верхний свет и не направляйте лампу на экран!`;
 } else if (isQuantumBlack3H) {
-luxVerdict = `🟢 Плёнка Samsung QuantumBlack 3H (BlackShield / DarkArmor 2026): при ${lux} люкс гасит на 40% больше паразитного света, удерживая точку чёрного на уровне ~${ambientBlackNits} нит (контраст ~${perceivedCr.toLocaleString("ru-RU")}:1)!`;
+luxVerdict = `Плёнка Samsung QuantumBlack 3H (BlackShield / DarkArmor 2026): при ${lux} люкс гасит на 40% больше паразитного света, удерживая точку чёрного на уровне ~${ambientBlackNits} нит (контраст ~${perceivedCr.toLocaleString("ru-RU")}:1)!`;
 } else if (isTandemWoled) {
-luxVerdict = `🏆 Эталон для светлой комнаты (4th-Gen Primary RGB Tandem WOLED без микролинз MLA): при ${lux} люкс поляризатор блокирует 99% отражений — точка чёрного всего ~${ambientBlackNits} нит (воспринимаемый контраст ~${perceivedCr.toLocaleString("ru-RU")}:1)!`;
+luxVerdict = `Эталон для светлой комнаты (4th-Gen Primary RGB Tandem WOLED без микролинз MLA): при ${lux} люкс поляризатор блокирует 99% отражений — точка чёрного всего ~${ambientBlackNits} нит (воспринимаемый контраст ~${perceivedCr.toLocaleString("ru-RU")}:1)!`;
 } else {
-luxVerdict = `🟢 При освещённости ${lux} люкс: реальная точка чёрного составляет ~${ambientBlackNits} нит, воспринимаемый дневной контраст — ~${perceivedCr.toLocaleString("ru-RU")}:1 (запас яркости SDR ${r.sdr_max} нит).`;
+luxVerdict = `При освещённости ${lux} люкс: реальная точка чёрного составляет ~${ambientBlackNits} нит, воспринимаемый дневной контраст — ~${perceivedCr.toLocaleString("ru-RU")}:1 (запас яркости SDR ${r.sdr_max} нит).`;
 }
 const screenBarTip = isQdOled
-? "💡 Лампа на монитор (ScreenBar): используйте ТОЛЬКО лампы с острой асимметричной оптикой (например, BenQ ScreenBar Pro / Halo) и поверните плафон на 5° от стекла, чтобы луч освещал только клавиатуру и не засвечивал слой квантовых точек!"
+? "Лампа на монитор (ScreenBar): используйте ТОЛЬКО лампы с острой асимметричной оптикой (например, BenQ ScreenBar Pro / Halo) и поверните плафон на 5° от стекла, чтобы луч освещал только клавиатуру и не засвечивал слой квантовых точек!"
 : (isCurved1000R
-? "💡 Лампа на монитор (ScreenBar): из-за крутого изгиба 1000R/800R выбирайте изогнутую лампу (например, BenQ ScreenBar Halo или Baseus Curved R1000), чтобы края экрана не попадали в световой конус."
-: "💡 Лампа на монитор (ScreenBar): плоская верхняя грань отлично совместима с любой асимметричной лампой (Xiaomi Mijia Light Bar / BenQ ScreenBar) без бликов на матрице.");
+? "Лампа на монитор (ScreenBar): из-за крутого изгиба 1000R/800R выбирайте изогнутую лампу (например, BenQ ScreenBar Halo или Baseus Curved R1000), чтобы края экрана не попадали в световой конус."
+: "Лампа на монитор (ScreenBar): плоская верхняя грань отлично совместима с любой асимметричной лампой (Xiaomi Mijia Light Bar / BenQ ScreenBar) без бликов на матрице.");
 return { lux, ambientBlackNits, perceivedCr, luxVerdict, screenBarTip };
 }
 function computeHandheldConsoleUsbCDockAudit(r) {
@@ -1294,22 +1294,22 @@ pdWatts = 90;
 }
 let dockVerdict = "";
 if (pdWatts >= 65) {
-dockVerdict = `🏆 Полноценный 1-кабельный док (${pdWatts} Вт USB-C PD): напрямую разблокирует максимальный режим «30W Turbo Mode» на ASUS ROG Ally / Ally X, заряжает на полной скорости Steam Deck OLED (45W), Lenovo Legion Go (65W) и Nintendo Switch 2 без внешней док-станции!`;
+dockVerdict = `Полноценный 1-кабельный док (${pdWatts} Вт USB-C PD): напрямую разблокирует максимальный режим «30W Turbo Mode» на ASUS ROG Ally / Ally X, заряжает на полной скорости Steam Deck OLED (45W), Lenovo Legion Go (65W) и Nintendo Switch 2 без внешней док-станции!`;
 } else if (pdWatts >= 45) {
-dockVerdict = `🟢 Док-станция среднего класса (${pdWatts} Вт USB-C PD): полностью питает и заряжает по 1 кабелю Steam Deck OLED (45W) и Nintendo Switch 2, но для включения 30W Turbo Mode на ROG Ally X может потребоваться 65W питание.`;
+dockVerdict = `Док-станция среднего класса (${pdWatts} Вт USB-C PD): полностью питает и заряжает по 1 кабелю Steam Deck OLED (45W) и Nintendo Switch 2, но для включения 30W Turbo Mode на ROG Ally X может потребоваться 65W питание.`;
 } else if (pdWatts >= 15) {
-dockVerdict = `⚠️ Зарядка ${pdWatts} Вт по USB-C: передаёт видео 120 Гц VRR с портативной консоли, но мощности ${pdWatts} Вт хватит только на поддержание заряда в лёгких инди-играх (в тяжёлых ААА-играх батарея Steam Deck / ROG Ally будет медленно разряжаться).`;
+dockVerdict = `Зарядка ${pdWatts} Вт по USB-C: передаёт видео 120 Гц VRR с портативной консоли, но мощности ${pdWatts} Вт хватит только на поддержание заряда в лёгких инди-играх (в тяжёлых ААА-играх батарея Steam Deck / ROG Ally будет медленно разряжаться).`;
 } else {
 dockVerdict = `ℹ Прямого порта USB-C с Power Delivery нет (или только 15W): подключайте Steam Deck / ROG Ally X / Switch 2 через компактный USB-C хаб с проходной зарядкой PD 65–100W и выходом HDMI 2.1 / DisplayPort 1.4.`;
 }
-const audioAndHubTip = `Вывод звука с консоли: ${r.has_spk ? "🔊 напрямую через встроенные колонки монитора (" + formatSpkShort(r.spk) + ")" : "🎧 через 3.5 мм аудиовыход монитора на колонки/наушники"}. Подключение геймпада 2.4 ГГц / мыши: ${r.has_kvm ? "⚡ прямо в встроенный USB-хаб монитора с автопереключением KVM!" : "через USB-разъём док-станции или консоли."}`;
+const audioAndHubTip = `Вывод звука с консоли: ${r.has_spk ? "напрямую через встроенные колонки монитора (" + formatSpkShort(r.spk) + ")" : "через 3.5 мм аудиовыход монитора на колонки/наушники"}. Подключение геймпада 2.4 ГГц / мыши: ${r.has_kvm ? "прямо в встроенный USB-хаб монитора с автопереключением KVM!" : "через USB-разъём док-станции или консоли."}`;
 return { pdWatts, dockVerdict, audioAndHubTip };
 }
 function computePowerSupplyAndStandingDeskCableAudit(r) {
 const isInternal = isInternalPsuMonitor(r);
 const psuVerdict = isInternal
-? "🏆 Встроенный в монитор блок питания (Internal PSU): подключается напрямую стандартным компьютерным кабелем IEC C13 («трилистник») любой длины (1.5–3.0 м) — никакого тяжёлого греющегося «кирпича» на полу или в кабель-канале!"
-: "⚡ Выносной внешний блок питания («кирпич» 120–280 Вт): снижает нагрев самой матрицы и толщину корпуса, но при установке на стол с электроподъёмом (Standing Desk) блок питания нужно обязательно уложить в подстольную корзину (Cable Tray), так как низковольтный DC-шнур от блока до монитора обычно имеет длину всего 1.2–1.5 м!";
+? "Встроенный в монитор блок питания (Internal PSU): подключается напрямую стандартным компьютерным кабелем IEC C13 («трилистник») любой длины (1.5–3.0 м) — никакого тяжёлого греющегося «кирпича» на полу или в кабель-канале!"
+: "Выносной внешний блок питания («кирпич» 120–280 Вт): снижает нагрев самой матрицы и толщину корпуса, но при установке на стол с электроподъёмом (Standing Desk) блок питания нужно обязательно уложить в подстольную корзину (Cable Tray), так как низковольтный DC-шнур от блока до монитора обычно имеет длину всего 1.2–1.5 м!";
 const standingDeskCableTip = "Рекомендация для кронштейна VESA и подъёмного стола (Standing Desk): при прокладке кабеля внутри колен газлифта до системного блока на полу штатного комплектного кабеля DP/HDMI (1.5 м) часто не хватает — используйте сертифицированный кабель длиной 2.0–3.0 м (VESA DP80LL / HDMI 2.1 Ultra High Speed).";
 return { isInternal, psuVerdict, standingDeskCableTip };
 }
@@ -1410,7 +1410,7 @@ const icn = document.getElementById("lblLiteModeIcon");
 const txt = document.getElementById("lblLiteModeText");
 const banner = document.getElementById("divLiteModeActiveBanner");
 const hdrPrm = document.getElementById("hdrParamCount");
-if (icn) icn.textContent = isLiteMode ? "🔬" : "⚡";
+if (icn) icn.textContent = isLiteMode ? "" : "";
 if (txt) txt.textContent = isLiteMode ? "Включить Полную версию" : "Облегчённая версия";
 if (btn) {
 btn.className = isLiteMode
@@ -1446,8 +1446,8 @@ openModelModal(currentModalModelId);
 }
 }
 showToast(isLiteMode
-? "⚡ Включена Облегчённая версия (отображается только самая базовая информация на всех вкладках)"
-: "🔬 Включена Полная Инженерная версия (все 62 параметра и лабораторные модули)");
+? "Включена Облегчённая версия (отображается только самая базовая информация на всех вкладках)"
+: "Включена Полная Инженерная версия (все 62 параметра и лабораторные модули)");
 }
 let forceFullCardInLiteMode = false;
 function isTrue10BitOrProximitySensor(r) {
@@ -1471,20 +1471,20 @@ let hdrCert = "Без официального сертификата VESA Displ
 let hdrExplain = "Экран принимает сигнал HDR10, но без локального затемнения FALD или самосветящихся пикселей OLED динамический диапазон ограничен статическим контрастом матрицы.";
 if (isOled) {
 if (hf.includes("True Black 500") || hf.includes("TrueBlack 500") || sdr >= 300) {
-hdrCert = "🏆 VESA DisplayHDR True Black 500 (с пиком до " + hdr + " нит на 1.5–3% APL)";
+hdrCert = "VESA DisplayHDR True Black 500 (с пиком до " + hdr + " нит на 1.5–3% APL)";
 hdrExplain = `Высший серийный сертификат настольных OLED 2025–2026 гг. (CTS 1.2): гарантирует ≥500 нит на 8% окне, ≥300 нит на 100% белом экране (${sdr} нит), ≥95% DCI-P3 и точку чёрного ≤0.0005 нит.`;
 } else {
-hdrCert = "🏅 VESA DisplayHDR True Black 400 (с режимом Peak " + hdr + " нит на 2% APL)";
+hdrCert = "VESA DisplayHDR True Black 400 (с режимом Peak " + hdr + " нит на 2% APL)";
 hdrExplain = `Официальный сертификат OLED (CTS 1.2): гарантирует ≥400 нит на 8% окне, ≥250 нит на 100% окне, ≥95% DCI-P3 и чёрный ≤0.0005 нит (в 100 раз глубже DisplayHDR 1000).`;
 }
 } else if (zones >= 384 && hdr >= 1350) {
-hdrCert = "🏆 VESA DisplayHDR 1400 (Высший класс Mini-LED FALD)";
+hdrCert = "VESA DisplayHDR 1400 (Высший класс Mini-LED FALD)";
 hdrExplain = `Ковровая подсветка Mini-LED (${zones} зон) выдаёт пик ${hdr} нит и удерживает ≥900 нит на 100% окне без ABL с охватом ≥95% DCI-P3.`;
 } else if (zones >= 180 && hdr >= 900) {
-hdrCert = "🏅 VESA DisplayHDR 1000 (Полноценный аппаратный HDR Mini-LED)";
+hdrCert = "VESA DisplayHDR 1000 (Полноценный аппаратный HDR Mini-LED)";
 hdrExplain = `Многозонная подсветка FALD (${zones} зон) обеспечивает пик ${hdr} нит и глубокое затемнение тёмных участков сцены.`;
 } else if (hdr >= 550) {
-hdrCert = "🟢 VESA DisplayHDR 600 (Расширенный цветовой охват DCI-P3)";
+hdrCert = "VESA DisplayHDR 600 (Расширенный цветовой охват DCI-P3)";
 hdrExplain = `Пиковая яркость ${hdr} нит и широкий цветовой охват DCI-P3 (${r.dci}%), но при малом числе зон затемнения (${zones || "Edge-LED"}) уступает многозонным Mini-LED и OLED.`;
 } else if (hdr >= 380 || hf.includes("DisplayHDR 400")) {
 hdrCert = "ℹ VESA DisplayHDR 400 (CTS 1.2: ≥90% DCI-P3, 8b+2b FRC и " + hdr + " нит)";
@@ -1492,23 +1492,23 @@ hdrExplain = "По обновлённому стандарту VESA CTS 1.2 тр
 }
 let clearMrTier = "Не сертифицирован по ClearMR (ориентируйтесь на реальный замер GtG " + r.gtg80 + " мс)";
 if (isOled) {
-if (hz >= 480) clearMrTier = "🏆 VESA ClearMR 21000 (Рекордный класс чёткости в движении 2025–2026: 210× чётких пикселей к размытым!)";
-else if (hz >= 320) clearMrTier = "🏆 VESA ClearMR 15000 / 18000 (Новые скоростные уровни VESA для 320–360 Гц OLED)";
-else if (hz >= 240) clearMrTier = "🏅 VESA ClearMR 13000 (В 130 раз больше чётких пикселей, чем размытых, при 0% переразгона Overshoot)";
-else clearMrTier = "🟢 VESA ClearMR 9000 / 10000 (Мгновенный отклик 0.1 мс без шлейфов)";
+if (hz >= 480) clearMrTier = "VESA ClearMR 21000 (Рекордный класс чёткости в движении 2025–2026: 210× чётких пикселей к размытым!)";
+else if (hz >= 320) clearMrTier = "VESA ClearMR 15000 / 18000 (Новые скоростные уровни VESA для 320–360 Гц OLED)";
+else if (hz >= 240) clearMrTier = "VESA ClearMR 13000 (В 130 раз больше чётких пикселей, чем размытых, при 0% переразгона Overshoot)";
+else clearMrTier = "VESA ClearMR 9000 / 10000 (Мгновенный отклик 0.1 мс без шлейфов)";
 } else if (hz >= 360) {
-clearMrTier = "🏅 Эквивалент VESA ClearMR 9000–11000 (Киберспортивная ЖК-панель " + hz + " Гц)";
+clearMrTier = "Эквивалент VESA ClearMR 9000–11000 (Киберспортивная ЖК-панель " + hz + " Гц)";
 } else if (hz >= 165) {
-clearMrTier = "🟢 Класс VESA ClearMR 6000–8000 (Чёткое движение на " + hz + " Гц без артефактов короны)";
+clearMrTier = "Класс VESA ClearMR 6000–8000 (Чёткое движение на " + hz + " Гц без артефактов короны)";
 }
 const isDualMode = String(r.hz || "").includes("/") || String(r.res || "").toLowerCase().includes("dual");
 const adaptiveSyncStr = isDualMode
-? `🏆 VESA AdaptiveSync v1.1a Dual-Mode (${r.hz} Гц — двойная валидация VRR в обоих разрешениях)`
-: `🟢 VESA AdaptiveSync / ${r.vrr.split("(")[0].trim()} (диапазон синхронизации до ${hz} Гц)`;
+? `VESA AdaptiveSync v1.1a Dual-Mode (${r.hz} Гц — двойная валидация VRR в обоих разрешениях)`
+: `VESA AdaptiveSync / ${r.vrr.split("(")[0].trim()} (диапазон синхронизации до ${hz} Гц)`;
 const dpTierStr = ports.includes("UHBR20") || ports.includes("80 ГБИТ")
-? "🏆 VESA DisplayPort 2.1a/2.1b UHBR20 (полные 80 Гбит/с — кабель DP80 / DP80LL без сжатия DSC!)"
+? "VESA DisplayPort 2.1a/2.1b UHBR20 (полные 80 Гбит/с — кабель DP80 / DP80LL без сжатия DSC!)"
 : (ports.includes("UHBR13.5") || ports.includes("54 ГБИТ")
-? "🏅 VESA DisplayPort 2.1 UHBR13.5 (54 Гбит/с — кабель DP54)"
+? "VESA DisplayPort 2.1 UHBR13.5 (54 Гбит/с — кабель DP54)"
 : (ports.includes("DP 2.1") || ports.includes("UHBR10")
 ? "ℹ VESA DisplayPort 2.1 UHBR10 (40 Гбит/с — кабель DP40)"
 : "Стандарт VESA DisplayPort 1.4 HBR3 (32.4 Гбит/с с поддержкой VESA DSC 1.2a)"));
@@ -1533,7 +1533,7 @@ const effH = Math.round(pxH / (winRecScale / 100));
 let macTargetLogW = 2560, macTargetLogH = 1440, macFbW = 5120, macFbH = 2880, macNote = "";
 if (pxW === 5120 && pxH === 2880) {
 macTargetLogW = 2560; macTargetLogH = 1440; macFbW = 5120; macFbH = 2880;
-macNote = "🏆 Нативный 5K Retina (2× целочисленный HiDPI без промежуточного даунскейлинга GPU — 0 МБ лишнего буфера VRAM и эталонная чёткость macOS!)";
+macNote = "Нативный 5K Retina (2× целочисленный HiDPI без промежуточного даунскейлинга GPU — 0 МБ лишнего буфера VRAM и эталонная чёткость macOS!)";
 } else if (pxW === 3840) {
 macTargetLogW = 2560; macTargetLogH = Math.round(pxH * (2560 / 3840));
 macFbW = 5120; macFbH = macTargetLogH * 2;
@@ -1566,11 +1566,11 @@ const effectiveTorqueKg = Number((headWeightKg * (isStrongCurve ? 1.38 : (isCurv
 const vesaPattern = d >= 42 ? "VESA 200×200 / 300×300 мм" : (ergo.includes("75x75") || ergo.includes("75×75") ? "VESA 75×75 мм" : "VESA 100×100 мм");
 const needsStandoffs = r.brand.includes("Samsung") || r.brand.includes("MSI") || r.brand.includes("Titan Army") || r.brand.includes("Xiaomi") || r.brand.includes("KTC") || r.brand.includes("AOC");
 const standoffNote = needsStandoffs
-? "⚠️ Внимание: посадочная площадка VESA утоплена в нишу задней крышки! При монтаже широкой пластины кронштейна (115×115 мм) используйте комплектные металлические втулки-проставки (Standoff Screws M4) из коробки монитора."
+? "Внимание: посадочная площадка VESA утоплена в нишу задней крышки! При монтаже широкой пластины кронштейна (115×115 мм) используйте комплектные металлические втулки-проставки (Standoff Screws M4) из коробки монитора."
 : "Стандартная плоская площадка VESA (крепится штатными винтами M4×10 мм напрямую к пластине кронштейна).";
 const armClass = effectiveTorqueKg <= 7.5
-? `🟢 Стандартный настольный газлифт 2–9 кг (например, NB F80 / ONKRON G80 — запас по моменту наклона для ${effectiveTorqueKg} кг экв. нагрузки достаточен)`
-: `🏋️ Требуется УСИЛЕННЫЙ кронштейн Heavy-Duty 8–20 кг с мощным шарниром наклона Tilt (например, NB G40 /G60, ONKRON G100/G200 или Ergotron HX — обычные кронштейны до 9 кг будут «клевать носом» под экв. моментом ${effectiveTorqueKg} кг!)`;
+? `Стандартный настольный газлифт 2–9 кг (например, NB F80 / ONKRON G80 — запас по моменту наклона для ${effectiveTorqueKg} кг экв. нагрузки достаточен)`
+: `Требуется УСИЛЕННЫЙ кронштейн Heavy-Duty 8–20 кг с мощным шарниром наклона Tilt (например, NB G40 /G60, ONKRON G100/G200 или Ergotron HX — обычные кронштейны до 9 кг будут «клевать носом» под экв. моментом ${effectiveTorqueKg} кг!)`;
 return { headWeightKg, effectiveTorqueKg, vesaPattern, standoffNote, armClass };
 }
 function buildTop3CompetitorsInBudgetCardHtml(r) {
@@ -1602,13 +1602,13 @@ return `<div class="bg-white dark:bg-slate-900 p-2.5 rounded-xl border border-em
 <div class="text-slate-600 dark:text-slate-300 mt-0.5">${c.diag}" ${c.res} • <strong>${c.hz} Гц</strong> • ${c.ptype} (SDR ${c.sdr_max} / HDR ${c.hdr} нит)</div>
 </div>
 <div class="flex items-center justify-between gap-1 pt-1 border-t border-slate-100 dark:border-slate-800">
-<span class="text-[10px] text-slate-500 truncate">${c.has_spk ? "🔊 Колонки" : "🔇 Без колонок"} • ${c.has_kvm ? "⚡ KVM" : ""}</span>
+<span class="text-[10px] text-slate-500 truncate">${c.has_spk ? "Колонки" : "Без колонок"} • ${c.has_kvm ? "KVM" : ""}</span>
 <button type="button" data-alt-mdl="${c.id}" class="alt-mdl-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-2 py-0.5 rounded text-[10px] whitespace-nowrap">Сравнить →</button>
 </div>
 </div>`;
 }).join("");
 return `<div class="top-competitors-card p-3 rounded-xl space-y-2 shadow-sm">
-<div class="top-competitors-title font-bold text-xs">⚖️ Топ-3 прямых конкурента в том же бюджете и диагонали (кликните для мгновенного перехода):</div>
+<div class="top-competitors-title font-bold text-xs">Топ-3 прямых конкурента в том же бюджете и диагонали (кликните для мгновенного перехода):</div>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-2">${itemsHtml}</div>
 </div>`;
 }
@@ -1686,7 +1686,7 @@ ${renderSubpixelSvgBadge(g.subp_type || "RGWB")}
 </div>
 <div class="pt-2 border-t border-slate-200/70 dark:border-slate-700 flex flex-wrap items-center justify-between gap-1 text-[11px]">
 <div class="text-slate-600 dark:text-slate-400"><strong>Модели:</strong> ${linkifyMonitorListText(g.models)}</div>
-<a href="${g.url}" target="_blank" rel="noopener" class="text-blue-700 dark:text-blue-400 font-extrabold hover:underline whitespace-nowrap">🔗 Источник →</a>
+<a href="${g.url}" target="_blank" rel="noopener" class="text-blue-700 dark:text-blue-400 font-extrabold hover:underline whitespace-nowrap">Источник →</a>
 </div>
 </div>`;
 }).join("");
@@ -1707,7 +1707,7 @@ return `<div class="rounded-2xl border-2 border-amber-300 bg-amber-50/40 dark:bg
 </div>
 <div class="pt-1.5 border-t border-amber-200/70 dark:border-slate-700 flex flex-wrap items-center justify-between gap-1 text-[11px]">
 <div class="text-slate-600 dark:text-slate-400"><strong>Модели:</strong> ${linkifyMonitorListText(m.models)}</div>
-<a href="${m.url}" target="_blank" rel="noopener" class="text-blue-700 dark:text-blue-400 font-extrabold hover:underline">🔗 Источник →</a>
+<a href="${m.url}" target="_blank" rel="noopener" class="text-blue-700 dark:text-blue-400 font-extrabold hover:underline">Источник →</a>
 </div>
 </div>`;
 }).join("");
@@ -1716,26 +1716,26 @@ const vesaRowsHtml = vesaCerts.map(v => `<tr class="hover:bg-slate-50 dark:hover
 <td class="p-2.5 font-semibold">${v.tech}</td>
 <td class="p-2.5">${v.req}</td>
 <td class="p-2.5 text-emerald-950 dark:text-emerald-300 font-medium">${v.verdict}</td>
-<td class="p-2.5 whitespace-nowrap"><a href="${v.url}" target="_blank" rel="noopener" class="text-blue-600 font-bold hover:underline">🔗 Стандарт VESA</a></td>
+<td class="p-2.5 whitespace-nowrap"><a href="${v.url}" target="_blank" rel="noopener" class="text-blue-600 font-bold hover:underline">Стандарт VESA</a></td>
 </tr>`).join("");
 box.innerHTML = `
 <div class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-indigo-300 dark:border-indigo-700 p-4 shadow-sm space-y-3">
 <div class="flex flex-wrap items-center justify-between gap-2">
-<h3 class="text-sm font-extrabold text-indigo-950 dark:text-indigo-300">🔬 Визуальная карта всех 14 поколений OLED (2022–2027: WOLED Gen 1–4.5 Tandem 2.0, QD-OLED Gen 1–5 Penta-Tandem V-Stripe, IJP RGB OLED & PHOLED) со схемами субпикселей:</h3>
+<h3 class="text-sm font-extrabold text-indigo-950 dark:text-indigo-300">Визуальная карта всех 14 поколений OLED (2022–2027: WOLED Gen 1–4.5 Tandem 2.0, QD-OLED Gen 1–5 Penta-Tandem V-Stripe, IJP RGB OLED & PHOLED) со схемами субпикселей:</h3>
 <span class="bg-indigo-100 text-indigo-900 font-bold px-2.5 py-0.5 rounded text-[11px]">Наглядное сравнение субпикселей, яркости SDR/HDR и твёрдости 2H/3H/9H</span>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">${oledCardsHtml}</div>
 </div>
 <div class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-amber-400 dark:border-amber-600 p-4 shadow-sm space-y-3">
 <div class="flex flex-wrap items-center justify-between gap-2">
-<h3 class="text-sm font-extrabold text-amber-950 dark:text-amber-300">☀️ Визуальная карта эволюции 6 поколений Mini-LED (2021–2027: от 384 зон до 9216 зон, плёнки S-TW и трёхцветного Tri-Color RGB Mini-LED):</h3>
+<h3 class="text-sm font-extrabold text-amber-950 dark:text-amber-300">Визуальная карта эволюции 6 поколений Mini-LED (2021–2027: от 384 зон до 9216 зон, плёнки S-TW и трёхцветного Tri-Color RGB Mini-LED):</h3>
 <span class="bg-amber-100 text-amber-950 font-bold px-2.5 py-0.5 rounded text-[11px]">0% риска выгорания • Пик до 2200 нит • 100% BT.2020 на RGB Mini-LED</span>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">${mledCardsHtml}</div>
 </div>
 <div class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-emerald-400 dark:border-emerald-700 p-4 shadow-sm space-y-3">
 <div class="flex flex-wrap items-center justify-between gap-2">
-<h3 class="text-sm font-extrabold text-emerald-950 dark:text-emerald-300">🏅 Официальный справочник и расшифровка сертификатов VESA (2025–2026: DisplayHDR 400–1400, True Black 400–1400, ClearMR 3000–21000, AdaptiveSync 1.1a Dual-Mode & DP 2.1b DP80LL):</h3>
+<h3 class="text-sm font-extrabold text-emerald-950 dark:text-emerald-300">Официальный справочник и расшифровка сертификатов VESA (2025–2026: DisplayHDR 400–1400, True Black 400–1400, ClearMR 3000–21000, AdaptiveSync 1.1a Dual-Mode & DP 2.1b DP80LL):</h3>
 <span class="bg-emerald-100 text-emerald-950 font-bold px-2.5 py-0.5 rounded text-[11px]">Почему True Black 400/500 на OLED круче маркетингового HDR1000</span>
 </div>
 <div class="overflow-x-auto custom-scroll">
@@ -1791,32 +1791,32 @@ const priceStr = formatCurrencyAmount(c.hand, c.usd, c.cny);
 return `<div class="bg-white dark:bg-slate-900 border-2 border-emerald-400/70 rounded-xl p-3 shadow-sm flex flex-col justify-between space-y-2">
 <div>
 <div class="flex items-center justify-between gap-1">
-<span class="bg-emerald-100 text-emerald-900 font-extrabold px-2 py-0.5 rounded text-[11px]">🏆 Топ-#${idx + 1} для вас • Тир ${c.tier.split(" ")[0]}</span>
+<span class="bg-emerald-100 text-emerald-900 font-extrabold px-2 py-0.5 rounded text-[11px]">Топ-#${idx + 1} для вас • Тир ${c.tier.split(" ")[0]}</span>
 <span class="font-extrabold text-emerald-700 dark:text-emerald-300 text-sm">${priceStr}</span>
 </div>
 <button type="button" data-wiz-mdl="${c.id}" class="wiz-open-mdl font-extrabold text-blue-700 dark:text-blue-400 hover:underline text-left text-sm mt-1 block">${c.brand} — ${c.model}</button>
 <div class="text-slate-700 dark:text-slate-300 text-[11px] mt-0.5"><strong>${c.diag}" ${c.res} • ${c.hz} Гц</strong> • ${c.ptype} (${c.pmodel})</div>
-<div class="text-slate-600 dark:text-slate-400 text-[11px] mt-1">💬 ${c.comm}</div>
+<div class="text-slate-600 dark:text-slate-400 text-[11px] mt-1">${c.comm}</div>
 </div>
 <div class="pt-1.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-1">
 <div>${renderStoreBadges(c.stores, c.brand, c.model)}</div>
-<button type="button" data-wiz-mdl="${c.id}" class="wiz-open-mdl bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2.5 py-1 rounded-lg text-[11px]">🔍 Открыть карточку</button>
+<button type="button" data-wiz-mdl="${c.id}" class="wiz-open-mdl bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2.5 py-1 rounded-lg text-[11px]">Открыть карточку</button>
 </div>
 </div>`;
 }).join("") : `<div class="col-span-3 text-center text-slate-600 py-3">В этом бюджете и диагонали нет точных совпадений — попробуйте поднять бюджет на 1 шаг или выбрать «Любая диагональ».</div>`;
 const _wizWasOpen = Boolean(document.getElementById("dtlExpressWizard") && document.getElementById("dtlExpressWizard").open);
 box.innerHTML = `<details id="dtlExpressWizard" class="w15-panel" ${_wizWasOpen ? "open" : ""}>
-<summary><span>🧭 Экспресс-подбор за 30 секунд (Топ-3 из ${DB.catalog.length.toLocaleString("ru-RU")} моделей)</span><span class="text-[11px] font-semibold opacity-75">Раскрыть / свернуть ▾</span></summary>
+<summary><span class="inline-flex items-center gap-1.5"><svg class="winui-mini-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg><span>Экспресс-подбор за 30 секунд (Топ-3 из ${DB.catalog.length.toLocaleString("ru-RU")} моделей)</span><span class="text-[11px] font-semibold opacity-75">Раскрыть / свернуть </span></summary>
 <div class="mt-2.5 space-y-3 text-xs">
 <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
 <div>
 <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">1. Для чего в первую очередь берёте монитор?</label>
 <select id="selWizGoal" class="w-full border border-emerald-400 rounded-lg px-2.5 py-1.5 bg-white dark:bg-slate-800 font-bold text-slate-900 dark:text-white">
-<option value="universal" ${g === "universal" ? "selected" : ""}>🎮+💼 Универсал: Игры + Работа + Кино (50/50)</option>
-<option value="esports" ${g === "esports" ? "selected" : ""}>⚡ Киберспорт и шутеры (CS2, Valorant, 240–750 Гц)</option>
-<option value="aaa_hdr" ${g === "aaa_hdr" ? "selected" : ""}>🌟 Сюжетные ААА-игры и Кино в HDR (OLED / Mini-LED)</option>
-<option value="office_code" ${g === "office_code" ? "selected" : ""}>💻 Работа с текстом, кодом и таблицами (Защита глаз)</option>
-<option value="mac_creator" ${g === "mac_creator" ? "selected" : ""}>🎨 Дизайн, Фото/Видео и подключение к MacBook</option>
+<option value="universal" ${g === "universal" ? "selected" : ""}>+Универсал: Игры + Работа + Кино (50/50)</option>
+<option value="esports" ${g === "esports" ? "selected" : ""}>Киберспорт и шутеры (CS2, Valorant, 240–750 Гц)</option>
+<option value="aaa_hdr" ${g === "aaa_hdr" ? "selected" : ""}>Сюжетные ААА-игры и Кино в HDR (OLED / Mini-LED)</option>
+<option value="office_code" ${g === "office_code" ? "selected" : ""}>Работа с текстом, кодом и таблицами (Защита глаз)</option>
+<option value="mac_creator" ${g === "mac_creator" ? "selected" : ""}>Дизайн, Фото/Видео и подключение к MacBook</option>
 </select>
 </div>
 <div>
@@ -1868,7 +1868,7 @@ const laptop14TopCm = 22.5;
 const laptop16TopCm = 25.5;
 const stockMaxBottomCm = liftMm >= 130 ? 18.5 : (liftMm >= 100 ? 15.0 : 9.5);
 const stackVerdict = isPortable
-? "🏆 Идеальный формат для размещения НАД экраном ноутбука 14″–16″ (Stacked Laptop Setup): с высокой раскладной подставкой (до 45–47.5 см) или магнитным держателем становится ровно над веб-камерой ноутбука без нагрузки на шею!"
+? "Идеальный формат для размещения НАД экраном ноутбука 14″–16″ (Stacked Laptop Setup): с высокой раскладной подставкой (до 45–47.5 см) или магнитным держателем становится ровно над веб-камерой ноутбука без нагрузки на шею!"
 : (d <= 27.5
 ? `На штатной ножке нижняя рамка поднимается максимум до ~${stockMaxBottomCm} см над столом (тогда как верхний край раскрытого 14″/16″ ноутбука находится на высоте ${laptop14TopCm}–${laptop16TopCm} см). Чтобы поставить ноутбук прямо ПОД монитор без перекрытия экрана, используйте настольный кронштейн VESA на высокой штанге (Tall Pole ≥40–45 см) или сдвиньте ноутбук чуть вперёд на плоской базе!`
 : `Крупная матрица ${d}″: при установке строго над ноутбуком верхний край уйдёт выше 62 см от стола (риск запрокидывания головы >15°). Эргономичнее разместить ноутбук сбоку на подставке на уровне глаз (Side-by-Side) либо наклонить верхний монитор вниз на -10°..-12° на кронштейне VESA.`);
@@ -1891,14 +1891,14 @@ osdFix: "Не требуется (4 линии видео выделены ап�
 if (hasTb) {
 return {
 hasUsbC: true,
-modeTitle: "🏆 Контроллер Thunderbolt 4 / 5 (40–120 Гбит/с): полная герцовка 10-bit И быстрый USB 3.2 10 Гбит/с одновременно!",
+modeTitle: "Контроллер Thunderbolt 4 / 5 (40–120 Гбит/с): полная герцовка 10-bit И быстрый USB 3.2 10 Гбит/с одновременно!",
 explanation: "В отличие от обычного USB-C DP Alt Mode, туннелирование Thunderbolt передаёт несжатый поток DisplayPort и скоростные данные USB 3.2 / Ethernet по одному кабелю без урезания частоты обновления до 60 Гц!",
 osdFix: "Работает на максимальной частоте и с быстрым хабом из коробки без переключения в OSD"
 };
 }
 return {
 hasUsbC: true,
-modeTitle: "⚠️ Классическая дилемма мультиплексора USB-C (DP Alt Mode): «4 линии DP + USB 2.0» vs «2 линии DP + USB 3.2»",
+modeTitle: "Классическая дилемма мультиплексора USB-C (DP Alt Mode): «4 линии DP + USB 2.0» vs «2 линии DP + USB 3.2»",
 explanation: "В физическом разъёме USB Type-C всего 4 высокоскоростные дифференциальные пары. Если в меню монитора включён режим быстрого хаба «USB 3.2 (5Gbps)», под видео остаётся только 2 линии DP (половина пропускной способности — частота 4K/2K может упасть до 60–100 Гц или 8-bit!).",
 osdFix: "Рецепт полной герцовки по 1 кабелю USB-C: откройте OSD монитора → раздел USB / Type-C Setting → переключите с «USB 3.2 / High Data Speed» на «USB 2.0 / High Resolution (4-Lane DP)» — монитор мгновенно выдаст полные 144–240 Гц 10-bit (а мышь и клавиатура в хабе продолжат отлично работать по USB 2.0)!"
 };
@@ -1911,12 +1911,12 @@ const isGlass = coat.toLowerCase().includes("стекло") || coat.toLowerCase(
 const is3hQdOled = pt.includes("QD-OLED") && (coat.includes("3H") || coat.includes("BlackShield") || coat.includes("DarkArmor") || coat.includes("ObsidianShield") || coat.includes("Glare Free") || Number(r.year) >= 2026);
 const is2hQdOled = pt.includes("QD-OLED") && !is3hQdOled;
 const hardnessRating = isGlass
-? "🛡 Закалённое оптическое стекло 6H–9H (Gorilla Glass / Laminated Glass): максимальная защита от когтей домашних животных, детских пальцев и сухой протирки!"
+? "Закалённое оптическое стекло 6H–9H (Gorilla Glass / Laminated Glass): максимальная защита от когтей домашних животных, детских пальцев и сухой протирки!"
 : (is3hQdOled
-? "🟢 Твёрдое покрытие 3H (новое поколение QuantumBlack — BlackShield™ / DarkArmor™ / Glare Free): в 2.5 раза устойчивее к микроцарапинам от когтей кошек и салфеток, чем старые QD-OLED Gen 1–3!"
+? "Твёрдое покрытие 3H (новое поколение QuantumBlack — BlackShield™ / DarkArmor™ / Glare Free): в 2.5 раза устойчивее к микроцарапинам от когтей кошек и салфеток, чем старые QD-OLED Gen 1–3!"
 : (is2hQdOled
-? "⚠️ Мягкая полимерная плёнка 2H (классический полуглянец QD-OLED Gen 1–3): легко царапается когтями кошек, жёсткими бумажными салфетками и ногтями — протирать строго без нажима мягкой микрофиброй!"
-: "🟢 Классический твёрдый поляризатор 3H (Hard Coating 3H): устойчив к повседневной сухой и влажной уборке микрофиброй и случайным касаниям"));
+? "Мягкая полимерная плёнка 2H (классический полуглянец QD-OLED Gen 1–3): легко царапается когтями кошек, жёсткими бумажными салфетками и ногтями — протирать строго без нажима мягкой микрофиброй!"
+: "Классический твёрдый поляризатор 3H (Hard Coating 3H): устойчив к повседневной сухой и влажной уборке микрофиброй и случайным касаниям"));
 const stabilityTip = "Для защиты от опрокидывания монитора домашними животными (кошками) или детьми: наиболее безопасна установка на настольный кронштейн со струбциной VESA 100×100 либо придвинутая к стене тяжёлая плоская металлическая база.";
 return { isGlass, is2hQdOled, hardnessRating, stabilityTip };
 }
@@ -1944,8 +1944,8 @@ const EXTENDED_FS_PATTERNS = [
 ...LAB_FULLSCREEN_PATTERNS.slice(0, 8),
 { name: "9/12. 5% Тёмно-серый (RGB 13,13,13 — Тест OLED Banding)", bg: "#0d0d0d", fg: "#e2e8f0", hint: "Главный тест однородности OLED и VA в тенях: оцените отсутствие резких вертикальных полос (Vertical Banding)" },
 { name: "10/12. 50% Средне-серый (RGB 128,128,128 — Тест DSE и тинта)", bg: "#808080", fg: "#ffffff", hint: "Проверка эффекта «грязного экрана» (Dirty Screen Effect) и розово-зелёного тинта по углам" },
-{ name: "11/12. 🛸 Живой UFO-тест отклика и разгона Overdrive (Движение)", bg: "#0f172a", fg: "#ffffff", mode: "ufo", hint: "Оцените чёткость контура движущихся тарелок и отсутствие тёмных шлейфов (Smearing) или белых ореолов (Overshoot)" },
-{ name: "12/12. 🌈 Градиенты 8/10-бит + Сетка чёткости шрифтов и геометрии", bg: "#090d16", fg: "#ffffff", mode: "grad_text", hint: "Проверьте плавность переходов без ступенек (Banding) и отсутствие цветной бахромы на мелком тексте" }
+{ name: "11/12. Живой UFO-тест отклика и разгона Overdrive (Движение)", bg: "#0f172a", fg: "#ffffff", mode: "ufo", hint: "Оцените чёткость контура движущихся тарелок и отсутствие тёмных шлейфов (Smearing) или белых ореолов (Overshoot)" },
+{ name: "12/12. Градиенты 8/10-бит + Сетка чёткости шрифтов и геометрии", bg: "#090d16", fg: "#ffffff", mode: "grad_text", hint: "Проверьте плавность переходов без ступенек (Banding) и отсутствие цветной бахромы на мелком тексте" }
 ];
 let fsOverlayAnimId = null;
 function stopFsOverlayAnimation() {
@@ -2205,25 +2205,25 @@ btnReact.addEventListener("click", () => {
 if (reactionState === "idle" || reactionState === "done") {
 reactionState = "waiting";
 btnReact.className = "w-full h-24 rounded-xl bg-rose-600 text-white font-extrabold text-sm flex items-center justify-center shadow transition select-none";
-btnReact.textContent = "⏳ Ждите ЗЕЛЁНЫЙ сигнал (не нажимайте раньше времени)...";
+btnReact.textContent = "Ждите ЗЕЛЁНЫЙ сигнал (не нажимайте раньше времени)...";
 clearTimeout(reactionTimerId);
 reactionTimerId = setTimeout(() => {
 reactionState = "go";
 reactionStartTime = (typeof performance !== "undefined" ? performance.now() : Date.now());
 btnReact.className = "w-full h-24 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-base flex items-center justify-center shadow-lg transition select-none";
-btnReact.textContent = "🟢 ЖМИТЕ СЕЙЧАС!";
+btnReact.textContent = "ЖМИТЕ СЕЙЧАС!";
 }, 1400 + Math.random() * 2000);
 } else if (reactionState === "waiting") {
 clearTimeout(reactionTimerId);
 reactionState = "done";
 btnReact.className = "w-full h-24 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-sm flex items-center justify-center shadow transition select-none";
-btnReact.textContent = "⚠️ Фальстарт! Нажмите, чтобы попробовать ещё раз";
+btnReact.textContent = "Фальстарт! Нажмите, чтобы попробовать ещё раз";
 } else if (reactionState === "go") {
 const now = (typeof performance !== "undefined" ? performance.now() : Date.now());
 const ms = Math.round(now - reactionStartTime);
 reactionState = "done";
 btnReact.className = "w-full h-24 rounded-xl bg-indigo-700 hover:bg-indigo-600 text-white font-extrabold text-sm flex items-center justify-center shadow transition select-none";
-btnReact.textContent = `🏆 Ваша реакция + задержка экрана: ${ms} мс! (Нажмите для повтора)`;
+btnReact.textContent = `Ваша реакция + задержка экрана: ${ms} мс! (Нажмите для повтора)`;
 }
 });
 }
@@ -2251,8 +2251,8 @@ fpsWindowStart = ts;
 const b1 = document.getElementById("lblLiveHzBadge");
 const b2 = document.getElementById("lblLabUfoFpsStats");
 const msFrame = (1000 / Math.max(1, labMeasuredHz)).toFixed(2);
-if (b1) b1.textContent = `⚡ Экран сейчас: ${labMeasuredHz} Гц (${msFrame} мс/кадр)`; const _w60 = document.getElementById("lblHz60Warning"); if (_w60 && labMeasuredHz > 65) _w60.classList.add("hidden");
-if (b2) b2.textContent = `⚡ Реальная частота вашего монитора: ${labMeasuredHz} Гц (${msFrame} мс на кадр)`;
+if (b1) b1.textContent = `Экран сейчас: ${labMeasuredHz} Гц (${msFrame} мс/кадр)`; const _w60 = document.getElementById("lblHz60Warning"); if (_w60 && labMeasuredHz > 65) _w60.classList.add("hidden");
+if (b2) b2.textContent = `Реальная частота вашего монитора: ${labMeasuredHz} Гц (${msFrame} мс на кадр)`;
 }
 const secTests = document.getElementById("secTests");
 if (secTests && !secTests.classList.contains("hidden")) {
@@ -2350,16 +2350,16 @@ const hasTb4 = pUp.includes("THUNDERBOLT 4") || pUp.includes("TB4") || pUp.inclu
 const hasDpOut = isDaisyChainReady(r);
 const dk = computeDockHubAndAudioAudit(r);
 const dockTier = hasTb5
-? `🏆 Thunderbolt 5 (80/120 Гбит/с, PD ${dk.pdWatts || 140}W): максимальная пропускная способность одного кабеля для 6K/8K/4K 240Гц без внешних доков`
+? `Thunderbolt 5 (80/120 Гбит/с, PD ${dk.pdWatts || 140}W): максимальная пропускная способность одного кабеля для 6K/8K/4K 240Гц без внешних доков`
 : (hasTb4
-? `🏆 Нативный контроллер Thunderbolt 4 (40 Гбит/с, PD ${dk.pdWatts || 96}W): полноценный док в 1 кабель для MacBook Pro и Windows-ультрабуков`
+? `Нативный контроллер Thunderbolt 4 (40 Гбит/с, PD ${dk.pdWatts || 96}W): полноценный док в 1 кабель для MacBook Pro и Windows-ультрабуков`
 : (dk.pdWatts >= 65
-? `🟢 Встроенный хаб USB-C DP Alt Mode (PD ${dk.pdWatts}W): заменяет внешнюю док-станцию одним кабелем`
-: `🔌 Без мощного USB-C PD: отлично работает через внешние док-станции CalDigit TS4/TS5, Ugreen Revodok Pro или Anker Prime TB4 по кабелю DP 1.4 / HDMI 2.1`));
+? `Встроенный хаб USB-C DP Alt Mode (PD ${dk.pdWatts}W): заменяет внешнюю док-станцию одним кабелем`
+: `Без мощного USB-C PD: отлично работает через внешние док-станции CalDigit TS4/TS5, Ugreen Revodok Pro или Anker Prime TB4 по кабелю DP 1.4 / HDMI 2.1`));
 const daisyVerdict = hasTb4 || hasTb5
-? "🟢 Полная аппаратная цепочка Thunderbolt Daisy-Chain: позволяет подключить второй 4K 60Гц монитор последовательно (Монитор 1 → Монитор 2) от ОДНОГО кабеля как на Windows/Linux, так и на Apple Mac (чипы M1/M2/M3/M4 Pro/Max)!"
+? "Полная аппаратная цепочка Thunderbolt Daisy-Chain: позволяет подключить второй 4K 60Гц монитор последовательно (Монитор 1 → Монитор 2) от ОДНОГО кабеля как на Windows/Linux, так и на Apple Mac (чипы M1/M2/M3/M4 Pro/Max)!"
 : (hasDpOut
-? "🟢 Есть сквозной выход DisplayPort MST Out (Daisy-Chain): позволяет соединить 2 монитора цепочкой по одному кабелю на ПК с Windows и Linux (внимание: macOS не поддерживает протокол DP MST и дублирует картинку — на Mac подключайте второй монитор отдельным кабелем)"
+? "Есть сквозной выход DisplayPort MST Out (Daisy-Chain): позволяет соединить 2 монитора цепочкой по одному кабелю на ПК с Windows и Linux (внимание: macOS не поддерживает протокол DP MST и дублирует картинку — на Mac подключайте второй монитор отдельным кабелем)"
 : "Прямое подключение «Точка-Точка» (без выхода DP Out): в двухмониторном сетапе подключается отдельным видеокабелем напрямую в видеокарту ПК или в порт док-станции Thunderbolt");
 return { hasTb5, hasTb4, hasDpOut, dockTier, daisyVerdict };
 }
@@ -2370,9 +2370,9 @@ const pt = String(r.ptype || "").toUpperCase();
 const isTrue10 = bp.includes("Честные 10-bit") || pt.includes("OLED");
 const isTrue8 = bp.includes("Честные 8-bit") || (!bp.includes("FRC") && bp.includes("8-bit"));
 const ditherType = isTrue10
-? "🏆 Нативная 10-битная матрица (True 10-bit, 1.07 млрд оттенков без темпорального дизеринга FRC): 0% высокочастотного межпиксельного мерцания полутонов"
+? "Нативная 10-битная матрица (True 10-bit, 1.07 млрд оттенков без темпорального дизеринга FRC): 0% высокочастотного межпиксельного мерцания полутонов"
 : (isTrue8
-? "🟢 Честные 8-bit без неотключаемого FRC: стабильные статичные пиксели в режиме 8 bpc RGB"
+? "Честные 8-bit без неотключаемого FRC: стабильные статичные пиксели в режиме 8 bpc RGB"
 : "ℹ 10-bit (8-bit + Hi-FRC): при чувствительности глаз / мигренях выставите в драйвере видеокарты «Глубина цвета: 8 bpc» — тогда контроллер матрицы отключает темпоральный дизеринг FRC и работает в чистом нативном 8-битном режиме!");
 const gpuDitherTip = "Для пользователей с повышенной нейро-чувствительностью к дизерингу видеоядра: на Windows используйте утилиту ColorControl (Novideo / AMD Dithering = Off), а на компьютерах Apple Mac M1–M4 активируйте опцию «Disable GPU Dithering (Stillcolor)» в программе BetterDisplay";
 const neuroScore = isTrue10 ? 98 : (spec.includes("DC") || bp.includes("0% ШИМ") ? 91 : 84);
@@ -2390,10 +2390,10 @@ const blur960Px = Number((960 * (effMprtMs / 1000)).toFixed(1));
 const blur1920Px = Number((1920 * (effMprtMs / 1000)).toFixed(1));
 const blur960StrobedPx = Number((960 * (strobedMprtMs / 1000)).toFixed(1));
 const verdict = blur960Px <= 2.2
-? `🏆 Бритвенная резкость слежения (${blur960Px} пикс смаза при 960 пикс/с): контуры быстро бегущего противника и текст над головой читаются без малейшего размытия!`
+? `Бритвенная резкость слежения (${blur960Px} пикс смаза при 960 пикс/с): контуры быстро бегущего противника и текст над головой читаются без малейшего размытия!`
 : (blur960Px <= 5.5
-? `🟢 Высокая динамическая чёткость (${blur960Px} пикс смаза при 960 пикс/с и ${blur1920Px} пикс при резком развороте 1920 пикс/с)`
-: `🟡 Стандартное размытие удержания кадра Sample-and-Hold (${blur960Px} пикс смаза при 960 пикс/с при ${hz} Гц)`);
+? `Высокая динамическая чёткость (${blur960Px} пикс смаза при 960 пикс/с и ${blur1920Px} пикс при резком развороте 1920 пикс/с)`
+: `Стандартное размытие удержания кадра Sample-and-Hold (${blur960Px} пикс смаза при 960 пикс/с при ${hz} Гц)`);
 return { hz, effMprtMs, strobedMprtMs, hasStrobing, blur960Px, blur1920Px, blur960StrobedPx, verdict };
 }
 function computeOsdJoystickRemoteAndPuckAudit(r) {
@@ -2404,10 +2404,10 @@ const osd = String(r.osd || "");
 const hasRemote = box.toLowerCase().includes("пульт") || m.includes("32M2V") || m.includes("U8") || m.includes("G80") || m.includes("OLED4") || m.includes("S90H") || m.includes("S99H") || m.includes("EX27") || m.includes("EX32");
 const hasPuck = m.includes("XL25") || m.includes("PD32") || m.includes("PD27") || m.includes("PV32") || m.includes("SW27") || m.includes("PG27AQN");
 const ctrlType = hasRemote
-? "🏆 Беспроводной пульт ДУ в комплекте + 5-позиционный джойстик на корпусе (переключение яркости, входов и режимов HDR с дивана или кресла в 1 клик!)"
+? "Беспроводной пульт ДУ в комплекте + 5-позиционный джойстик на корпусе (переключение яркости, входов и режимов HDR с дивана или кресла в 1 клик!)"
 : (hasPuck
-? "🏆 Выносная настольная шайба-контроллер (S-Switch / Hotkey Puck) + 5-позиционный джойстик: мгновенное переключение 3 профилей одной кнопкой на столе"
-: "🕹 5-позиционный тактильный джойстик (Navi-Key) + управление мышью из-под Windows / macOS через протокол DDC/CI (Twinkle Tray / фирменная утилита)");
+? "Выносная настольная шайба-контроллер (S-Switch / Hotkey Puck) + 5-позиционный джойстик: мгновенное переключение 3 профилей одной кнопкой на столе"
+: "5-позиционный тактильный джойстик (Navi-Key) + управление мышью из-под Windows / macOS через протокол DDC/CI (Twinkle Tray / фирменная утилита)");
 const swApp = b === "ASUS" ? "ASUS DisplayWidget Center" :
 b === "MSI" ? "MSI Gaming Intelligence (по кабелю USB Type-B / Type-C)" :
 b === "GIGABYTE" ? "GIGABYTE Control Center (OSD Sidekick)" :
@@ -2426,18 +2426,18 @@ const ey = computeEyeSafeScore(r);
 const hasUsbC = String(r.ports || "").toUpperCase().includes("USB-C") || String(r.ports || "").toUpperCase().includes("THUNDERBOLT");
 const hasHeightAdj = !String(r.ergo || "").toLowerCase().includes("только наклон") && !String(r.h_mm || "").toLowerCase().includes("фиксирован");
 const hdrSimple = r.zones >= 100 || String(r.ptype || "").toUpperCase().includes("OLED")
-? `🏆 Настоящий глубокий HDR (пик ${r.hdr} нит, ${r.zones >= 100000 ? "попиксельный OLED" : r.zones + " зон Mini-LED"})`
+? `Настоящий глубокий HDR (пик ${r.hdr} нит, ${r.zones >= 100000 ? "попиксельный OLED" : r.zones + " зон Mini-LED"})`
 : `Базовый HDR (пик ${r.hdr} нит, без многозонной подсветки — для игр и работы отлично подходит в обычном режиме SDR ${r.sdr_max} нит)`;
 const priceMain = formatCurrencyAmount(r.hand, r.usd, r.cny);
 const priceVitrina = formatCurrencyAmount(r.rub, r.usd, r.cny);
 return `<div class="lite-summary-passport p-4 rounded-2xl space-y-3 shadow-md">
 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-500/30 pb-2.5">
 <div>
-<div class="text-xs font-extrabold uppercase tracking-wide text-emerald-800 dark:text-emerald-300">⚡ Главный паспорт монитора (10 ключевых параметров для быстрого выбора)</div>
+<div class="text-xs font-extrabold uppercase tracking-wide text-emerald-800 dark:text-emerald-300">Главный паспорт монитора (10 ключевых параметров для быстрого выбора)</div>
 <div class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">${r.brand} — ${r.model} (${r.year} г.)</div>
 </div>
 <button type="button" id="btnModalLiteToggle" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold text-xs shadow transition">
-${isLiteMode ? "🔬 Включить Полную версию сайта (показать все 62 параметра и графики)" : "⚡ Включить Облегчённую версию сайта"}
+${isLiteMode ? "Включить Полную версию сайта (показать все 62 параметра и графики)" : "Включить Облегчённую версию сайта"}
 </button>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
@@ -2463,18 +2463,18 @@ ${isLiteMode ? "🔬 Включить Полную версию сайта (по
 </div>
 <div class="bg-white/90 dark:bg-slate-900/90 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700">
 <div class="font-bold text-slate-500 dark:text-slate-400">5. Цветопередача и Защита глаз:</div>
-<div class="font-extrabold text-teal-800 dark:text-teal-300 text-sm mt-0.5">👁 Комфорт для глаз: ${ey.score}/100 (Без мерцания ШИМ)</div>
+<div class="font-extrabold text-teal-800 dark:text-teal-300 text-sm mt-0.5">Комфорт для глаз: ${ey.score}/100 (Без мерцания ШИМ)</div>
 <div class="text-slate-700 dark:text-slate-300 mt-0.5">Охват цветов: <strong>${r.srgb}% sRGB / ${r.dci}% DCI-P3</strong></div>
 </div>
 <div class="bg-white/90 dark:bg-slate-900/90 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700">
 <div class="font-bold text-slate-500 dark:text-slate-400">6. Подключение к ПК, Ноутбуку и PS5 / Xbox:</div>
 <div class="font-semibold text-slate-900 dark:text-white mt-0.5">${r.ports}</div>
-<div class="text-emerald-800 dark:text-emerald-300 font-semibold mt-0.5">${hasUsbC ? "⚡ Есть порт USB-C / Thunderbolt для ноутбука" : "🔌 Подключение по стандартным кабелям DisplayPort / HDMI"}</div>
+<div class="text-emerald-800 dark:text-emerald-300 font-semibold mt-0.5">${hasUsbC ? "Есть порт USB-C / Thunderbolt для ноутбука" : "Подключение по стандартным кабелям DisplayPort / HDMI"}</div>
 </div>
 <div class="bg-white/90 dark:bg-slate-900/90 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700">
 <div class="font-bold text-slate-500 dark:text-slate-400">7. Подставка, Кронштейн VESA и Колонки:</div>
-<div class="font-semibold text-slate-900 dark:text-white mt-0.5">${r.has_spk ? "🔊 Встроенные динамики: " + r.spk : "🔇 Без динамиков (есть выход 3.5 мм на наушники/колонки)"}</div>
-<div class="text-slate-700 dark:text-slate-300 mt-0.5">${hasHeightAdj ? "↕ Подставка с регулировкой высоты" : "📐 Базовая ножка (регулировка наклона)"} • Крепление VESA есть</div>
+<div class="font-semibold text-slate-900 dark:text-white mt-0.5">${r.has_spk ? "Встроенные динамики: " + r.spk : "Без динамиков (есть выход 3.5 мм на наушники/колонки)"}</div>
+<div class="text-slate-700 dark:text-slate-300 mt-0.5">${hasHeightAdj ? "↕ Подставка с регулировкой высоты" : "Базовая ножка (регулировка наклона)"} • Крепление VESA есть</div>
 </div>
 <div class="bg-white/90 dark:bg-slate-900/90 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700">
 <div class="font-bold text-slate-500 dark:text-slate-400">8. Совместимость с вашей видеокартой и FPS:</div>
@@ -2483,8 +2483,8 @@ ${isLiteMode ? "🔬 Включить Полную версию сайта (по
 </div>
 <div class="bg-white/90 dark:bg-slate-900/90 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 md:col-span-2">
 <div class="font-bold text-slate-500 dark:text-slate-400">9. Главный вывод эксперта и на что обратить внимание:</div>
-<div class="font-semibold text-slate-900 dark:text-white mt-0.5">💬 ${r.comm}</div>
-<div class="text-amber-900 dark:text-amber-300 text-[11px] mt-1">⚠️ <strong>Нюансы и комплектация:</strong> ${r.risk} • В коробке: ${r.box || "Кабель видео и питания"}</div>
+<div class="font-semibold text-slate-900 dark:text-white mt-0.5">${r.comm}</div>
+<div class="text-amber-900 dark:text-amber-300 text-[11px] mt-1"><strong>Нюансы и комплектация:</strong> ${r.risk} • В коробке: ${r.box || "Кабель видео и питания"}</div>
 </div>
 <div class="bg-white/95 dark:bg-slate-900/95 p-3 rounded-xl border-2 border-emerald-500/60 md:col-span-2 flex flex-wrap items-center justify-between gap-3">
 <div>
@@ -2493,7 +2493,7 @@ ${isLiteMode ? "🔬 Включить Полную версию сайта (по
 <div class="mt-1.5">${renderStoreBadges(r.stores, r.brand, r.model)}</div>
 </div>
 <div>
-${r.rev_url ? `<a href="${r.rev_url}" target="_blank" rel="noopener" class="inline-block px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow">🎬 Открыть обзор (${r.rev_auth})</a>` : ""}
+${r.rev_url ? `<a href="${r.rev_url}" target="_blank" rel="noopener" class="inline-block px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow">Открыть обзор (${r.rev_auth})</a>` : ""}
 </div>
 </div>
 </div>
@@ -2578,10 +2578,10 @@ const dci = Number(r.dci) || 90;
 const isOled = ptype.includes("OLED");
 const hasHwLut = calib.includes("3d lut") || calib.includes("calman") || calib.includes("hardware calibration") || String(r.model || "").includes("ProArt") || String(r.model || "").includes("PV3250U") || String(r.model || "").includes("SW272U");
 const cadence24p = (hz % 24 === 0 || hz >= 120)
-? `🟢 Идеальная кратность кинокаденции 24p (${hz >= 240 ? "10:1 на 240 Гц / 5:1 на 120 Гц" : "5:1 на 120 Гц / 2:1 на 48 Гц VRR"}): воспроизведение таймлайна 23.976 / 24.00 / 25 / 30 / 60 к/с без рывков 3:2 Pulown Judder`
-: "🟡 Частота 60/75 Гц не кратна 24 к/с (при просмотре 24p без VRR возможен микро-джаддер 3:2 Pulldown)";
+? `Идеальная кратность кинокаденции 24p (${hz >= 240 ? "10:1 на 240 Гц / 5:1 на 120 Гц" : "5:1 на 120 Гц / 2:1 на 48 Гц VRR"}): воспроизведение таймлайна 23.976 / 24.00 / 25 / 30 / 60 к/с без рывков 3:2 Pulown Judder`
+: "Частота 60/75 Гц не кратна 24 к/с (при просмотре 24p без VRR возможен микро-джаддер 3:2 Pulldown)";
 const lutSupport = hasHwLut
-? "🏆 Аппаратный 14/16-битный 3D LUT в чипе монитора (прямая загрузка `.cube` таблиц Calman / ColourSpace + идеальная работа с платой вывода Blackmagic DeckLink / UltraStudio)"
+? "Аппаратный 14/16-битный 3D LUT в чипе монитора (прямая загрузка `.cube` таблиц Calman / ColourSpace + идеальная работа с платой вывода Blackmagic DeckLink / UltraStudio)"
 : (dci >= 95
 ? "Программный 3D LUT (загрузка `.cube` профиля DisplayCAL непосредственно во вкладке Color Management → 3D Video Monitor Lookup Table в DaVinci Resolve Studio)"
 : "Базовый профиль sRGB / Rec.709 (подходит для любительского монтажа YouTube/Reels в Rec.709 Gamma 2.4)");
@@ -2599,9 +2599,9 @@ const isEink = coat.includes("e-ink") || coat.includes("epaper");
 const isGlossy = coat.includes("глянц") || coat.includes("glossy");
 let polarizerAxis = "Линейный передний поляризатор (0° для IPS / 90° или 45° для VA): в обычных диоптрийных очках прозрачен, но в солнцезащитных поляризационных очках (Polaroid) может затемняться при повороте монитора в портретный режим Pivot 90°";
 if (isEink) {
-polarizerAxis = "🏆 Отражающий экран E-Ink без поляризационной пленки: 0% затемнения в любых очках под любым углом поворота (0°–360°)";
+polarizerAxis = "Отражающий экран E-Ink без поляризационной пленки: 0% затемнения в любых очках под любым углом поворота (0°–360°)";
 } else if (isCircular) {
-polarizerAxis = "🏆 Четвертьволновая пластина круговой поляризации (Circular Polarizer / QWP): свет деполяризуется по кругу — экран НЕ темнеет даже в поляризационных очках ни в альбомном, ни в портретном режиме Pivot 90°!";
+polarizerAxis = "Четвертьволновая пластина круговой поляризации (Circular Polarizer / QWP): свет деполяризуется по кругу — экран НЕ темнеет даже в поляризационных очках ни в альбомном, ни в портретном режиме Pivot 90°!";
 }
 const arGlassesTip = isGlossy
 ? "Глянцевая поверхность: пользователям в очках с просветляющим покрытием линз (AR / Crizal / Blue-Blocker) рекомендуется ставить монитор перпендикулярно окну и снижать яркость фоновых ламп позади кресла во избежание двойного рефлекса на роговице"
@@ -2656,8 +2656,8 @@ else standDepthMm = isFlatBase ? 260 : 320;
 const minDeskCm = d <= 18.5 ? 45 : (d <= 25 ? 60 : (d <= 28 ? (isFlatBase ? 60 : 70) : (d <= 34 ? 70 : 80)));
 const optEyeDistCm = d <= 18.5 ? "45–55 см" : (d <= 25 ? "55–68 см" : (d <= 28 ? "65–78 см" : (d <= 34 ? "75–90 см" : "85–110 см")));
 const mousepadVerdict = isFlatBase
-? `🟢 Плоская/компактная база (глубина ~${standDepthMm} мм): коврик XL (900×400 мм) ложится поверх основания без перекоса, клавиатуру можно сдвигать вплотную и поворачивать под 45°`
-: `🟡 Глубина штатной опоры ~${standDepthMm} мм: на узком столе 60 см лапы займут ~${Math.round(standDepthMm / 6)}% глубины столешницы (для полной свободы коврика 900×400 мм рекомендуется стол ≥${minDeskCm} см или газлифт VESA)`;
+? `Плоская/компактная база (глубина ~${standDepthMm} мм): коврик XL (900×400 мм) ложится поверх основания без перекоса, клавиатуру можно сдвигать вплотную и поворачивать под 45°`
+: `Глубина штатной опоры ~${standDepthMm} мм: на узком столе 60 см лапы займут ~${Math.round(standDepthMm / 6)}% глубины столешницы (для полной свободы коврика 900×400 мм рекомендуется стол ≥${minDeskCm} см или газлифт VESA)`;
 return { standDepthMm, minDeskCm, optEyeDistCm, mousepadVerdict };
 }
 function computeHdmiEarcSoundbarPassThroughAudit(r) {
@@ -2667,7 +2667,7 @@ const hasSpdif = txt.includes("spdif") || txt.includes("оптическ");
 const hasDac = txt.includes("цап") || txt.includes("ess") || txt.includes("dts headphone");
 let earcStatus = "Порты HDMI работают только на вход (без обратного аудиоканала eARC/ARC): для подключения саундбара используйте второй HDMI-выход видеокарты, оптику SPDIF или USB/аудиовыход 3.5 мм";
 if (hasEarc) {
-earcStatus = "🟢 Аппаратная поддержка обратного аудиоканала HDMI 2.1 eARC / ARC: позволяет подключить саундбар (Sonos Beam / Bose / Samsung Q-Series / Creative Katana) или AV-ресивер одним кабелем HDMI к монитору с передачей многоканального звука Dolby Atmos / LPCM с ПК, PS5 Pro и Xbox Series X!";
+earcStatus = "Аппаратная поддержка обратного аудиоканала HDMI 2.1 eARC / ARC: позволяет подключить саундбар (Sonos Beam / Bose / Samsung Q-Series / Creative Katana) или AV-ресивер одним кабелем HDMI к монитору с передачей многоканального звука Dolby Atmos / LPCM с ПК, PS5 Pro и Xbox Series X!";
 }
 const audioOutNote = hasSpdif
 ? "Встроен цифровой оптический выход S/PDIF (Toslink) + 3.5 мм с выделенным ЦАП без фоновых наводок"
@@ -2710,13 +2710,13 @@ const pdMatch = ports.match(/(\d+)\s*w/);
 const pdWatts = pdMatch ? Number(pdMatch[1]) : 0;
 const hasTb = ports.includes("thunderbolt") || ports.includes("usb4");
 const pt = String(r.ptype || "").toUpperCase();
-let hidpiVerdict = "🟢 Нативное 1:1 (109 PPI на 27″ QHD — классический не-Retina масштаб macOS без нагрузки на GPU)";
+let hidpiVerdict = "Нативное 1:1 (109 PPI на 27″ QHD — классический не-Retina масштаб macOS без нагрузки на GPU)";
 if (res.includes("5120x2880") || res.includes("6016x3384") || res.includes("6144x3456")) {
-hidpiVerdict = "🏆 Эталон Apple Retina 2x (218 PPI): попиксельное удвоение 2560×1440 HiDPI (или 3008×1692 на 6K) без промежуточного рескейлинга видеоядра M1/M2/M3/M4!";
+hidpiVerdict = "Эталон Apple Retina 2x (218 PPI): попиксельное удвоение 2560×1440 HiDPI (или 3008×1692 на 6K) без промежуточного рескейлинга видеоядра M1/M2/M3/M4!";
 } else if (res.includes("3840x2160")) {
-hidpiVerdict = `🟢 Чёткий HiDPI (на ${d}″ 4K включите в утилите BetterDisplay режим «2560×1440 HiDPI» или «3008×1692 HiDPI» с аппаратной поддержкой Apple Silicon DSC)`;
+hidpiVerdict = `Чёткий HiDPI (на ${d}″ 4K включите в утилите BetterDisplay режим «2560×1440 HiDPI» или «3008×1692 HiDPI» с аппаратной поддержкой Apple Silicon DSC)`;
 } else if (res.includes("5120x2160")) {
-hidpiVerdict = "🟢 Панорамный HiDPI 21:9 (режим 3840×1620 HiDPI через BetterDisplay на чипах M1 Pro / M2 / M3 / M4)";
+hidpiVerdict = "Панорамный HiDPI 21:9 (режим 3840×1620 HiDPI через BetterDisplay на чипах M1 Pro / M2 / M3 / M4)";
 }
 const macCableNote = hasTb
 ? `Прямое подключение Thunderbolt (${pdWatts || 90}W PD): 1 кабель передаёт 4K/5K/6K 120+ Гц, заряжает MacBook Pro 14/16″ и поднимает USB-хаб без переходников`
@@ -2762,19 +2762,19 @@ const isOled = pt.includes("OLED");
 const hasSmartOs = fw.includes("tizen") || fw.includes("webos") || fw.includes("hyperos") || fw.includes("google tv") || fw.includes("smart");
 const hasUsbCHub = fw.includes("kvm") || fw.includes("thunderbolt") || fw.includes("rj45") || fw.includes("90w") || fw.includes("100w") || fw.includes("140w");
 let wakeSec = "2.2–3.2 сек";
-let multiMonDropRisk = "🟢 Низкий (постоянное удержание линии Hot Plug Detect по DP/HDMI)";
+let multiMonDropRisk = "Низкий (постоянное удержание линии Hot Plug Detect по DP/HDMI)";
 let osdFixRecipe = "В меню OSD монитора отключите «Auto Source / Автопоиск входа» (зафиксируйте активный порт вручную, например «DP 1») — это ускоряет выход из сна в 2 раза";
 if (hasSmartOs) {
 wakeSec = "5.5–8.0 сек (инициализация Smart-ОС Tizen / webOS / HyperOS)";
-multiMonDropRisk = "🟡 Средний (при глубоком сне Smart-платформа может разрывать опрос EDID на 2–3 сек)";
+multiMonDropRisk = "Средний (при глубоком сне Smart-платформа может разрывать опрос EDID на 2–3 сек)";
 osdFixRecipe = "Обязательно включите в настройках «Быстрый старт / Quick Start+ / Standby Power On» и зафиксируйте вход ПК, чтобы окна на втором мониторе не слетали при пробуждении Windows 11";
 } else if (isOled) {
 wakeSec = "3.5–4.8 сек (проверка таймера OLED Care Pixel Refresh при старте)";
-multiMonDropRisk = "🟢 Низкий (при отключённом Deep Sleep в OSD)";
+multiMonDropRisk = "Низкий (при отключённом Deep Sleep в OSD)";
 osdFixRecipe = "Отключите в меню OSD «Deep Sleep / Eco Standby» и «Auto Input Detection»: тогда монитор не будет отключать линию DisplayPort HPD во время гибридного сна Windows 11 Modern Standby (S0)";
 } else if (hasUsbCHub) {
 wakeSec = "3.0–4.2 сек (пересогласование контроллера USB-C PD и KVM-хаба)";
-multiMonDropRisk = "🟢 Низкий (при включённом USB Standby Power)";
+multiMonDropRisk = "Низкий (при включённом USB Standby Power)";
 osdFixRecipe = "Если к монитору подключены мышь/клавиатура, включите в OSD «USB Charging in Standby / Always On USB», чтобы будить ПК и ноутбук нажатием клавиши без задержки";
 }
 return { wakeSec, multiMonDropRisk, osdFixRecipe };
@@ -2833,10 +2833,10 @@ const hz = Number(r.max_hz) || 60;
 const mult24 = hz / 24;
 const isExact24Multiple = (hz % 24 === 0);
 let judderStatus = isExact24Multiple
-? `🟢 Идеальная кратность 24p (${hz / 24}:${hz / 24} Pulldown на нативной частоте ${hz} Гц): каждый кинокадр 23.976 / 24.000 к/с повторяется ровно ${hz / 24} раз без малейшего микродерганья панорам (0% 3:2 Telecine Judder!)`
+? `Идеальная кратность 24p (${hz / 24}:${hz / 24} Pulldown на нативной частоте ${hz} Гц): каждый кинокадр 23.976 / 24.000 к/с повторяется ровно ${hz / 24} раз без малейшего микродерганья панорам (0% 3:2 Telecine Judder!)`
 : (hz >= 120
-? `🟢 Поддержка 24p без строба через VRR (или переключением частоты рабочего стола на 120 Гц для кратности 5:5 Pulldown)`
-: `🟡 На частоте 60 Гц фильмы 24 к/с идут с чередованием кадров 3:2 Pulldown — для идеальной плавности панорам включите в плеере mpv / MPC-HC синхронизацию или алгоритм плавного движения`);
+? `Поддержка 24p без строба через VRR (или переключением частоты рабочего стола на 120 Гц для кратности 5:5 Pulldown)`
+: `На частоте 60 Гц фильмы 24 к/с идут с чередованием кадров 3:2 Pulldown — для идеальной плавности панорам включите в плеере mpv / MPC-HC синхронизацию или алгоритм плавного движения`);
 const pt = String(r.ptype || "").toUpperCase();
 const stutterNote = pt.includes("OLED")
 ? "Важная особенность OLED: из-за мгновенного отклика пикселя 0.03 мс медленные панорамы камеры в кино 24 к/с кажутся более дискретными (Sample-and-Hold Stutter), чем на ЖК — при просмотре кино и аниме садитесь чуть дальше (80–100 см) или включайте фильтр плавности в плеере (RIFE / SVP 48–60 к/с)"
@@ -2891,13 +2891,13 @@ maxClearMm = Math.max(v1, v2);
 minClearMm = 72;
 maxClearMm = 72;
 }
-const fitCreative = maxClearMm >= 75 ? "✅ Проходит под экран (высота 68–75 мм)" : "⚠ Перекроет нижнюю рамку (нужен VESA-кронштейн)";
-const fitLeviathan = maxClearMm >= 84 ? "✅ Проходит под экран (высота 71–84 мм)" : "⚠ Впритык к нижней рамке (лучше поднять на VESA)";
-const fitSonosBeam = maxClearMm >= 72 ? "✅ Проходит под экран (высота 69 мм)" : "⚠ Требуется подъём экрана";
+const fitCreative = maxClearMm >= 75 ? "Проходит под экран (высота 68–75 мм)" : "Перекроет нижнюю рамку (нужен VESA-кронштейн)";
+const fitLeviathan = maxClearMm >= 84 ? "Проходит под экран (высота 71–84 мм)" : "Впритык к нижней рамке (лучше поднять на VESA)";
+const fitSonosBeam = maxClearMm >= 72 ? "Проходит под экран (высота 69 мм)" : "Требуется подъём экрана";
 const deskSideLeftRightCm = Math.max(0, Math.round((120 - g.widthCm) / 2));
 const fitBookshelf20 = deskSideLeftRightCm >= 16
-? `✅ На столе 120 см остаётся по ~${deskSideLeftRightCm} см слева и справа — колонки 2.0 (Edifier MR4 / R1280DB шириной 14–15 см) встают по бокам без перекрытия экрана`
-: `⚠ Ширина экрана ${g.widthCm} см: на столе 120 см остаётся по ~${deskSideLeftRightCm} см сбоку — для акустики 2.0 (Edifier MR4 / R1280DB) используйте боковые настольные струбцины-стойки или низкопрофильный саундбар под экран`;
+? `На столе 120 см остаётся по ~${deskSideLeftRightCm} см слева и справа — колонки 2.0 (Edifier MR4 / R1280DB шириной 14–15 см) встают по бокам без перекрытия экрана`
+: `Ширина экрана ${g.widthCm} см: на столе 120 см остаётся по ~${deskSideLeftRightCm} см сбоку — для акустики 2.0 (Edifier MR4 / R1280DB) используйте боковые настольные струбцины-стойки или низкопрофильный саундбар под экран`;
 return { minClearMm, maxClearMm, fitCreative, fitLeviathan, fitSonosBeam, fitBookshelf20 };
 }
 function computeChromaAndBitDepthGpuAudit(r) {
@@ -2905,17 +2905,17 @@ const bw = computeSignalBandwidthAndCableAudit(r);
 const gbps = bw.rawGbps10Bit;
 const ports = String(r.ports || "");
 const hasDp21 = /DP\s*2\.1|DisplayPort\s*2\.1|UHBR/i.test(ports);
-let gtx10Verdict = "🟢 Полные 10-bit RGB 4:4:4 без сжатия (до 25.92 Гбит/с по DP 1.4 HBR3)";
+let gtx10Verdict = "Полные 10-bit RGB 4:4:4 без сжатия (до 25.92 Гбит/с по DP 1.4 HBR3)";
 if (gbps > 25.92) {
 const safeHzGtx = Math.max(60, Math.floor((25.92 / gbps) * r.max_hz / 10) * 10);
-gtx10Verdict = `🟡 Видеокарты GTX 10xx / 16xx / RX 580 не поддерживают DSC: на полной частоте ${r.max_hz} Гц драйвер сбросит цвет в 8-bit или YCbCr 4:2:2 (размытые цветные буквы!) — для чистых 10-bit RGB 4:4:4 выставьте частоту ~${safeHzGtx} Гц`;
+gtx10Verdict = `Видеокарты GTX 10xx / 16xx / RX 580 не поддерживают DSC: на полной частоте ${r.max_hz} Гц драйвер сбросит цвет в 8-bit или YCbCr 4:2:2 (размытые цветные буквы!) — для чистых 10-bit RGB 4:4:4 выставьте частоту ~${safeHzGtx} Гц`;
 }
 const rtx2040Verdict = gbps <= 25.92
-? "🟢 Честные 10-bit RGB 4:4:4 без сжатия (Uncompressed) на полной частоте"
-: "🟢 Полные 10-bit RGB 4:4:4 на максимальной частоте через визуально безпотерьное сжатие VESA DSC 1.2a (3:1)";
+? "Честные 10-bit RGB 4:4:4 без сжатия (Uncompressed) на полной частоте"
+: "Полные 10-bit RGB 4:4:4 на максимальной частоте через визуально безпотерьное сжатие VESA DSC 1.2a (3:1)";
 const rtx50Verdict = (hasDp21 || gbps <= 25.92)
-? "🟢 Нативные 10-bit RGB 4:4:4 БЕЗ сжатия DSC (0.0 сек чёрного экрана при Alt+Tab!)"
-: "🟢 Полные 10-bit RGB 4:4:4 через аппаратный блок DSC (поддержка всех 4 выходов на RTX 5000 / RX 9000)";
+? "Нативные 10-bit RGB 4:4:4 БЕЗ сжатия DSC (0.0 сек чёрного экрана при Alt+Tab!)"
+: "Полные 10-bit RGB 4:4:4 через аппаратный блок DSC (поддержка всех 4 выходов на RTX 5000 / RX 9000)";
 return { gbps, gtx10Verdict, rtx2040Verdict, rtx50Verdict };
 }
 function computeNightDarkRoomScore(r) {
@@ -2963,10 +2963,10 @@ function computeHandheldAndMiniPcDockAudit(r) {
 const dk = computeDockAndAudioAudit(r);
 const pdWatts = dk.pdWatts;
 const handheldVerdict = pdWatts >= 65
-? `🟢 Прямой док в 1 кабель USB-C (PD ${pdWatts}W): подключите Steam Deck OLED, ASUS ROG Ally X, Lenovo Legion Go или Nintendo Switch 2 одним комплектным кабелем Type-C — консоль получит максимальный режим питания (30W Turbo) + вывод 120–144 Гц VRR + подключённую к монитору клавиатуру и мышь!`
+? `Прямой док в 1 кабель USB-C (PD ${pdWatts}W): подключите Steam Deck OLED, ASUS ROG Ally X, Lenovo Legion Go или Nintendo Switch 2 одним комплектным кабелем Type-C — консоль получит максимальный режим питания (30W Turbo) + вывод 120–144 Гц VRR + подключённую к монитору клавиатуру и мышь!`
 : (pdWatts >= 45
-? `🟢 Совместим по 1 кабелю USB-C (PD ${pdWatts}W): полностью заряжает Steam Deck OLED и Nintendo Switch 2 при выводе картинки 120 Гц`
-: `🟡 Для подключения Steam Deck OLED / ASUS ROG Ally X / Legion Go / Switch 2 используйте компактную док-станцию USB-C → HDMI 2.1 / DP 1.4 (например, Ugreen / Baseus 6-in-1 с проходной зарядкой PD 100W) — монитор примет чистый сигнал 120–144 Гц с VRR`);
+? `Совместим по 1 кабелю USB-C (PD ${pdWatts}W): полностью заряжает Steam Deck OLED и Nintendo Switch 2 при выводе картинки 120 Гц`
+: `Для подключения Steam Deck OLED / ASUS ROG Ally X / Legion Go / Switch 2 используйте компактную док-станцию USB-C → HDMI 2.1 / DP 1.4 (например, Ugreen / Baseus 6-in-1 с проходной зарядкой PD 100W) — монитор примет чистый сигнал 120–144 Гц с VRR`);
 return { pdWatts, handheldVerdict };
 }
 function computeTaaDlaaClarityAudit(r) {
@@ -3066,8 +3066,8 @@ else if (diag <= 25) wobbleScore += 5;
 wobbleScore = Math.max(62, Math.min(97, wobbleScore));
 const dampTimeSec = Number(((105 - wobbleScore) * 0.018).toFixed(2));
 const stabilityVerdict = wobbleScore >= 85
-? `🟢 Высокая механическая жёсткость (${wobbleScore}/100, затухание колебаний ~${dampTimeSec} сек): массивная стальная колонна и устойчивое основание гасят вибрации стола при резких фликах мышью в CS2 / Valorant`
-: `🟡 Средняя жёсткость комплектной ножки (${wobbleScore}/100, затухание ~${dampTimeSec} сек): при игре на низкой сенсе (Low-Sens 400–800 DPI с широкими рывками рукой) на шатком столе возможна микро-раскачка — рекомендуется настольный газлифт VESA`;
+? `Высокая механическая жёсткость (${wobbleScore}/100, затухание колебаний ~${dampTimeSec} сек): массивная стальная колонна и устойчивое основание гасят вибрации стола при резких фликах мышью в CS2 / Valorant`
+: `Средняя жёсткость комплектной ножки (${wobbleScore}/100, затухание ~${dampTimeSec} сек): при игре на низкой сенсе (Low-Sens 400–800 DPI с широкими рывками рукой) на шатком столе возможна микро-раскачка — рекомендуется настольный газлифт VESA`;
 const vesaDecoupleTip = "Совет для киберспорта: установка монитора на независимый кронштейн-газлифт VESA убирает передачу импульса от коврика мыши на основание монитора и освобождает 100% площади под клавиатуру под углом 45°";
 return { wobbleScore, dampTimeSec, stabilityVerdict, vesaDecoupleTip };
 }
@@ -3101,7 +3101,7 @@ return { label: y === 2024 ? "2023–2024 гг." : `${y} г.`, cnt, avgHz, avgHa
 });
 container.innerHTML = `<div class="oem-analytics-card p-3.5 rounded-xl space-y-3 shadow-sm">
 <div class="flex flex-wrap items-center justify-between gap-2">
-<div class="font-extrabold text-indigo-950 text-xs">📈 Живая аналитика базы (${total.toLocaleString("ru-RU")} моделей): рыночные доли 6 фабрик матриц и динамика поколений 2023–2026 гг.</div>
+<div class="font-extrabold text-indigo-950 text-xs">Живая аналитика базы (${total.toLocaleString("ru-RU")} моделей): рыночные доли 6 фабрик матриц и динамика поколений 2023–2026 гг.</div>
 <span class="text-[11px] text-slate-600">Нажмите на любую фабрику матриц для фильтрации каталога в 1 клик</span>
 </div>
 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 text-[11px]">
@@ -3126,7 +3126,7 @@ const q = card.dataset.oemFilterQ || "";
 document.getElementById("fltSearch").value = q;
 document.querySelector('[data-tab="secCatalog"]').click();
 renderCatalog();
-showToast(`🏭 Отфильтрованы мониторы на матрицах фабрики: ${q}`);
+showToast(`Отфильтрованы мониторы на матрицах фабрики: ${q}`);
 });
 });
 }
@@ -3150,7 +3150,7 @@ return { ppi: g.ppi, scalePct: fv.scalePct, capHeightMm, win11ScalingNote, macHi
 function buildHiDpiScalingCardHtml(r) {
 const h = computeHiDpiAndFontHeightMm(r);
 return `<div class="hidpi-scaling-card p-3 rounded-xl space-y-2 shadow-sm">
-<div class="hidpi-scaling-title font-bold text-xs">🔍 Аудит масштабирования Windows ClearType / macOS HiDPI и физического размера букв (${h.ppi} PPI, масштаб ${h.scalePct}%):</div>
+<div class="hidpi-scaling-title font-bold text-xs">Аудит масштабирования Windows ClearType / macOS HiDPI и физического размера букв (${h.ppi} PPI, масштаб ${h.scalePct}%):</div>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
 <div class="hidpi-scaling-item p-2 rounded-lg">
 <strong>Физический размер шрифта (10pt UI):</strong><br/>
@@ -3187,8 +3187,8 @@ const isCn = !r.is_ru;
 const minRub = Number(r.min_rub) || Math.round(r.rub * 0.91);
 const diffFromMinPct = Math.round(((r.rub - minRub) / Math.max(1000, minRub)) * 100);
 const pricePosition = diffFromMinPct <= 5
-? `🟢 Сейчас отличная цена: текущая витрина (${r.rub.toLocaleString("ru-RU")} ₽) находится вблизи исторического минимума (~${minRub.toLocaleString("ru-RU")} ₽)`
-: `🟡 Текущая витрина (${r.rub.toLocaleString("ru-RU")} ₽) на ${diffFromMinPct}% выше исторического минимума (~${minRub.toLocaleString("ru-RU")} ₽) — можно ловить купон продавца или распродажу`;
+? `Сейчас отличная цена: текущая витрина (${r.rub.toLocaleString("ru-RU")} ₽) находится вблизи исторического минимума (~${minRub.toLocaleString("ru-RU")} ₽)`
+: `Текущая витрина (${r.rub.toLocaleString("ru-RU")} ₽) на ${diffFromMinPct}% выше исторического минимума (~${minRub.toLocaleString("ru-RU")} ₽) — можно ловить купон продавца или распродажу`;
 const calendarAdvice = isCn
 ? "Календарь заказа из КНР (Ozon Global): лучшие цены — 18 июня (618), 11 ноября (11.11) и март–апрель. Внимание: избегайте заказа в период Китайского Нового года (конец января – середина февраля), когда склады в Шэньчжэне не отгружают посылки 2–3 недели"
 : "Календарь розницы РФ (DNS / Ситилинк / Склад РФ): быстрая доставка 1–3 дня в любой месяц года; самые выгодные волны скидок — ноябрь (Чёрная пятница), февраль и конец августа";
@@ -3196,12 +3196,12 @@ return { minRub, diffFromMinPct, pricePosition, calendarAdvice };
 }
 let activeScenarioPresetKey = "";
 const SCENARIO_PRESETS = [
-{ key: "esports_pro", icon: "⚡", title: "Киберспорт 240–540 Гц", desc: "Минимальный GtG и сквозной лаг для CS2 / Valorant", fn: r => r.max_hz >= 240 && r.gtg80 <= 2.5 && !r.tier.startsWith("E") },
-{ key: "hdr_cinema", icon: "🎬", title: "HDR-Кино и ААА в темноте", desc: "OLED или Mini-LED 500+ зон с глубоким чёрным", fn: r => (r.zones >= 500 || String(r.ptype).includes("OLED")) && (r.hdr >= 800 || String(r.ptype).includes("OLED")) },
-{ key: "work_code", icon: "💻", title: "Код, Таблицы и Игры 10+ ч", desc: "Чёткий RGB-текст, DC-Dimming и 0% риска выгорания", fn: r => computeCodingOfficeScore(r).isCodingReady && r.max_hz >= 144 },
-{ key: "bright_room", icon: "☀️", title: "Яркая комната с окном", desc: "Высокий запас яркости SDR ≥ 400 нит и антиблик", fn: r => Number(r.sdr_max) >= 400 && !String(r.ptype).includes("QD-OLED") },
-{ key: "ps5_console", icon: "🎮", title: "Топ под PS5 Pro / Xbox", desc: "Полный HDMI 2.1 (4K 120Hz HDR VRR)", fn: r => computeConsoleReadinessScore(r).isConsoleReady },
-{ key: "value_30k", icon: "💎", title: "Народный Топ до 30 000 ₽", desc: "Лучшие модели Тир S/A до 30 тыс. ₽ на руки", fn: r => r.hand <= 30000 && (r.tier.startsWith("S") || r.tier.startsWith("A")) },
+{ key: "esports_pro", icon: "", title: "Киберспорт 240–540 Гц", desc: "Минимальный GtG и сквозной лаг для CS2 / Valorant", fn: r => r.max_hz >= 240 && r.gtg80 <= 2.5 && !r.tier.startsWith("E") },
+{ key: "hdr_cinema", icon: "", title: "HDR-Кино и ААА в темноте", desc: "OLED или Mini-LED 500+ зон с глубоким чёрным", fn: r => (r.zones >= 500 || String(r.ptype).includes("OLED")) && (r.hdr >= 800 || String(r.ptype).includes("OLED")) },
+{ key: "work_code", icon: "", title: "Код, Таблицы и Игры 10+ ч", desc: "Чёткий RGB-текст, DC-Dimming и 0% риска выгорания", fn: r => computeCodingOfficeScore(r).isCodingReady && r.max_hz >= 144 },
+{ key: "bright_room", icon: "", title: "Яркая комната с окном", desc: "Высокий запас яркости SDR ≥ 400 нит и антиблик", fn: r => Number(r.sdr_max) >= 400 && !String(r.ptype).includes("QD-OLED") },
+{ key: "ps5_console", icon: "", title: "Топ под PS5 Pro / Xbox", desc: "Полный HDMI 2.1 (4K 120Hz HDR VRR)", fn: r => computeConsoleReadinessScore(r).isConsoleReady },
+{ key: "value_30k", icon: "", title: "Народный Топ до 30 000 ₽", desc: "Лучшие модели Тир S/A до 30 тыс. ₽ на руки", fn: r => r.hand <= 30000 && (r.tier.startsWith("S") || r.tier.startsWith("A")) },
 ];
 function renderScenarioPresetsBar() { return ""; }
 function computeStreamingAndCaptureAudit(r) {
@@ -3270,7 +3270,7 @@ if (isOled) {
 return {
 isFixed: true,
 score: 99,
-statusLabel: "🔒 100% фиксированная матрица (0% риска лотереи)",
+statusLabel: "100% фиксированная матрица (0% риска лотереи)",
 detail: "Панели Samsung Display (QD-OLED) и LG Display (WOLED) уникальны по диагонали и частоте — тихая подмена на другого OEM-поставщика физически невозможна",
 pvzCheck: "Достаточно проверить целостность заводской пломбы и счётчик часов наработки (0–5 ч)"
 };
@@ -3279,7 +3279,7 @@ if (hasLotteryKeyword) {
 return {
 isFixed: false,
 score: 68,
-statusLabel: "🎲 Внимание: возможна смена ревизии матрицы от партии к партии",
+statusLabel: "Внимание: возможна смена ревизии матрицы от партии к партии",
 detail: `В разных партиях этой модели могут встречаться отличающиеся ревизии ЖК-ячейки (${pm}): скорость и контраст зависят от даты выпуска`,
 pvzCheck: "Обязательно откройте Инженерное (Сервисное) меню в ПВЗ и сверьте строку Panel/LCM со спецификацией, а также проверьте дату производства на стикере коробки"
 };
@@ -3287,7 +3287,7 @@ pvzCheck: "Обязательно откройте Инженерное (Сер�
 return {
 isFixed: true,
 score: 94,
-statusLabel: "🔒 Стабильная OEM-спецификация матрицы (Высокая предсказуемость)",
+statusLabel: "Стабильная OEM-спецификация матрицы (Высокая предсказуемость)",
 detail: `Модель поставляется на фиксированной базовой ячейке ${extractCleanCellCode(pm)} без зафиксированных случаев ухудшения параметров в свежих партиях`,
 pvzCheck: "Стандартный осмотр в ПВЗ: сверка индекса модели на коробке и быстрый прогон заливок RGB"
 };
@@ -3345,10 +3345,10 @@ const brightest = DB.catalog.slice().sort((a, b) => ((b.hdr || b.sdr_max) - (a.h
 const mostZones = DB.catalog.filter(x => x.zones < 100000).sort((a, b) => (b.zones - a.zones) || (b.hdr - a.hdr))[0];
 const bestValueDjun = DB.catalog.filter(x => String(x.rev_auth || "").includes("Джун") && x.tier.startsWith("S")).sort((a, b) => a.hand - b.hand)[0] || DB.catalog[0];
 const recs = [
-{ icon: "⚡", title: "Рекорд частоты и скорости", m: fastest, metric: `${fastest.max_hz} Гц • GtG ${fastest.gtg80} мс` },
-{ icon: "🌞", title: "Рекорд яркости HDR", m: brightest, metric: `Пик ${brightest.hdr || brightest.sdr_max} нит` },
-{ icon: "🌑", title: "Рекорд зон Mini-LED FALD", m: mostZones, metric: `${mostZones.zones} зон • ${mostZones.hdr} нит` },
-{ icon: "💎", title: "Выбор Джуна (Тир S, выгода)", m: bestValueDjun, metric: `${bestValueDjun.hand.toLocaleString("ru-RU")} ₽ на руки` },
+{ icon: "", title: "Рекорд частоты и скорости", m: fastest, metric: `${fastest.max_hz} Гц • GtG ${fastest.gtg80} мс` },
+{ icon: "", title: "Рекорд яркости HDR", m: brightest, metric: `Пик ${brightest.hdr || brightest.sdr_max} нит` },
+{ icon: "", title: "Рекорд зон Mini-LED FALD", m: mostZones, metric: `${mostZones.zones} зон • ${mostZones.hdr} нит` },
+{ icon: "", title: "Выбор Джуна (Тир S, выгода)", m: bestValueDjun, metric: `${bestValueDjun.hand.toLocaleString("ru-RU")} ₽ на руки` },
 ];
 box.innerHTML = `<div class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-xl p-2.5 shadow-sm text-xs">
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
@@ -3461,22 +3461,22 @@ const tw = findOemPanelTwins(r);
 const h = computeHdrCalibrationSliders(r);
 const twinsLine = tw.topTwins.slice(0, 3).map(x => `${x.brand} ${x.model} (${x.hand.toLocaleString("ru-RU")} ₽)`).join(", ") || "Уникальная платформа";
 return [
-`🖥 ЭКСПЕРТНЫЙ РАЗБОР МОНИТОРА: ${r.brand} — ${r.model} (${r.year} г.)`,
-`🏆 Итоговый грейд: ${r.tier} | Инженерный радар: ${rad.avgScore}/100`,
+`ЭКСПЕРТНЫЙ РАЗБОР МОНИТОРА: ${r.brand} — ${r.model} (${r.year} г.)`,
+`Итоговый грейд: ${r.tier} | Инженерный радар: ${rad.avgScore}/100`,
 ``,
-`📐 Матрица и экран:`,
+`Матрица и экран:`,
 `• Диагональ и разрешение: ${r.diag}″ (${g.widthCm}×${g.heightCm} см) • ${r.res} @ ${r.hz} Гц (${g.ppi} PPI)`,
 `• Точная модель панели [CELL]: ${r.pmodel} (${r.ptype})`,
 `• Подсветка и контраст: ${r.zones >= 100000 ? "Попиксельный OLED (∞:1)" : (r.zones > 0 ? "Mini-LED FALD " + r.zones + " зон (" + r.cr + ":1)" : "Классическая подсветка (" + r.cr + ":1)")}`,
 `• Прямые клоны на этой же матрице: ${twinsLine}`,
 ``,
-`⚡ Скорость и HDR:`,
+`Скорость и HDR:`,
 `• Реальный отклик GtG 80% / 100%: ${r.gtg80} мс / ${r.gtg100} мс (Лучший Overdrive: ${r.od})`,
 `• Сквозная задержка «Клик → Фотон» (SDR): ${lat.totalSdrMs} мс (${lat.esportsTier})`,
 `• Яркость HDR по окнам APL: ${r.hdr_full}`,
 `• Настройка ползунков Windows 11 HDR Calibration: 0 / ${h.maxLum} / ${h.fullFrameLum} нит (PS5: ${h.ps5Clicks} кликов)`,
 ``,
-`💰 Цена в РФ и покупка:`,
+`Цена в РФ и покупка:`,
 `• Витрина: ${r.rub.toLocaleString("ru-RU")} ₽ | Пошлина РФ: ${r.duty.toLocaleString("ru-RU")} ₽ → ИТОГО НА РУКИ: ${r.hand.toLocaleString("ru-RU")} ₽`,
 `• По Ozon Карте / СБП (~ -4%): ~${co.cardTotalHandRub.toLocaleString("ru-RU")} ₽ на руки`,
 `• Вердикт: ${r.comm}`,
@@ -3600,7 +3600,7 @@ st.sumHand += r.hand;
 });
 box.innerHTML = `<div class="bg-white border border-slate-200 rounded-xl p-2.5 shadow-sm text-xs">
 <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-<span class="font-bold text-slate-800">📊 Интерактивная карта технологий базы (клик по плитке фильтрует таблицу в 1 клик):</span>
+<span class="font-bold text-slate-800">Интерактивная карта технологий базы (клик по плитке фильтрует таблицу в 1 клик):</span>
 ${activeTechTileKey ? `<button type="button" id="btnClearTechTile" class="text-rose-600 font-bold hover:underline">✕ Сбросить фильтр «${activeTechTileKey}»</button>` : `<span class="text-[11px] text-slate-500">Показаны все 6 классов матриц</span>`}
 </div>
 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
@@ -3694,12 +3694,12 @@ const tierBonus = r.tier.startsWith("S") ? 12 : (r.tier.startsWith("A") ? 8 : 3)
 const axValue = Math.max(55, Math.min(99, Math.round(lg * 0.85 + tierBonus)));
 return {
 axes: [
-{ label: "⚡ Киберспорт", val: axEsports },
-{ label: "🎬 HDR/Контраст", val: axHdr },
-{ label: "🎨 Цвет/Mac", val: axCreator },
-{ label: "👁 Глаза", val: axEye },
-{ label: "🔌 Порты/Док", val: axDock },
-{ label: "🛡 Ресурс/Выгода", val: axValue },
+{ label: "Киберспорт", val: axEsports },
+{ label: "HDR/Контраст", val: axHdr },
+{ label: "Цвет/Mac", val: axCreator },
+{ label: "Глаза", val: axEye },
+{ label: "Порты/Док", val: axDock },
+{ label: "Ресурс/Выгода", val: axValue },
 ],
 avgScore: Math.round((axEsports + axHdr + axCreator + axEye + axDock + axValue) / 6)
 };
@@ -3977,7 +3977,7 @@ return { hz, gtg80, sampleHoldMs, effMprtNoBfi, equivLcdHz, hasStrobing, strobed
 function buildMotionClarityCardHtml(r) {
 const m = computeMotionClarityMprt(r);
 return `<div class="motion-mprt-card p-3 rounded-xl space-y-2 shadow-sm">
-<div class="motion-mprt-title font-bold text-xs">🏎 Симулятор чёткости в движении (MPRT, Sample-and-Hold Persistence и эквивалентные Гц с BFI / DyAc / Pulsar):</div>
+<div class="motion-mprt-title font-bold text-xs">Симулятор чёткости в движении (MPRT, Sample-and-Hold Persistence и эквивалентные Гц с BFI / DyAc / Pulsar):</div>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
 <div class="motion-mprt-item p-2 rounded-lg">
 <strong>Удержание кадра (Sample-and-Hold):</strong><br/>
@@ -4028,8 +4028,8 @@ if (!t.topTwins.length) return "";
 const cheapest = t.topTwins[0];
 const savingRub = r.hand - cheapest.hand;
 const savingBadge = savingRub > 500
-? `<span class="bg-emerald-100 text-emerald-950 font-bold px-2 py-0.5 rounded">💰 Самый выгодный клон (${cheapest.model}) дешевле на ${savingRub.toLocaleString("ru-RU")} ₽!</span>`
-: `<span class="bg-blue-100 text-blue-950 font-bold px-2 py-0.5 rounded">✅ Эта модель — одна из самых выгодных на данной матрице!</span>`;
+? `<span class="bg-emerald-100 text-emerald-950 font-bold px-2 py-0.5 rounded">Самый выгодный клон (${cheapest.model}) дешевле на ${savingRub.toLocaleString("ru-RU")} ₽!</span>`
+: `<span class="bg-blue-100 text-blue-950 font-bold px-2 py-0.5 rounded">Эта модель — одна из самых выгодных на данной матрице!</span>`;
 const twinButtons = t.topTwins.map(tw => {
 const diff = tw.hand - r.hand;
 const diffStr = diff < 0 ? `(${diff.toLocaleString("ru-RU")} ₽)` : (diff > 0 ? `(+${diff.toLocaleString("ru-RU")} ₽)` : "(та же цена)");
@@ -4042,7 +4042,7 @@ return `<button type="button" data-twin-mdl-id="${tw.id}" class="twin-jump-btn o
 }).join("");
 return `<div class="oem-twins-card p-3 rounded-xl space-y-2 shadow-sm">
 <div class="flex flex-wrap items-center justify-between gap-2">
-<div class="oem-twins-title font-bold text-xs">🧬 Детектор OEM-клонов и альтернатив на той же матрице (${t.cellCode} — найдено ещё ${t.totalTwins} мод.):</div>
+<div class="oem-twins-title font-bold text-xs">Детектор OEM-клонов и альтернатив на той же матрице (${t.cellCode} — найдено ещё ${t.totalTwins} мод.):</div>
 ${savingBadge}
 </div>
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1.5 text-[11px]">
@@ -4050,7 +4050,7 @@ ${twinButtons}
 </div>
 <div class="pt-1 flex justify-end">
 <button type="button" data-filter-cell="${t.cellCode.replace(/"/g, '&quot;')}" class="btn-filter-by-cell bg-blue-600 hover:bg-blue-500 text-white font-bold px-3 py-1 rounded-lg text-[11px] transition">
-🔍 Показать все ${t.totalTwins + 1} моделей на матрице «${t.cellCode}» в главной таблице
+Показать все ${t.totalTwins + 1} моделей на матрице «${t.cellCode}» в главной таблице
 </button>
 </div>
 </div>`;
@@ -4139,8 +4139,8 @@ const scanoutAvgMs = Number(((1000 / hz) * 0.5).toFixed(2));
 const totalSdrMs = Number((mouseAndPcMs + scanoutAvgMs + scalerMs + gtg).toFixed(1));
 const totalHdrFaldMs = Number((totalSdrMs + faldAddMs).toFixed(1));
 const esportsTier = totalSdrMs <= 6.5
-? "🏆 Ультра-киберспорт (Tier-0 для CS2 / Valorant / OW2 — мгновенный отклик)"
-: (totalSdrMs <= 10.5 ? "⚡ Высокий соревновательный класс (отличная отзывчивость без киселя)" : "🎮 Комфортный игровой / рабочий класс");
+? "Ультра-киберспорт (Tier-0 для CS2 / Valorant / OW2 — мгновенный отклик)"
+: (totalSdrMs <= 10.5 ? "Высокий соревновательный класс (отличная отзывчивость без киселя)" : "Комфортный игровой / рабочий класс");
 return { mouseAndPcMs, scanoutAvgMs, scalerMs, gtg, faldAddMs, totalSdrMs, totalHdrFaldMs, esportsTier };
 }
 function computeCie1931PrimariesAndLutText(r) {
@@ -4184,7 +4184,7 @@ function buildSubpixelAndEyeCardHtml(r) {
 const sp = computeSubpixelAndClearType(r);
 const eye = computeEyeSafeScore(r);
 return `<div class="subpixel-eye-card p-3 rounded-xl space-y-2 shadow-sm">
-<div class="subpixel-eye-title font-bold text-xs">🔤 Субпиксельная схема чёткости шрифтов и 👁 Индекс безопасности для чувствительных глаз:</div>
+<div class="subpixel-eye-title font-bold text-xs">Субпиксельная схема чёткости шрифтов и Индекс безопасности для чувствительных глаз:</div>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
 <div class="subpixel-eye-item p-2 rounded-lg flex items-center gap-2.5">
 ${sp.svgBox}
@@ -4198,7 +4198,7 @@ ${sp.svgBox}
 ${sp.osRecipe}.
 </div>
 <div class="subpixel-eye-item p-2 rounded-lg">
-<strong>👁 Индекс комфорта глаз: ${eye.score} / 100</strong><br/>
+<strong>Индекс комфорта глаз: ${eye.score} / 100</strong><br/>
 ${eye.notes}.
 </div>
 </div>
@@ -4215,10 +4215,10 @@ const baseStr = formatCurrencyAmount(r.rub, r.usd, r.cny);
 const secSuffix = formatSecondaryCurrencySuffix(r);
 const hasDirect = hasDirectStoreCard(r);
 const liveBadge = r._live_updated
-? `<span class="inline-block bg-emerald-100 text-emerald-900 text-[10px] font-bold px-1.5 py-0.5 rounded ml-1" title="Цена синхронизирована по ссылке (${r._live_updated})">🟢 Онлайн</span>`
+? `<span class="inline-block bg-emerald-100 text-emerald-900 text-[10px] font-bold px-1.5 py-0.5 rounded ml-1" title="Цена синхронизирована по ссылке (${r._live_updated})">Онлайн</span>`
 : "";
 const syncBtn = hasDirect
-? `<button type="button" data-sync-price-id="${r.id}" class="btn-sync-single text-[10px] text-blue-600 hover:underline font-semibold ml-1" title="Проверить и пересчитать актуальную цену онлайн по прямой ссылке на магазин">🔄 По ссылке</button>`
+? `<button type="button" data-sync-price-id="${r.id}" class="btn-sync-single text-[10px] text-blue-600 hover:underline font-semibold ml-1" title="Проверить и пересчитать актуальную цену онлайн по прямой ссылке на магазин">По ссылке</button>`
 : "";
 const deal = computeDealStatusAndSparkline(r);
 const gpuInfo = computeGpuAndCableVerdict(r);
@@ -4292,14 +4292,14 @@ return `<g transform="translate(0, ${y})">
 </svg>`;
 return `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
 <div>
-<div class="font-bold text-slate-800 mb-1">📊 Декомпозиция яркости HDR по окнам APL и ABL</div>
+<div class="font-bold text-slate-800 mb-1">Декомпозиция яркости HDR по окнам APL и ABL</div>
 ${hdrSvg}
 </div>
 <div>
-<div class="font-bold text-slate-800 mb-1">⚡ Скорость матрицы GtG против окна кадра (${r.max_hz} Гц = ${frameMs} мс)</div>
+<div class="font-bold text-slate-800 mb-1">Скорость матрицы GtG против окна кадра (${r.max_hz} Гц = ${frameMs} мс)</div>
 ${gtgSvg}
 <div class="text-[11px] font-semibold ${fitsWindow ? 'text-emerald-800' : 'text-amber-800'} mt-0.5">
-${fitsWindow ? '✅ Переход GtG 80% полностью укладывается в окно обновления кадра (чистая четкость без шлейфов)' : '⚠ Переход GtG 80% близок к длительности кадра — используйте рекомендуемый профиль Overdrive'}
+${fitsWindow ? 'Переход GtG 80% полностью укладывается в окно обновления кадра (чистая четкость без шлейфов)' : 'Переход GtG 80% близок к длительности кадра — используйте рекомендуемый профиль Overdrive'}
 </div>
 </div>
 </div>`;
@@ -4323,12 +4323,12 @@ body.innerHTML = `
 <div class="text-slate-600 text-[11px]">OEM-платформа: ${r.oem}</div>
 </div>
 <div class="bg-blue-50 border border-blue-200 p-3 rounded-xl space-y-1">
-<div class="font-bold text-blue-950">🔑 Как войти в Инженерное (Сервисное) меню (${r.brand}):</div>
+<div class="font-bold text-blue-950">Как войти в Инженерное (Сервисное) меню (${r.brand}):</div>
 <div class="text-slate-800 leading-relaxed">${srvEntry.howto}</div>
 </div>
 <div class="bg-white border border-slate-200 p-3 rounded-xl space-y-2">
 <div class="flex items-center justify-between">
-<span class="font-bold text-slate-900">✅ Пошаговый чек-лист проверки в ПВЗ (отмечайте при осмотре):</span>
+<span class="font-bold text-slate-900">Пошаговый чек-лист проверки в ПВЗ (отмечайте при осмотре):</span>
 <span id="lblPvzProgress" class="font-bold text-emerald-700">0 / 4</span>
 </div>
 <label class="flex items-start gap-2.5 p-2 rounded-lg hover:bg-slate-50 cursor-pointer border border-slate-100">
@@ -4349,7 +4349,7 @@ body.innerHTML = `
 </label>
 </div>
 <div class="bg-slate-50 border border-slate-300 p-3 rounded-xl space-y-2">
-<div class="font-bold text-slate-900">🔍 Визуальный атлас дефектов в ПВЗ (как за 10 секунд отличить особенность матрицы от гарантийного брака):</div>
+<div class="font-bold text-slate-900">Визуальный атлас дефектов в ПВЗ (как за 10 секунд отличить особенность матрицы от гарантийного брака):</div>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
 <div class="bg-white p-2 rounded-lg border border-slate-200 flex items-center gap-2.5">
 <svg viewBox="0 0 60 42" class="w-14 h-10 bg-slate-950 rounded border border-slate-700 shrink-0">
@@ -4397,7 +4397,7 @@ body.innerHTML = `
 </div>
 <div class="bg-emerald-50/90 dark:bg-slate-800 border-2 border-emerald-400 dark:border-emerald-600 p-3 rounded-xl space-y-2.5">
 <div class="flex flex-wrap items-center justify-between gap-2">
-<div class="font-extrabold text-emerald-950 dark:text-emerald-300 text-xs">📋 Генератор акта осмотра ПВЗ (выявленные / не выявленные неисправности):</div>
+<div class="font-extrabold text-emerald-950 dark:text-emerald-300 text-xs">Генератор акта осмотра ПВЗ (выявленные / не выявленные неисправности):</div>
 <span class="bg-emerald-700 text-white font-bold px-2 py-0.5 rounded text-[10px]">Печатает только чистый акт без остального сайта</span>
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
@@ -4443,18 +4443,18 @@ body.innerHTML = `
 <input id="inpPvzRepNotes" type="text" placeholder="Дополнительные заметки (если обнаружен дефект — снимите соответствующую галочку выше)..." class="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-[11px]" />
 <div id="divPvzReportLiveSummary" class="bg-slate-900 text-white border border-slate-700 rounded-xl p-2.5 text-[11px] space-y-1.5"></div>
 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-<button type="button" id="btnDownloadPvzReportTxt" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-3 py-1.5 rounded-xl shadow transition text-xs flex-1">💾 Скачать акт ПВЗ (.txt)</button>
-<button type="button" id="btnPrintPvzReport" class="bg-teal-700 hover:bg-teal-600 text-white font-extrabold px-3 py-1.5 rounded-xl shadow transition text-xs flex-1">🖨 Распечатать акт неисправностей</button>
+<button type="button" id="btnDownloadPvzReportTxt" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-3 py-1.5 rounded-xl shadow transition text-xs flex-1">Скачать акт ПВЗ (.txt)</button>
+<button type="button" id="btnPrintPvzReport" class="bg-teal-700 hover:bg-teal-600 text-white font-extrabold px-3 py-1.5 rounded-xl shadow transition text-xs flex-1">Распечатать акт неисправностей</button>
 </div>
 </div>
 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
 <button id="btnStartOfflinePixelTest" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3.5 py-2 rounded-xl shadow transition flex-1 text-center">
-🖥 Запустить встроенный Офлайн-тест экрана (12 режимов)
+Запустить встроенный Офлайн-тест экрана (12 режимов)
 </button>
 <button id="btnDownloadPvzReturnClaim" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-3 py-2 rounded-xl shadow transition" title="Скачать готовый юридический бланк заявления на возврат / обмен монитора по ст. 26.1 и ст. 18 ЗоЗПП для Ozon / WB / DNS / Ситилинк">
-📄 Бланк возврата (ЗоЗПП .txt)
+Бланк возврата (ЗоЗПП .txt)
 </button>
-<a href="https://testufo.com/frameskipping" target="_blank" rel="noopener" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-3 py-2 rounded-xl transition">🚀 TestUFO</a>
+<a href="https://testufo.com/frameskipping" target="_blank" rel="noopener" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-3 py-2 rounded-xl transition">TestUFO</a>
 </div>
 `;
 body.querySelectorAll(".pvz-step-chk").forEach(chk => {
@@ -4480,7 +4480,7 @@ const a = document.createElement("a");
 a.href = URL.createObjectURL(blob);
 a.download = `${r.model.replace(/[^a-zA-Z0-9_-]/g, "_")}_PVZ_Inspection_Act.txt`;
 a.click();
-showToast("💾 Акт осмотра ПВЗ (выявленные / не выявленные неисправности) сохранён в .txt");
+showToast("Акт осмотра ПВЗ (выявленные / не выявленные неисправности) сохранён в .txt");
 });
 }
 const btnPrAct = document.getElementById("btnPrintPvzReport");
@@ -4495,7 +4495,7 @@ const a = document.createElement("a");
 a.href = URL.createObjectURL(blob);
 a.download = `${r.model.replace(/[^a-zA-Z0-9_-]/g, "_")}_Return_Claim_ZoZPP.txt`;
 a.click();
-showToast("📄 Юридический бланк возврата / претензии по ст. 26.1 и 18 ЗоЗПП скачан!");
+showToast("Юридический бланк возврата / претензии по ст. 26.1 и 18 ЗоЗПП скачан!");
 });
 const mdl = document.getElementById("mdlPvzCard");
 mdl.classList.remove("hidden");
@@ -4509,10 +4509,10 @@ const PIXEL_PATTERNS = [
 { bg: "#0000ff", fg: "#ffffff", name: "5/11. Синее поле (#0000FF) — проверка синих субпикселей" },
 { bg: "#0d0d0d", fg: "#e2e8f0", name: "6/11. Темно-серое поле 5% Grey (#0D0D0D) — проверка вертикального бандинга на OLED (эффект жалюзи)" },
 { bg: "#333333", fg: "#ffffff", name: "7/11. Серое поле 20% Grey (#333333) — проверка эффекта грязного экрана (DSE) на Mini-LED и IPS/VA" },
-{ bg: "#0f172a", fg: "#ffffff", name: "8/11. 🛸 Живой UFO-тест отклика и овердрайва (960 / 480 пикс/с — проверка шлейфов VA и артефактов Overdrive)", mode: "ufo" },
-{ bg: "#090d16", fg: "#ffffff", name: "9/11. 🌈 Тест плавности градиентов 8-bit vs 10-bit (проверка ступенек Banding и дизеринга FRC)", mode: "gradient" },
-{ bg: "#141414", fg: "#ffffff", name: "10/11. ⚡ Стресс-тест VRR Flicker (проверка мерцания G-Sync / FreeSync на темно-сером фоне при скачках FPS)", mode: "vrr" },
-{ bg: "#1e293b", fg: "#ffffff", name: "11/11. 🔤 Субпиксельная сетка четкости шрифтов и геометрии (RGB vs BGR vs QD-OLED / WOLED)", mode: "text" },
+{ bg: "#0f172a", fg: "#ffffff", name: "8/11. Живой UFO-тест отклика и овердрайва (960 / 480 пикс/с — проверка шлейфов VA и артефактов Overdrive)", mode: "ufo" },
+{ bg: "#090d16", fg: "#ffffff", name: "9/11. Тест плавности градиентов 8-bit vs 10-bit (проверка ступенек Banding и дизеринга FRC)", mode: "gradient" },
+{ bg: "#141414", fg: "#ffffff", name: "10/11. Стресс-тест VRR Flicker (проверка мерцания G-Sync / FreeSync на темно-сером фоне при скачках FPS)", mode: "vrr" },
+{ bg: "#1e293b", fg: "#ffffff", name: "11/11. Субпиксельная сетка четкости шрифтов и геометрии (RGB vs BGR vs QD-OLED / WOLED)", mode: "text" },
 ];
 let pixelTestIdx = 0;
 let testerAnimFrameId = null;
@@ -4601,11 +4601,11 @@ const kvm = String(r.kvm || "");
 const hasPipPbp = kvm.toLowerCase().includes("pip") || kvm.toLowerCase().includes("pbp") || diag >= 31.5 || cat === "UW";
 const passthroughMode = hasHdmi21
 ? (cat === "4K"
-? `🟢 HDMI 2.1 VRR Passthrough: карты захвата Elgato 4K Pro (PCIe) и Elgato 4K X (USB-C 10Gbps) пропускают сквозной сигнал 4K до ${Math.min(240, hz)} Гц HDR10 с активным VRR без задержки на игровой монитор и пишут поток 4K60 / 1440p120 на второй стрим-ПК`
-: `🟢 HDMI 2.1 / 2.0 VRR Passthrough: сквозной пропуск ${r.res} до ${Math.min(240, hz)} Гц с VRR через Elgato 4K X / AverMedia Live Gamer Ultra 2.1 (GC553G2)`)
-: `🟡 DP-клонирование (Dual-Cable GPU Out): подключите этот монитор к игровому ПК по DisplayPort на полных ${hz} Гц, а карту захвата на втором ПК — отдельным кабелем HDMI 2.0/2.1 из второго выхода видеокарты (в OBS включите проектор на полный экран, чтобы избежать лимита 60 Гц в Windows Clone Mode)`;
+? `HDMI 2.1 VRR Passthrough: карты захвата Elgato 4K Pro (PCIe) и Elgato 4K X (USB-C 10Gbps) пропускают сквозной сигнал 4K до ${Math.min(240, hz)} Гц HDR10 с активным VRR без задержки на игровой монитор и пишут поток 4K60 / 1440p120 на второй стрим-ПК`
+: `HDMI 2.1 / 2.0 VRR Passthrough: сквозной пропуск ${r.res} до ${Math.min(240, hz)} Гц с VRR через Elgato 4K X / AverMedia Live Gamer Ultra 2.1 (GC553G2)`)
+: `DP-клонирование (Dual-Cable GPU Out): подключите этот монитор к игровому ПК по DisplayPort на полных ${hz} Гц, а карту захвата на втором ПК — отдельным кабелем HDMI 2.0/2.1 из второго выхода видеокарты (в OBS включите проектор на полный экран, чтобы избежать лимита 60 Гц в Windows Clone Mode)`;
 const obsSplitVerdict = hasPipPbp
-? `🏆 Аппаратный режим PiP / PbP в скалере: позволяет вывести на одну часть экрана (${diag}" ${r.aspect || "16:9"}) игру с основного ПК или PS5, а в окно PiP / боковую панель PbP — интерфейс OBS Studio, чат Twitch/YouTube и донаты со второго ПК или ноутбука без оверлеев поверх игры!`
+? `Аппаратный режим PiP / PbP в скалере: позволяет вывести на одну часть экрана (${diag}" ${r.aspect || "16:9"}) игру с основного ПК или PS5, а в окно PiP / боковую панель PbP — интерфейс OBS Studio, чат Twitch/YouTube и донаты со второго ПК или ноутбука без оверлеев поверх игры!`
 : `ℹ Классический одноэкранный вывод: для чтения чата Twitch/YouTube и контроля битрейта OBS без потери FPS в полноэкранном Exclusive-режиме рекомендуется поставить рядом компактный 15.6"–24" вертикальный экран либо использовать телефон/планшет`;
 return { hasHdmi21, hasPipPbp, passthroughMode, obsSplitVerdict };
 }
@@ -4729,7 +4729,7 @@ if (g === "qd_oled_gen1" || g === "qd_oled_gen2") counts["qd_oled_gen12"] = (cou
 box.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border-2 border-indigo-300 dark:border-slate-700 p-4 space-y-3 text-xs">
 <div class="flex flex-wrap items-center justify-between gap-2">
 <div>
-<h3 class="font-extrabold text-sm md:text-base text-indigo-950 dark:text-indigo-300">🧬 Интерактивный классификатор всех поколений OLED (QD-OLED Gen 1–5 / WOLED Gen 1–4 / IJP) и Mini-LED (Gen 1–4)</h3>
+<h3 class="font-extrabold text-sm md:text-base text-indigo-950 dark:text-indigo-300">Интерактивный классификатор всех поколений OLED (QD-OLED Gen 1–5 / WOLED Gen 1–4 / IJP) и Mini-LED (Gen 1–4)</h3>
 <p class="text-slate-600 dark:text-slate-300 mt-0.5">Сравните физику субпикселей, пиковую яркость и архитектуру каждого поколения и нажмите кнопку в правом столбце, чтобы отфильтровать все модели этого поколения в главной базе.</p>
 </div>
 </div>
@@ -4756,7 +4756,7 @@ ${PANEL_GENERATIONS_DIRECTORY.map(item => `
 <td class="p-2.5 font-bold text-amber-900 dark:text-amber-300">${item.hdr}</td>
 <td class="p-2.5 text-slate-700 dark:text-slate-300">${item.examples}</td>
 <td class="p-2.5 text-center whitespace-nowrap">
-<button type="button" data-jump-gen="${item.code}" class="btn-jump-panel-gen bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2.5 py-1 rounded-lg transition shadow-sm">🔍 Показать (${counts[item.code] || 0})</button>
+<button type="button" data-jump-gen="${item.code}" class="btn-jump-panel-gen bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2.5 py-1 rounded-lg transition shadow-sm">Показать (${counts[item.code] || 0})</button>
 </td>
 </tr>
 `).join("")}
@@ -4771,7 +4771,7 @@ const sel = document.getElementById("fltCatPanelGen");
 if (sel) sel.value = gCode;
 switchTab("catalog");
 renderCatalog();
-showToast(`🧬 Отфильтровано поколение: ${gCode}`);
+showToast(`Отфильтровано поколение: ${gCode}`);
 });
 });
 }
@@ -4821,22 +4821,22 @@ const ey = computeEyeSafeScore(r);
 const gv = computeGpuAndCableVerdict(r);
 return `<div class="mt-2 p-2.5 rounded-xl bg-indigo-50/90 dark:bg-slate-800 border border-indigo-300 dark:border-slate-600 text-[11px] space-y-1.5 shadow-sm">
 <div class="font-extrabold text-indigo-950 dark:text-indigo-200 flex flex-wrap items-center justify-between gap-1">
-<span>⚡ Экспресс-резюме «${r.brand} ${r.model}»:</span>
+<span>Экспресс-резюме «${r.brand} ${r.model}»:</span>
 <span class="bg-indigo-600 text-white px-2 py-0.5 rounded text-[10px]">${genBadge}</span>
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-slate-800 dark:text-slate-200">
 <div>• <strong>Точная матрица CELL:</strong> ${r.pmodel}</div>
 <div>• <strong>Лучший Overdrive и отклик:</strong> ${r.od} (GtG 80%: <strong>${r.gtg80} мс</strong>)</div>
 <div>• <strong>Яркость и VESA HDR:</strong> SDR до <strong>${r.sdr_max} нит</strong> • HDR до <strong>${r.hdr} нит</strong> (${vc.hdrCert.split("(")[0].trim()})</div>
-<div>• <strong>Защита зрения и порты:</strong> 👁 ${ey.score}/100 (${r.bit_pwm ? r.bit_pwm.split("|")[0] : "DC-Dimming"}) • ${r.ports}</div>
+<div>• <strong>Защита зрения и порты:</strong> ${ey.score}/100 (${r.bit_pwm ? r.bit_pwm.split("|")[0] : "DC-Dimming"}) • ${r.ports}</div>
 </div>
-<div class="text-emerald-900 dark:text-emerald-300 font-medium">💬 <strong>Главный вывод:</strong> ${r.comm}</div>
-<div class="text-slate-600 dark:text-slate-300">🎮 <strong>Вердикт под вашу GPU:</strong> ${gv.verdict}</div>
+<div class="text-emerald-900 dark:text-emerald-300 font-medium"><strong>Главный вывод:</strong> ${r.comm}</div>
+<div class="text-slate-600 dark:text-slate-300"><strong>Вердикт под вашу GPU:</strong> ${gv.verdict}</div>
 </div>`;
 }
 function copyMonitorsAsTsvToClipboard(modelsList, sourceLabel) {
 if (!modelsList || !modelsList.length) {
-showToast("⚠ Список моделей для копирования пуст!");
+showToast("Список моделей для копирования пуст!");
 return;
 }
 const headers = [
@@ -4862,7 +4862,7 @@ if (navigator.clipboard && navigator.clipboard.writeText) {
 navigator.clipboard.writeText(tsvPayload);
 }
 } catch(e) {}
-showToast(`📊 Скопировано ${modelsList.length} моделей (${sourceLabel}) в формате TSV! Нажмите Ctrl+V в Excel или Google Таблицах.`);
+showToast(`Скопировано ${modelsList.length} моделей (${sourceLabel}) в формате TSV! Нажмите Ctrl+V в Excel или Google Таблицах.`);
 }
 function matchCoatingTypeFilter(r, coatVal) {
 if (!coatVal || coatVal === "all") return true;
@@ -5025,7 +5025,7 @@ ctx.fillText("1px Контрастный текст: H E I L M N T W V X Z 0 1 2
 ctx.font = `bold ${13 * Math.min(2, zoom)}px Inter, sans-serif`;
 ctx.fillText("Сравните верхнюю и нижнюю кромки белых полос выше: на RGB-Stripe они чисто белые без зелёного/розового тинта.", 24, 190);
 ctx.font = "11px monospace";
-ctx.fillText("Масштаб линий: " + zoom + "px | Нажмите «⛶ На весь экран» для попиксельной проверки1:1", 24, 220);
+ctx.fillText("Масштаб линий: " + zoom + "px | Нажмите «На весь экран» для попиксельной проверки1:1", 24, 220);
 }
 let pinnedReferenceId = (() => {
 try {
@@ -5037,12 +5037,12 @@ function setPinnedReferenceMonitor(id) {
 if (pinnedReferenceId === id || !id) {
 pinnedReferenceId = null;
 try { localStorage.removeItem("monitor_db_pinned_ref"); } catch(e) {}
-showToast("📌 Закреплённый эталон монитора сброшен");
+showToast("Закреплённый эталон монитора сброшен");
 } else {
 pinnedReferenceId = id;
 try { localStorage.setItem("monitor_db_pinned_ref", String(id)); } catch(e) {}
 const r = DB.catalog.find(x => x.id === id);
-if (r) showToast(`📌 Монитор «${r.brand} ${r.model}» закреплён как эталон для сравнения по всей базе!`);
+if (r) showToast(`Монитор «${r.brand} ${r.model}» закреплён как эталон для сравнения по всей базе!`);
 }
 renderPinnedReferenceBanner();
 renderCatalog();
@@ -5059,15 +5059,15 @@ return;
 bar.classList.remove("hidden");
 bar.innerHTML = `
 <div class="flex flex-wrap items-center gap-2">
-<span class="bg-amber-400 text-slate-950 font-extrabold px-2 py-0.5 rounded">📌 ВАШ ЭТАЛОН</span>
+<span class="bg-amber-400 text-slate-950 font-extrabold px-2 py-0.5 rounded">ВАШ ЭТАЛОН</span>
 <strong class="text-amber-300 text-sm">${ref.brand} — ${ref.model}</strong>
 <span class="text-slate-200">(${ref.diag}″ ${ref.res} • ${ref.max_hz} Гц • GtG ${ref.gtg80} мс • HDR ${ref.hdr} нит • <strong>${ref.hand.toLocaleString("ru-RU")} ₽ на руки</strong>)</span>
 </div>
 <div class="flex flex-wrap items-center gap-2">
 <button type="button" id="btnPinToggleBetterNotPricier" class="${onlyBetterNotPricierThanRef ? 'bg-emerald-500 text-slate-950 border-2 border-white' : 'bg-emerald-700 hover:bg-emerald-600 text-white'} font-extrabold px-3 py-1 rounded-lg shadow transition">
-${onlyBetterNotPricierThanRef ? '✅ Показаны только модели ≤ ' + ref.hand.toLocaleString("ru-RU") + ' ₽ и лучше эталона' : '🔥 Скрыть модели дороже эталона (Показать выгодные апгрейды)'}
+${onlyBetterNotPricierThanRef ? 'Показаны только модели ≤ ' + ref.hand.toLocaleString("ru-RU") + ' ₽ и лучше эталона' : 'Скрыть модели дороже эталона (Показать выгодные апгрейды)'}
 </button>
-<button type="button" id="btnPinBannerOpenModal" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2.5 py-1 rounded-lg">🔍 Паспорт эталона</button>
+<button type="button" id="btnPinBannerOpenModal" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2.5 py-1 rounded-lg">Паспорт эталона</button>
 <button type="button" id="btnPinBannerClear" class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-2.5 py-1 rounded-lg">✕ Сбросить эталон</button>
 </div>`;
 const bToggle = document.getElementById("btnPinToggleBetterNotPricier");
@@ -5077,7 +5077,7 @@ onlyBetterNotPricierThanRef = !onlyBetterNotPricierThanRef;
 renderPinnedReferenceBanner();
 renderCatalog();
 showToast(onlyBetterNotPricierThanRef
-? `🔥 Включён фильтр: показаны только модели не дороже «${ref.model}» (${ref.hand.toLocaleString("ru-RU")} ₽), превосходящие его по Гц, HDR или матрице!`
+? `Включён фильтр: показаны только модели не дороже «${ref.model}» (${ref.hand.toLocaleString("ru-RU")} ₽), превосходящие его по Гц, HDR или матрице!`
 : "Показаны все модели каталога");
 });
 }
@@ -5097,7 +5097,7 @@ const rubTxt = dRub === 0 ? "0 ₽" : (dRub > 0 ? `+${dRub.toLocaleString("ru-RU
 const hzTxt = dHz === 0 ? "=Гц" : (dHz > 0 ? `+${dHz} Гц` : `${dHz} Гц`);
 const hdrTxt = dHdr === 0 ? "=HDR" : (dHdr > 0 ? `+${dHdr} нит` : `${dHdr} нит`);
 return `<div class="mt-1 px-1.5 py-0.5 rounded bg-amber-50 dark:bg-slate-800 border border-amber-300 dark:border-amber-600 text-[10px] font-bold text-amber-950 dark:text-amber-300" title="Отличие этой модели от закреплённого эталона ${ref.brand} ${ref.model}">
-📌 Против эталона: ${rubTxt} • ${hzTxt} • ${hdrTxt}
+Против эталона: ${rubTxt} • ${hzTxt} • ${hdrTxt}
 </div>`;
 }
 function compareRevisionPairInTab3(revModelId) {
@@ -5114,7 +5114,7 @@ updateCompareBadge();
 const chkDiff = document.getElementById("chkCompareDiffOnly");
 if (chkDiff) chkDiff.checked = true;
 switchTab("compare");
-showToast(`🔄 Ревизии «${r.model}» (${compareIds.size} шт.) загружены в сравнение с подсветкой отличий!`);
+showToast(`Ревизии «${r.model}» (${compareIds.size} шт.) загружены в сравнение с подсветкой отличий!`);
 }
 const BRAND_SUPPORT_AND_OSD_LINKS = {
 "ASUS": {
@@ -5250,14 +5250,14 @@ ctx.fillText(tr.tag, tr.pos + 16, by + Math.floor(bh / 2) + 4);
 }
 function computeEightDisciplineComparisonWins(items) {
 const disciplines = [
-{ key: "gtg", name: "⚡ Скорость отклика GtG 80%", fn: r => Number(r.gtg80) || 5, higherBetter: false },
-{ key: "hz", name: "🚀 Частота обновления (Гц)", fn: r => Number(r.max_hz) || 60, higherBetter: true },
-{ key: "sdr", name: "☀️ Яркость SDR (нит)", fn: r => Number(r.sdr_max) || 250, higherBetter: true },
-{ key: "hdr", name: "🌟 Пиковая яркость HDR (нит)", fn: r => Number(r.hdr) || Number(r.sdr_max) || 250, higherBetter: true },
-{ key: "cr", name: "🌑 Статический контраст", fn: r => Number(r.cr) || 1000, higherBetter: true },
-{ key: "zones", name: "🔲 Зоны локального затемнения", fn: r => Number(r.zones) || 0, higherBetter: true },
-{ key: "dci", name: "🎨 Цветовой охват DCI-P3 (%)", fn: r => Number(r.dci) || 90, higherBetter: true },
-{ key: "hand", name: "💰 Выгода по цене «на руки»", fn: r => Number(r.hand) || Number(r.rub) || 999999, higherBetter: false }
+{ key: "gtg", name: "Скорость отклика GtG 80%", fn: r => Number(r.gtg80) || 5, higherBetter: false },
+{ key: "hz", name: "Частота обновления (Гц)", fn: r => Number(r.max_hz) || 60, higherBetter: true },
+{ key: "sdr", name: "Яркость SDR (нит)", fn: r => Number(r.sdr_max) || 250, higherBetter: true },
+{ key: "hdr", name: "Пиковая яркость HDR (нит)", fn: r => Number(r.hdr) || Number(r.sdr_max) || 250, higherBetter: true },
+{ key: "cr", name: "Статический контраст", fn: r => Number(r.cr) || 1000, higherBetter: true },
+{ key: "zones", name: "Зоны локального затемнения", fn: r => Number(r.zones) || 0, higherBetter: true },
+{ key: "dci", name: "Цветовой охват DCI-P3 (%)", fn: r => Number(r.dci) || 90, higherBetter: true },
+{ key: "hand", name: "Выгода по цене «на руки»", fn: r => Number(r.hand) || Number(r.rub) || 999999, higherBetter: false }
 ];
 const tally = new Map(items.map(it => [it.id, { wins: 0, wonList: [] }]));
 disciplines.forEach(d => {
@@ -5282,7 +5282,7 @@ const leader = sorted[0];
 const leaderWins = tally.get(leader.id).wins;
 return `<div id="divCompareScoreboard" class="mb-4 p-3.5 rounded-xl bg-amber-50/90 dark:bg-slate-800 border-2 border-amber-400 dark:border-amber-500 space-y-2.5 text-xs shadow-sm">
 <div class="flex flex-wrap items-center justify-between gap-2">
-<div class="font-extrabold text-sm text-amber-950 dark:text-amber-300">🏆 Счёт побед по 8 ключевым дисциплинам (GtG • Гц • SDR • HDR • Контраст • Зоны • DCI-P3 • Цена):</div>
+<div class="font-extrabold text-sm text-amber-950 dark:text-amber-300">Счёт побед по 8 ключевым дисциплинам (GtG • Гц • SDR • HDR • Контраст • Зоны • DCI-P3 • Цена):</div>
 <span class="bg-emerald-600 text-white font-extrabold px-2.5 py-0.5 rounded">Лидер по параметрам: ${leader.brand} ${leader.model} (${leaderWins} из 8 побед)</span>
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-${Math.min(4, items.length)} gap-2.5">
@@ -5292,7 +5292,7 @@ const isTop = st.wins === leaderWins && leaderWins > 0;
 return `<div class="bg-white dark:bg-slate-900 p-2.5 rounded-xl border ${isTop ? 'border-2 border-emerald-500' : 'border-slate-200 dark:border-slate-700'} space-y-1">
 <div class="flex items-center justify-between gap-1">
 <strong class="text-slate-900 dark:text-white">${it.brand} ${it.model}</strong>
-<span class="bg-emerald-100 dark:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200 font-extrabold px-2 py-0.5 rounded whitespace-nowrap">Побед: ${st.wins} / 8 🏆</span>
+<span class="bg-emerald-100 dark:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200 font-extrabold px-2 py-0.5 rounded whitespace-nowrap">Побед: ${st.wins} / 8 </span>
 </div>
 <div class="text-[11px] text-slate-600 dark:text-slate-300">
 ${st.wonList.length ? `Лучший в: <strong>${st.wonList.join(", ")}</strong>` : "Ровный середняк без экстремальных рекордов"}
@@ -5434,13 +5434,13 @@ return;
 box.classList.remove("hidden");
 box.innerHTML = `<div class="bg-white dark:bg-slate-900 border border-indigo-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
 <div class="flex flex-wrap items-center gap-1.5">
-<span class="font-extrabold text-indigo-950 dark:text-indigo-300 mr-1">🕘 Вы недавно смотрели (${validItems.length}):</span>
+<span class="font-extrabold text-indigo-950 dark:text-indigo-300 mr-1">Вы недавно смотрели (${validItems.length}):</span>
 ${validItems.map(r => `<button type="button" data-recent-mdl-id="${r.id}" class="btn-recent-mdl bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-600 font-bold px-2.5 py-1 rounded-lg transition text-[11px]">
 ${r.brand} ${r.model} <span class="text-emerald-700 dark:text-emerald-300">(${r.hand.toLocaleString("ru-RU")} ₽)</span>
 </button>`).join("")}
 </div>
 <div class="flex items-center gap-2">
-${validItems.length >= 2 ? `<button type="button" id="btnCompareRecentViewed" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2.5 py-1 rounded-lg text-[11px] transition">⚖️ Сравнить последние (${Math.min(4, validItems.length)}) в лоб</button>` : ""}
+${validItems.length >= 2 ? `<button type="button" id="btnCompareRecentViewed" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2.5 py-1 rounded-lg text-[11px] transition">Сравнить последние (${Math.min(4, validItems.length)}) в лоб</button>` : ""}
 <button type="button" id="btnClearRecentViewed" class="text-rose-600 hover:underline font-semibold text-[11px]">✕ Очистить</button>
 </div>
 </div>`;
@@ -5454,7 +5454,7 @@ compareIds.clear();
 validItems.slice(0, 4).forEach(r => compareIds.add(r.id));
 updateCompareBadge();
 switchTab("compare");
-showToast(`⚖️ Загружено ${compareIds.size} недавно просмотренных монитора в сравнение!`);
+showToast(`Загружено ${compareIds.size} недавно просмотренных монитора в сравнение!`);
 });
 }
 const btnClrRec = document.getElementById("btnClearRecentViewed");
@@ -5504,12 +5504,12 @@ r: 22
 };
 flashbangState = "flashing";
 const statusEl = document.getElementById("lblFlashbangStatus");
-if (statusEl) statusEl.textContent = "💥 Вспышка 100% белого... Приготовьтесь искать мишень в темноте!";
+if (statusEl) statusEl.textContent = "Вспышка 100% белого... Приготовьтесь искать мишень в темноте!";
 drawLabFlashbangFaldCanvas();
 flashbangTimer = setTimeout(() => {
 flashbangState = "dark_target";
 flashbangDarkStartMs = typeof performance !== "undefined" ? performance.now() : Date.now();
-if (statusEl) statusEl.textContent = "🌑 Тёмный тоннель (2% APL): быстрее кликните по слабоконтрастному кругу мишени!";
+if (statusEl) statusEl.textContent = "Тёмный тоннель (2% APL): быстрее кликните по слабоконтрастному кругу мишени!";
 drawLabFlashbangFaldCanvas();
 }, dur);
 }
@@ -5525,12 +5525,12 @@ const r = DB.catalog.find(x => x.id === id);
 if (!r) return;
 const cur = getUserNote(id);
 if (typeof window.prompt === "function") {
-const nextVal = window.prompt(`📝 Персональная заметка для «${r.brand} ${r.model}» (оставьте пустым для удаления):`, cur);
+const nextVal = window.prompt(`Персональная заметка для «${r.brand} ${r.model}» (оставьте пустым для удаления):`, cur);
 if (nextVal !== null) {
 setUserNote(id, nextVal);
 updateNotesCountBadge();
 renderCatalog();
-showToast(nextVal.trim() ? `📝 Заметка к «${r.model}» сохранена!` : `🗑 Заметка к «${r.model}» удалена`);
+showToast(nextVal.trim() ? `Заметка к «${r.model}» сохранена!` : `Заметка к «${r.model}» удалена`);
 }
 }
 }
@@ -5625,7 +5625,7 @@ const inp = document.getElementById("fltSearch");
 if (inp) inp.value = queryStr;
 switchTab("catalog");
 renderCatalog();
-showToast(`🔍 Отфильтрованы модели в главной базе: ${toastLabel}`);
+showToast(`Отфильтрованы модели в главной базе: ${toastLabel}`);
 }
 function isDjunReviewedMonitor(r) {
 const a = (String(r.rev_auth || "") + " " + String(r.rev_full || "") + " " + String(r.comm || "")).toLowerCase();
@@ -5678,13 +5678,13 @@ const btn = document.getElementById("btnToggleCompactRows");
 if (btn) {
 if (isCompactCatalogRows) {
 btn.className = "bg-indigo-600 text-white border border-indigo-700 px-2.5 py-0.5 rounded-lg font-extrabold transition shadow-sm";
-btn.textContent = "📐 Компактно: ВКЛ";
+btn.textContent = "Компактно: ВКЛ";
 } else {
 btn.className = "bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 px-2 py-0.5 rounded-lg font-bold transition";
-btn.textContent = "📐 Компактно";
+btn.textContent = "Компактно";
 }
 }
-showToast(isCompactCatalogRows ? "📐 Включён компактный режим таблицы (на экране помещается на 40% больше строк)!" : "📐 Возвращён стандартный просторный интервал строк таблицы");
+showToast(isCompactCatalogRows ? "Включён компактный режим таблицы (на экране помещается на 40% больше строк)!" : "Возвращён стандартный просторный интервал строк таблицы");
 }
 function drawLabNineZoneTintCanvas() {
 const cnv = document.getElementById("cnvLabNineZoneTint");
@@ -5737,11 +5737,11 @@ ctx.fillText(subLbl, x + 8, y + cellH - 8);
 const rx = 576;
 ctx.fillStyle = "#c4b5fd";
 ctx.font = "bold 13px sans-serif";
-ctx.fillText("⚖️ Диагностика тинта (Pink / Green Tint) по 9 зонам", rx, 34);
+ctx.fillText("Диагностика тинта (Pink / Green Tint) по 9 зонам", rx, 34);
 const tips = [
-["👁 Почему именно 9 изолированных окон:", "Тёмные перегородки между квадратами A1–C3 сбивают цветовую адаптацию мозга и мгновенно обнажают разницу оттенков левого и правого края!"],
-["✅ Критерий отличного экземпляра:", "Все 9 прямоугольников (особенно в режиме 50% IRE) имеют одинаковый нейтральный оттенок без розовой левой и зеленоватой правой половины."],
-["🖱 Быстрое переключение на холсте:", "Кликните мышью по холсту для циклической смены: 100% Белый D65 → 50% Серый IRE → Демонстрация брака Pink/Green Tint."]
+["Почему именно 9 изолированных окон:", "Тёмные перегородки между квадратами A1–C3 сбивают цветовую адаптацию мозга и мгновенно обнажают разницу оттенков левого и правого края!"],
+["Критерий отличного экземпляра:", "Все 9 прямоугольников (особенно в режиме 50% IRE) имеют одинаковый нейтральный оттенок без розовой левой и зеленоватой правой половины."],
+["Быстрое переключение на холсте:", "Кликните мышью по холсту для циклической смены: 100% Белый D65 → 50% Серый IRE → Демонстрация брака Pink/Green Tint."]
 ];
 tips.forEach(([k, v], i) => {
 const y = 66 + i * 56;
@@ -5770,18 +5770,18 @@ return true;
 function copyFavoritesListMarkdown() {
 const favItems = Array.from(favoriteIds).map(id => DB.catalog.find(x => x.id === id)).filter(Boolean);
 if (!favItems.length) {
-showToast("ℹ️ Список Избранного (⭐) пока пуст — отметьте понравившиеся мониторы звёздочкой в таблице!");
+showToast("ℹСписок Избранного () пока пуст — отметьте понравившиеся мониторы звёздочкой в таблице!");
 return;
 }
 const lines = [
-`⭐ Мой список избранных мониторов (${favItems.length} шт. — База мониторов ):`,
+`Мой список избранных мониторов (${favItems.length} шт. — База мониторов ):`,
 ...favItems.map((it, idx) => `${idx + 1}. **${it.brand} ${it.model}** (${it.diag}″ ${it.res}, ${it.hz} Гц, ${it.ptype.split("(")[0].trim()}, отклик ${it.gtg80} мс, Тир ${it.tier.split(" ")[0]}) — **${(it.hand || it.rub).toLocaleString("ru-RU")} ₽ на руки** (~$${it.usd})${it.rev_url ? " • [Обзор](" + it.rev_url + ")" : ""}`)
 ];
 const txt = lines.join("\n");
 if (navigator.clipboard && navigator.clipboard.writeText) {
-navigator.clipboard.writeText(txt).then(() => showToast(`📋 Список Избранного (${favItems.length} мон.) скопирован в буфер обмена!`));
+navigator.clipboard.writeText(txt).then(() => showToast(`Список Избранного (${favItems.length} мон.) скопирован в буфер обмена!`));
 } else {
-showToast(`📋 Список Избранного (${favItems.length} мон.) подготовлен!`);
+showToast(`Список Избранного (${favItems.length} мон.) подготовлен!`);
 }
 }
 let pursuitAnimId = null;
@@ -5851,12 +5851,12 @@ const hitPct = pursuitTotalFrames > 0 ? ((pursuitHitFrames / pursuitTotalFrames)
 const rx = 566;
 ctx.fillStyle = "#7dd3fc";
 ctx.font = "bold 13px sans-serif";
-ctx.fillText("🎯 Телеметрия Smooth Pursuit Трекинга и Кадров", rx, 34);
+ctx.fillText("Телеметрия Smooth Pursuit Трекинга и Кадров", rx, 34);
 const stats = [
-["⚡ Текущая частота кадров браузера:", `~${estHz} FPS / Гц (шаг кадра ${avgDt.toFixed(2)} мс)`],
-["🎯 Точность удержания мишени:", `${hitPct}% времени в хитбоксе (${isOnTarget ? "🟢 В ЦЕЛИ!" : "🔴 Ведите курсор за кругом"})`],
-["🏃 Скорость маневрирования цели:", `${spd} пикс/с (сложная траектория Strafe + Sine)`],
-["💡 Как тестировать монитор:", "Наведите мышь на движущийся круг: на 240–500+ Гц контур мишени остаётся идеально чётким!"]
+["Текущая частота кадров браузера:", `~${estHz} FPS / Гц (шаг кадра ${avgDt.toFixed(2)} мс)`],
+["Точность удержания мишени:", `${hitPct}% времени в хитбоксе (${isOnTarget ? "В ЦЕЛИ!" : "Ведите курсор за кругом"})`],
+["Скорость маневрирования цели:", `${spd} пикс/с (сложная траектория Strafe + Sine)`],
+["Как тестировать монитор:", "Наведите мышь на движущийся круг: на 240–500+ Гц контур мишени остаётся идеально чётким!"]
 ];
 stats.forEach(([k, v], idx) => {
 const y = 66 + idx * 44;
@@ -5915,7 +5915,7 @@ saveUserCompareAndFavs();
 updateCompareBadge();
 renderCompare();
 renderCatalog();
-showToast(`🥊 Запущена турнирная битва флагманов: ${m1.brand} ${m1.model} против ${m2.brand} ${m2.model}!`);
+showToast(`Запущена турнирная битва флагманов: ${m1.brand} ${m1.model} против ${m2.brand} ${m2.model}!`);
 }
 function drawLabHdrAplClippingCanvas() {}
 function matchBundledCableFilter(r, bVal) {
@@ -5954,7 +5954,7 @@ btnEl.className = "bg-amber-100 hover:bg-amber-200 text-amber-950 border border-
 function toggleSelectedOnlyCatalogFilter() {
 const unionIds = new Set([...Array.from(compareIds), ...Array.from(favoriteIds)]);
 if (!onlySelectedCompareOrFav && unionIds.size === 0) {
-showToast("ℹ️ Сначала отметьте хотя бы 1 монитор галочкой (в Сравнение) или сердечком (в Избранное)!");
+showToast("ℹСначала отметьте хотя бы 1 монитор галочкой (в Сравнение) или сердечком (в Избранное)!");
 return;
 }
 onlySelectedCompareOrFav = !onlySelectedCompareOrFav;
@@ -5962,9 +5962,9 @@ virtualRenderLimit = 100;
 updateSelectedOnlyButtonBadge();
 renderCatalog();
 if (onlySelectedCompareOrFav) {
-showToast(`📌 В таблице оставлены только выбранные вами мониторы (${unionIds.size} шт.)!`);
+showToast(`В таблице оставлены только выбранные вами мониторы (${unionIds.size} шт.)!`);
 } else {
-showToast("🔄 Показаны все модели каталога");
+showToast("Показаны все модели каталога");
 }
 }
 function drawLabGlowBleedDetectorCanvas() {
@@ -6023,9 +6023,9 @@ ctx.strokeRect(w / 2 - 315, h / 2 - 44, 630, 88);
 ctx.fillStyle = "#5eead4";
 ctx.font = "bold 12px sans-serif";
 const titleMap = {
-pure_dark_grid: "🌑 Режим осмотра вашего экрана в ПВЗ: сделайте шаг влево-вправо и покачайте головой",
-sim_ips_glow: "✅ Симуляция НОРМЫ (IPS Glow): мягкое угловое свечение смещается при изменении угла взгляда",
-sim_bezel_bleed: "🚨 Симуляция БРАКА (Backlight Bleed): яркие пятна у кромки рамки НЕ исчезают под любым углом"
+pure_dark_grid: "Режим осмотра вашего экрана в ПВЗ: сделайте шаг влево-вправо и покачайте головой",
+sim_ips_glow: "Симуляция НОРМЫ (IPS Glow): мягкое угловое свечение смещается при изменении угла взгляда",
+sim_bezel_bleed: "Симуляция БРАКА (Backlight Bleed): яркие пятна у кромки рамки НЕ исчезают под любым углом"
 };
 ctx.fillText(titleMap[mode] || titleMap.pure_dark_grid, w / 2 - 298, h / 2 - 18);
 ctx.fillStyle = "#e2e8f0";
@@ -6069,7 +6069,7 @@ ctx.strokeStyle = "#475569";
 ctx.lineWidth = 2;
 ctx.strokeRect(scrX, scrY, scrW, scrH);
 let actX = scrX, actY = scrY, actW = scrW, actH = scrH;
-let modeTitle = "🎯 24.5″ eSports Crop (Попиксельное окно 1:1 в центре экрана)";
+let modeTitle = "24.5″ eSports Crop (Попиксельное окно 1:1 в центре экрана)";
 let activeCmStr = hostDiag === 32 ? "54.3 × 30.5 см (24.5″ внутри 32″)" : "54.3 × 30.5 см (24.5″ внутри 27″)";
 let targetWidthBonus = "Стандартные пропорции 1:1 (нулевое мыло интерполяции)";
 let proTip = "Включается в меню OSD мониторов 27″–32″ для турниров CS2 / Valorant, чтобы весь радар и углы попадали в фокус зрения без поворота головы.";
@@ -6081,9 +6081,9 @@ actH = Math.round(scrH * ratio);
 actX = scrX + Math.round((scrW - actW) / 2);
 actY = scrY + Math.round((scrH - actH) / 2);
 } else if (mode === "cs2_stretched") {
-modeTitle = "↔️ 4:3 Stretched (1280×960 / 1440×1080 растянутый на весь экран 16:9)";
+modeTitle = "↔4:3 Stretched (1280×960 / 1440×1080 растянутый на весь экран 16:9)";
 activeCmStr = hostDiag === 32 ? "69.7 × 39.2 см (весь экран 32″)" : "59.8 × 33.6 см (весь экран 27″)";
-targetWidthBonus = "🔥 Ширина модели противника на экране увеличена на +33%!";
+targetWidthBonus = "Ширина модели противника на экране увеличена на +33%!";
 proTip = "Самый популярный режим про-сцены Counter-Strike 2 (m0NESY, donk, ZywOo): головы и силуэты врагов визуально на 33% шире, хотя горизонтальная угловая скорость выше.";
 targetStretchX = 1.33;
 } else if (mode === "cs2_blackbars") {
@@ -6096,17 +6096,17 @@ proTip = "Сохраняет привычную одинаковую скоро�
 } else if (mode === "uw_21_9") {
 actH = Math.round(scrH * (9 / 12));
 actY = scrY + Math.round((scrH - actH) / 2);
-modeTitle = "🎬 21:9 Ultrawide Letterbox (3840×1600 / 2560×1080 на 16:9 экране)";
+modeTitle = "21:9 Ultrawide Letterbox (3840×1600 / 2560×1080 на 16:9 экране)";
 activeCmStr = hostDiag === 32 ? "69.7 × 29.8 см (экв. ~29.5″ 21:9)" : "59.8 × 25.6 см (экв. ~25.4″ 21:9)";
 targetWidthBonus = "Панорамный боковой обзор шире на +31% (в Dota 2, Diablo IV, гонках и кино)";
 proTip = "Отличная фишка 32″ 4K OLED/Mini-LED мониторов: превращает экран в ультраширокий 21:9 без покупки отдельного 34″ дисплея.";
 } else if (mode === "dual_int4x") {
-modeTitle = "🔢 Dual-Mode 4K ↔ FHD (Целочисленный скейлинг 2×2 пикселя = 1 макропиксель)";
+modeTitle = "Dual-Mode 4K ↔ FHD (Целочисленный скейлинг 2×2 пикселя = 1 макропиксель)";
 activeCmStr = hostDiag === 32 ? "69.7 × 39.2 см (удвоенная частота 320–480 Гц!)" : "59.8 × 33.6 см (удвоенная частота 320–480 Гц!)";
 targetWidthBonus = "Двукратный рост частоты обновления (например, 4K 240 Гц → FHD 480 Гц)";
 proTip = "Аппаратное переключение EDID одной кнопкой на мониторе: в сюжетных играх и работе — бритвенный 4K, а в CS2/Apex — молниеносные 320–480 Гц в FHD.";
 } else {
-modeTitle = "🖥 Полный 16:9 Native (100% площади матрицы в родном разрешении)";
+modeTitle = "Полный 16:9 Native (100% площади матрицы в родном разрешении)";
 activeCmStr = hostDiag === 32 ? "69.7 × 39.2 см (100% площади 31.5″)" : "59.8 × 33.6 см (100% площади 27.0″)";
 targetWidthBonus = "Максимальная детализация вдали и эталонная чёткость HUD";
 proTip = "Оптимальный режим для современных шутеров (Call of Duty, Battlefield, PUBG), работы и фильмов 16:9.";
@@ -6154,10 +6154,10 @@ ctx.fillStyle = "#a5b4fc";
 ctx.font = "bold 13px sans-serif";
 ctx.fillText(modeTitle, rx, 36);
 const infoRows = [
-["📏 Физический размер активной зоны:", activeCmStr],
-["🎯 Геометрия мишени (хитбокса):", targetWidthBonus],
-["⚡ Влияние на задержку скалера:", mode === "crop_245" || mode === "dual_int4x" ? "~0.2–0.4 мс (аппаратный режим без лага)" : "0.00 мс (при выборе ГП-масштабирования в драйвере)"],
-["💡 Инженерная рекомендация:", proTip]
+["Физический размер активной зоны:", activeCmStr],
+["Геометрия мишени (хитбокса):", targetWidthBonus],
+["Влияние на задержку скалера:", mode === "crop_245" || mode === "dual_int4x" ? "~0.2–0.4 мс (аппаратный режим без лага)" : "0.00 мс (при выборе ГП-масштабирования в драйвере)"],
+["Инженерная рекомендация:", proTip]
 ];
 infoRows.forEach(([lbl, val], idx) => {
 const y = 66 + idx * 44;
@@ -6176,11 +6176,11 @@ function exportComparisonTableHtml() {
 const box = document.getElementById("divCompareContent");
 const items = Array.from(compareIds).map(id => DB.catalog.find(x => x.id === id)).filter(Boolean);
 if (!box || !items.length) {
-showToast("⚠️ Сначала добавьте мониторы в таблицу сравнения!");
+showToast("Сначала добавьте мониторы в таблицу сравнения!");
 return;
 }
 const titleStr = items.map(x => `${x.brand} ${x.model}`).join(" vs ");
-const docHtml = `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Сравнение мониторов: ${titleStr}</title><style>body{font-family:system-ui,-apple-system,sans-serif;background:#f8fafc;color:#0f172a;padding:24px;max-width:1280px;margin:0 auto}table{width:100%;border-collapse:collapse;background:#fff;font-size:13px;margin-top:16px}th,td{border:1px solid #cbd5e1;padding:10px;text-align:left;vertical-align:top}th{background:#1e293b;color:#fff}h1{font-size:20px;margin-bottom:8px}.meta{color:#475569;font-size:12px;margin-bottom:16px}</style></head><body><h1>⚖️ Сравнительная ведомость мониторов: ${titleStr}</h1><div class="meta">Сформировано в инженерной базе мониторов (${DB.catalog.length} моделей)</div>${box.innerHTML}</body></html>`;
+const docHtml = `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Сравнение мониторов: ${titleStr}</title><style>body{font-family:system-ui,-apple-system,sans-serif;background:#f8fafc;color:#0f172a;padding:24px;max-width:1280px;margin:0 auto}table{width:100%;border-collapse:collapse;background:#fff;font-size:13px;margin-top:16px}th,td{border:1px solid #cbd5e1;padding:10px;text-align:left;vertical-align:top}th{background:#1e293b;color:#fff}h1{font-size:20px;margin-bottom:8px}.meta{color:#475569;font-size:12px;margin-bottom:16px}</style></head><body><h1>Сравнительная ведомость мониторов: ${titleStr}</h1><div class="meta">Сформировано в инженерной базе мониторов (${DB.catalog.length} моделей)</div>${box.innerHTML}</body></html>`;
 const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
 const a = document.createElement("a");
 a.href = URL.createObjectURL(blob);
@@ -6188,12 +6188,12 @@ a.download = "monitor_comparison_v17_65.html";
 document.body.appendChild(a);
 a.click();
 setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 250);
-showToast("📥 Автономная таблица сравнения сохранена в файл monitor_comparison_v17_65.html!");
+showToast("Автономная таблица сравнения сохранена в файл monitor_comparison_v17_65.html!");
 }
 function copyComparisonTableMarkdown() {
 const items = Array.from(compareIds).map(id => DB.catalog.find(x => x.id === id)).filter(Boolean);
 if (!items.length) {
-showToast("⚠️ Сначала добавьте мониторы в таблицу сравнения!");
+showToast("Сначала добавьте мониторы в таблицу сравнения!");
 return;
 }
 const hdr = ["Параметр", ...items.map(x => `${x.brand} ${x.model}`)];
@@ -6210,16 +6210,16 @@ const rows = [
 ["Цена «на руки» в РФ", ...items.map(x => `${(x.hand || x.rub).toLocaleString("ru-RU")} ₽ (~$${x.usd})`)]
 ];
 const mdLines = [
-`### ⚖️ Сравнение мониторов (${items.map(x => x.model).join(" vs ")})`,
+`### Сравнение мониторов (${items.map(x => x.model).join(" vs ")})`,
 `| ${hdr.join(" | ")} |`,
 `| ${sep.join(" | ")} |`,
 ...rows.map(r => `| ${r.map(c => String(c || "").replace(/\|/g, "/")).join(" | ")} |`)
 ];
 const txt = mdLines.join("\n");
 if (navigator.clipboard && navigator.clipboard.writeText) {
-navigator.clipboard.writeText(txt).then(() => showToast("📋 Markdown-таблица сравнения скопирована в буфер обмена!"));
+navigator.clipboard.writeText(txt).then(() => showToast("Markdown-таблица сравнения скопирована в буфер обмена!"));
 } else {
-showToast("📋 Markdown-таблица подготовлена!");
+showToast("Markdown-таблица подготовлена!");
 }
 }
 function matchEmitterTypeFilter(r, emVal) {
@@ -6249,13 +6249,13 @@ activeDirectCompetitorBaseId = null;
 onlySelectedCompareOrFav = false;
 updateSelectedOnlyButtonBadge();
 renderCatalog();
-showToast("🔄 Фильтр прямых аналогов отключён — показана вся выборка");
+showToast("Фильтр прямых аналогов отключён — показана вся выборка");
 return;
 }
 activeDirectCompetitorBaseId = ref.id;
 virtualRenderLimit = 100;
 renderCatalog();
-showToast(`🎯 Отобраны все прямые аналоги «${ref.brand} ${ref.model}» (${ref.diag}″ ${ref.cat}, бюджет ±20% от ${ref.hand.toLocaleString("ru-RU")} ₽)!`);
+showToast(`Отобраны все прямые аналоги «${ref.brand} ${ref.model}» (${ref.diag}″ ${ref.cat}, бюджет ±20% от ${ref.hand.toLocaleString("ru-RU")} ₽)!`);
 }
 function matchDirectCompetitorTarget(r) {
 if (!activeDirectCompetitorBaseId) return true;
@@ -6381,16 +6381,16 @@ function renderTop10Awards2026Showcase() {
 const box = document.getElementById("divTop10Awards2026Bar");
 if (!box) return;
 const nominations = [
-{ title: "1. 💸 Лучший народный до 15 000 ₽", fn: r => r.is_ru && r.hand <= 15500 && (Number(r.max_hz) || 0) >= 180 },
-{ title: "2. 🎯 Лучший 27″ 2K QHD до 25 000 ₽", fn: r => r.cat === "2K" && r.hand <= 25500 && (Number(r.max_hz) || 0) >= 180 },
-{ title: "3. ☀️ Лучший Mini-LED HDR1000 до 38 000 ₽", fn: r => (Number(r.zones) || 0) >= 500 && (Number(r.zones) || 0) < 100000 && r.hand <= 38500 },
-{ title: "4. 🔥 Самый выгодный 27″ 240Hz QD-OLED", fn: r => String(r.ptype || "").includes("QD-OLED") && r.cat === "2K" && (Number(r.max_hz) || 0) >= 240 },
-{ title: "5. 🔄 Лучший Dual-Mode (4K ↔ FHD 320–520Hz)", fn: r => isNativeDualModeMonitor(r) },
-{ title: "6. 🌊 Лучший 34″ Ultrawide (21:9)", fn: r => Math.abs((Number(r.diag) || 0) - 34) <= 0.6 },
-{ title: "7. 🍎 Лучший 5K / HiDPI под Mac и Код", fn: r => r.cat === "5K8K" || String(r.res || "").includes("5120x2880") },
-{ title: "8. 🎮 Лучший 4K 120Hz+ для PS5 Pro / Xbox", fn: r => r.cat === "4K" && String(r.ports || "").toUpperCase().includes("HDMI 2.1") && (Number(r.hdr) || 0) >= 1000 },
-{ title: "9. 👁 Эталон безопасности для чувствительных глаз", fn: r => computeEyeSafeScore(r).score >= 94 },
-{ title: "10. 👑 Ультимативный OLED / DP 2.1 Флагман 2026", fn: r => String(r.ptype || "").includes("OLED") && hasDisplayPort21(r) && r.year >= 2026 }
+{ title: "1. Лучший народный до 15 000 ₽", fn: r => r.is_ru && r.hand <= 15500 && (Number(r.max_hz) || 0) >= 180 },
+{ title: "2. Лучший 27″ 2K QHD до 25 000 ₽", fn: r => r.cat === "2K" && r.hand <= 25500 && (Number(r.max_hz) || 0) >= 180 },
+{ title: "3. Лучший Mini-LED HDR1000 до 38 000 ₽", fn: r => (Number(r.zones) || 0) >= 500 && (Number(r.zones) || 0) < 100000 && r.hand <= 38500 },
+{ title: "4. Самый выгодный 27″ 240Hz QD-OLED", fn: r => String(r.ptype || "").includes("QD-OLED") && r.cat === "2K" && (Number(r.max_hz) || 0) >= 240 },
+{ title: "5. Лучший Dual-Mode (4K ↔ FHD 320–520Hz)", fn: r => isNativeDualModeMonitor(r) },
+{ title: "6. Лучший 34″ Ultrawide (21:9)", fn: r => Math.abs((Number(r.diag) || 0) - 34) <= 0.6 },
+{ title: "7. Лучший 5K / HiDPI под Mac и Код", fn: r => r.cat === "5K8K" || String(r.res || "").includes("5120x2880") },
+{ title: "8. Лучший 4K 120Hz+ для PS5 Pro / Xbox", fn: r => r.cat === "4K" && String(r.ports || "").toUpperCase().includes("HDMI 2.1") && (Number(r.hdr) || 0) >= 1000 },
+{ title: "9. Эталон безопасности для чувствительных глаз", fn: r => computeEyeSafeScore(r).score >= 94 },
+{ title: "10. Ультимативный OLED / DP 2.1 Флагман 2026", fn: r => String(r.ptype || "").includes("OLED") && hasDisplayPort21(r) && r.year >= 2026 }
 ];
 const tierRank = { "S (Эталон / Флагман)": 6, "A+ (Выбор редакции / Лучший за свою цену)": 5, "A (Отличный выбор)": 4, "B (Хороший бюджетный вариант)": 3 };
 const cards = nominations.map(nom => {
@@ -6414,10 +6414,10 @@ return `<div class="bg-slate-900/95 border border-indigo-500/40 rounded-xl p-2.5
 box.innerHTML = `<div class="bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-950 p-3.5 rounded-2xl border border-amber-400/50 space-y-2.5 shadow-md">
 <div class="flex flex-wrap items-center justify-between gap-2">
 <div>
-<div class="text-xs md:text-sm font-extrabold text-amber-300">🏆 Золотая десятка 2026: ТОП-10 лучших мониторов базы по 10 ключевым номинациям</div>
+<div class="text-xs md:text-sm font-extrabold text-amber-300">Золотая десятка 2026: ТОП-10 лучших мониторов базы по 10 ключевым номинациям</div>
 <div class="text-[11px] text-slate-300">Автоматически рассчитывается в реальном времени по всем ${DB.catalog.length} моделям с учётом текущих курсов и пошлин (нажмите на победителя для открытия паспорта)</div>
 </div>
-<button type="button" id="btnCompareTop4Winners2026" class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] transition">⚖️ Сравнить 4 главных победителя</button>
+<button type="button" id="btnCompareTop4Winners2026" class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] transition">Сравнить 4 главных победителя</button>
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">${cards}</div>
 </div>`;
@@ -6432,7 +6432,7 @@ compareIds.clear();
 btns.forEach(b => compareIds.add(Number(b.getAttribute("data-award-mdl-id"))));
 updateCompareBadge();
 switchTab("compare");
-showToast("🏆 4 главных победителя номинаций 2026 года загружены в сравнение!");
+showToast("4 главных победителя номинаций 2026 года загружены в сравнение!");
 });
 }
 }
@@ -6455,8 +6455,8 @@ const now = performance.now();
 const elapsedMs = dscSwitchStartPerf > 0 ? Math.max(12, Math.round(now - dscSwitchStartPerf)) : 65;
 dscSwitchStartPerf = 0;
 const verdict = elapsedMs <= 220
-? "⚡ Мгновенно (Без DSC Black Screen)"
-: (elapsedMs <= 1200 ? "🟡 Умеренная пауза скалера" : "🔴 Долгое гашение DSC Handshake");
+? "Мгновенно (Без DSC Black Screen)"
+: (elapsedMs <= 1200 ? "Умеренная пауза скалера" : "Долгое гашение DSC Handshake");
 dscSwitchHistory.push({
 label: eventLabel,
 ms: elapsedMs,
@@ -6480,7 +6480,7 @@ ctx.lineWidth = 2;
 ctx.strokeRect(16, 16, 330, h - 32);
 ctx.fillStyle = "#94a3b8";
 ctx.font = "bold 11px sans-serif";
-ctx.fillText("⏱ ПОСЛЕДНИЙ ПЕРЕХОД ЭКРАНА:", 32, 44);
+ctx.fillText("ПОСЛЕДНИЙ ПЕРЕХОД ЭКРАНА:", 32, 44);
 ctx.fillStyle = lastItem ? (lastItem.ms <= 220 ? "#34d399" : "#fbbf24") : "#38bdf8";
 ctx.font = "bold 36px monospace";
 ctx.fillText(lastItem ? `${lastItem.ms} мс` : "0.00 с", 32, 95);
@@ -6499,11 +6499,11 @@ ctx.strokeStyle = "#334155";
 ctx.strokeRect(rx, 16, rw, h - 32);
 ctx.fillStyle = "#fde047";
 ctx.font = "bold 11px sans-serif";
-ctx.fillText("📊 Журнал замеров пересинхронизации Fullscreen / Alt+Tab (последние 7 событий):", rx + 14, 38);
+ctx.fillText("Журнал замеров пересинхронизации Fullscreen / Alt+Tab (последние 7 событий):", rx + 14, 38);
 if (!dscSwitchHistory.length) {
 ctx.fillStyle = "#64748b";
 ctx.font = "11px sans-serif";
-ctx.fillText("Нажмите «⚡ Тест перехода Fullscreen ↔ Оконный» или сверните/разверните браузер (Alt+Tab)...", rx + 14, 120);
+ctx.fillText("Нажмите «Тест перехода Fullscreen ↔ Оконный» или сверните/разверните браузер (Alt+Tab)...", rx + 14, 120);
 } else {
 dscSwitchHistory.forEach((item, idx) => {
 const by = 52 + idx * 25;
@@ -6621,16 +6621,16 @@ const slots = loadSavedCustomFilterPresets();
 const slotsHtml = [0, 1, 2].map(idx => {
 const item = slots[idx];
 if (!item) {
-return `<button type="button" data-save-preset-slot="${idx}" class="btn-save-custom-preset px-2.5 py-0.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-indigo-50 text-slate-700 dark:text-slate-200 border border-dashed border-slate-400 font-semibold text-[11px] transition" title="Сохранить текущую комбинацию фильтров в Слот №${idx + 1}">➕ Сохранить пресет №${idx + 1}</button>`;
+return `<button type="button" data-save-preset-slot="${idx}" class="btn-save-custom-preset px-2.5 py-0.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-indigo-50 text-slate-700 dark:text-slate-200 border border-dashed border-slate-400 font-semibold text-[11px] transition" title="Сохранить текущую комбинацию фильтров в Слот №${idx + 1}">Сохранить пресет №${idx + 1}</button>`;
 }
 return `<div class="inline-flex items-center rounded-lg overflow-hidden border border-indigo-400 shadow-sm">` +
-`<button type="button" data-apply-preset-slot="${idx}" class="btn-apply-custom-preset bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold px-2.5 py-0.5 text-[11px] transition" title="Применить сохранённый пресет №${idx + 1}">📌 №${idx + 1}: ${item.title}</button>` +
+`<button type="button" data-apply-preset-slot="${idx}" class="btn-apply-custom-preset bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold px-2.5 py-0.5 text-[11px] transition" title="Применить сохранённый пресет №${idx + 1}">№${idx + 1}: ${item.title}</button>` +
 `<button type="button" data-clear-preset-slot="${idx}" class="btn-clear-custom-preset bg-indigo-800 hover:bg-rose-600 text-indigo-200 hover:text-white font-bold px-1.5 py-0.5 text-[11px] transition" title="Удалить пресет №${idx + 1}">✕</button>` +
 `</div>`;
 }).join("");
 bar.innerHTML =
 `<div class="flex flex-wrap items-center gap-1.5">` +
-`<span class="font-extrabold text-slate-700 dark:text-slate-300">🔖 Мои пресеты фильтров:</span>` +
+`<span class="font-extrabold text-slate-700 dark:text-slate-300">Мои пресеты фильтров:</span>` +
 slotsHtml +
 `</div>` +
 `<span class="text-[11px] text-slate-500 dark:text-slate-400 hidden md:inline">Сохраняются в браузере (localStorage) для быстрого вызова в 1 клик</span>`;
@@ -6641,7 +6641,7 @@ const currentSlots = loadSavedCustomFilterPresets();
 currentSlots[idx] = captureCurrentFilterSnapshot();
 try { localStorage.setItem(CUSTOM_PRESETS_STORAGE_KEY, JSON.stringify(currentSlots)); } catch(e) {}
 renderCustomFilterPresetsBar();
-showToast(`📌 Текущая выборка сохранена в Пресет №${idx + 1}: «${currentSlots[idx].title}»!`);
+showToast(`Текущая выборка сохранена в Пресет №${idx + 1}: «${currentSlots[idx].title}»!`);
 });
 });
 bar.querySelectorAll(".btn-apply-custom-preset").forEach(btn => {
@@ -6650,7 +6650,7 @@ const idx = Number(btn.getAttribute("data-apply-preset-slot"));
 const currentSlots = loadSavedCustomFilterPresets();
 if (currentSlots[idx]) {
 applySavedFilterSnapshot(currentSlots[idx]);
-showToast(`🔖 Применён ваш Пресет №${idx + 1}: «${currentSlots[idx].title}»`);
+showToast(`Применён ваш Пресет №${idx + 1}: «${currentSlots[idx].title}»`);
 }
 });
 });
@@ -6661,7 +6661,7 @@ const currentSlots = loadSavedCustomFilterPresets();
 currentSlots[idx] = null;
 try { localStorage.setItem(CUSTOM_PRESETS_STORAGE_KEY, JSON.stringify(currentSlots)); } catch(e) {}
 renderCustomFilterPresetsBar();
-showToast(`🗑 Пресет №${idx + 1} очищен`);
+showToast(`Пресет №${idx + 1} очищен`);
 });
 });
 }
@@ -6708,7 +6708,7 @@ compareIds.clear();
 picks.forEach(p => compareIds.add(p.id));
 updateCompareBadge();
 switchTab("compare");
-showToast(`⚖️ В сравнение загружены Топ-${picks.length} модели из вашей выборки!`);
+showToast(`В сравнение загружены Топ-${picks.length} модели из вашей выборки!`);
 }
 let mousePollTimestamps = [];
 let mousePollIntervalsMs = [];
@@ -6798,10 +6798,10 @@ ctx.fillText(`Пик: ${mousePollPeakHz} Гц`, 465, 39);
 ctx.fillStyle = "#fbbf24";
 ctx.fillText(`Джиттер Δt: ±${mousePollJitterMs} мс`, 605, 39);
 const syncVerdict = mousePollPeakHz >= 900
-? "✅ Отлично (1000+ Гц — подходит для 240–540 Гц)"
+? "Отлично (1000+ Гц — подходит для 240–540 Гц)"
 : (mousePollPeakHz >= 450
-? "⚠️ 500 Гц (Норма до 180 Гц)"
-: (mousePollPeakHz > 0 ? "❌ 125–250 Гц (Офисная/BT — рывки на 240+ Гц!)" : "Ожидание движения мыши..."));
+? "500 Гц (Норма до 180 Гц)"
+: (mousePollPeakHz > 0 ? "125–250 Гц (Офисная/BT — рывки на 240+ Гц!)" : "Ожидание движения мыши..."));
 ctx.fillStyle = "#f8fafc";
 ctx.font = "bold 11px sans-serif";
 ctx.fillText(syncVerdict, 24, 24);
@@ -6872,11 +6872,11 @@ const heightDiffMm = Math.round(Math.abs(mSpec.hCm - sSpec.hCm) * 10);
 const ppiDiff = Math.abs(mSpec.ppi - sSpec.ppi);
 const fitsDesk = angledWidthCm <= deskW;
 const heightMatchBadge = heightDiffMm <= 15
-? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-extrabold text-[11px]">✅ Идеальное совпадение высоты (разница всего ${heightDiffMm} мм)</span>`
-: `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[11px]">📐 Разница высоты рамок: ${(heightDiffMm / 10).toFixed(1)} см (${sSpec.hCm} vs ${mSpec.hCm} см)</span>`;
+? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-extrabold text-[11px]">Идеальное совпадение высоты (разница всего ${heightDiffMm} мм)</span>`
+: `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[11px]">Разница высоты рамок: ${(heightDiffMm / 10).toFixed(1)} см (${sSpec.hCm} vs ${mSpec.hCm} см)</span>`;
 const deskBadge = fitsDesk
-? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-extrabold text-[11px]">✅ Помещается на стол ${deskW} см (с изгибом ~${angledWidthCm} см, запас ${(deskW - angledWidthCm).toFixed(1)} см)</span>`
-: `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-900 font-extrabold text-[11px]">⚠️ Шире столешницы ${deskW} см (~${angledWidthCm} см — края выступят на ${(angledWidthCm - deskW).toFixed(1)} см)</span>`;
+? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-extrabold text-[11px]">Помещается на стол ${deskW} см (с изгибом ~${angledWidthCm} см, запас ${(deskW - angledWidthCm).toFixed(1)} см)</span>`
+: `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-900 font-extrabold text-[11px]">Шире столешницы ${deskW} см (~${angledWidthCm} см — края выступят на ${(angledWidthCm - deskW).toFixed(1)} см)</span>`;
 vBox.innerHTML = `
 <div class="flex flex-wrap items-center gap-1.5">${heightMatchBadge} ${deskBadge}</div>
 <div class="text-[11px] text-slate-700 dark:text-slate-200">
@@ -6886,7 +6886,7 @@ vBox.innerHTML = `
 • <strong>Плотность пикселей (PPI) и переход курсора:</strong> основной <strong>${mSpec.ppi} PPI</strong> vs боковой <strong>${sSpec.ppi} PPI</strong> (${ppiDiff <= 6 ? "одинаковый масштаб 100% без ступеньки курсора" : `разница ${ppiDiff} PPI — в Windows 11 включите "Выравнивание перемещения курсора между экранами"`}).
 </div>
 <div class="text-[11px] text-indigo-800 dark:text-indigo-300 font-semibold">
-🔧 <strong>Рекомендуемый кронштейн:</strong> ${cnt === 3 ? "Усиленный тройной кронштейн или связка сдвоенного газлифта NB F160 (2–9 кг × 2) + одиночного NB F80." : "Сдвоенный настольный газлифт North Bayou NB F160 / ONKRON G160 (до 2×9 кг, VESA 75/100)."}
+<strong>Рекомендуемый кронштейн:</strong> ${cnt === 3 ? "Усиленный тройной кронштейн или связка сдвоенного газлифта NB F160 (2–9 кг × 2) + одиночного NB F80." : "Сдвоенный настольный газлифт North Bayou NB F160 / ONKRON G160 (до 2×9 кг, VESA 75/100)."}
 </div>
 `;
 const ctx = cnv.getContext("2d");
@@ -6946,7 +6946,7 @@ stopLabAudioTone();
 try {
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
 if (!AudioCtx) {
-showToast("⚠️ Браузер не поддерживает Web Audio API");
+showToast("Браузер не поддерживает Web Audio API");
 return;
 }
 if (!labAudioCtx) labAudioCtx = new AudioCtx();
@@ -6985,7 +6985,7 @@ labAudioAnimId = requestAnimationFrame(animateWave);
 };
 animateWave();
 } catch(e) {
-showToast("⚠️ Ошибка запуска генератора WebAudio");
+showToast("Ошибка запуска генератора WebAudio");
 }
 }
 function drawLabAudioStereoDacCanvas() {
@@ -7004,9 +7004,9 @@ ctx.lineWidth = 2;
 ctx.strokeRect(24, 42, 180, 165);
 ctx.fillStyle = lActive ? "#7dd3fc" : "#64748b";
 ctx.font = "bold 13px sans-serif";
-ctx.fillText("◀ ЛЕВЫЙ КАНАЛ (L)", 42, 72);
+ctx.fillText("ЛЕВЫЙ КАНАЛ (L)", 42, 72);
 ctx.font = "11px sans-serif";
-ctx.fillText(lActive ? "🟢 Сигнал: АКТИВЕН" : "⚪ Ожидание", 52, 130);
+ctx.fillText(lActive ? "Сигнал: АКТИВЕН" : "Ожидание", 52, 130);
 ctx.fillStyle = rActive ? "rgba(99, 102, 241, 0.22)" : "#111827";
 ctx.fillRect(w - 204, 42, 180, 165);
 ctx.strokeStyle = rActive ? "#818cf8" : "#334155";
@@ -7014,9 +7014,9 @@ ctx.lineWidth = 2;
 ctx.strokeRect(w - 204, 42, 180, 165);
 ctx.fillStyle = rActive ? "#a5b4fc" : "#64748b";
 ctx.font = "bold 13px sans-serif";
-ctx.fillText("ПРАВЫЙ КАНАЛ (R) ▶", w - 188, 72);
+ctx.fillText("ПРАВЫЙ КАНАЛ (R) ", w - 188, 72);
 ctx.font = "11px sans-serif";
-ctx.fillText(rActive ? "🟢 Сигнал: АКТИВЕН" : "⚪ Ожидание", w - 170, 130);
+ctx.fillText(rActive ? "Сигнал: АКТИВЕН" : "Ожидание", w - 170, 130);
 const wx0 = 224, ww = w - 448, wyMid = 125;
 ctx.fillStyle = "#0f172a";
 ctx.fillRect(wx0, 42, ww, 165);
@@ -7035,12 +7035,12 @@ ctx.strokeStyle = labAudioActiveMode === "idle" ? "#475569" : "#34d399";
 ctx.lineWidth = 2.5;
 ctx.stroke();
 const statusLabels = {
-idle: "⏹ Генератор остановлен — нажмите любую кнопку выше для проверки колонок L/R или 3.5 мм выхода",
-left: "◀ Тест ЛЕВОГО динамика (440 Гц): звук должен идти строго с левой стороны монитора",
-right: "▶ Тест ПРАВОГО динамика (440 Гц): звук должен идти строго с правой стороны монитора",
-center: "🎯 Тест ЦЕНТРАЛЬНОЙ стереопанорамы (528 Гц L+R): звук должен ощущаться ровно по центру экрана",
-bass_rattle: "🔊 Стресс-тест на резонанс и дребезг пластика корпуса (120 Гц): корпус не должен дребезжать на громкости 70–80%",
-dac_1khz: "🎧 Эталонный тон 1000 Гц для проверки 3.5 мм ЦАП монитора: звук в наушниках должен быть чистым без треска и фона"
+idle: "Генератор остановлен — нажмите любую кнопку выше для проверки колонок L/R или 3.5 мм выхода",
+left: "Тест ЛЕВОГО динамика (440 Гц): звук должен идти строго с левой стороны монитора",
+right: "Тест ПРАВОГО динамика (440 Гц): звук должен идти строго с правой стороны монитора",
+center: "Тест ЦЕНТРАЛЬНОЙ стереопанорамы (528 Гц L+R): звук должен ощущаться ровно по центру экрана",
+bass_rattle: "Стресс-тест на резонанс и дребезг пластика корпуса (120 Гц): корпус не должен дребезжать на громкости 70–80%",
+dac_1khz: "Эталонный тон 1000 Гц для проверки 3.5 мм ЦАП монитора: звук в наушниках должен быть чистым без треска и фона"
 };
 ctx.fillStyle = "#fde047";
 ctx.font = "bold 11px sans-serif";
@@ -7051,19 +7051,19 @@ const r = DB.catalog.find(x => x.id === Number(id));
 if (!r) return;
 const storeUrl = (r.stores && r.stores.length && r.stores[0].url) ? r.stores[0].url : (r.rev_url || "");
 const lines = [
-`🖥 ${r.brand} — ${r.model} [${r.tier}]`,
+`${r.brand} — ${r.model} [${r.tier}]`,
 `• Экран: ${r.diag}″ ${r.res} • ${r.hz} Гц (${r.gtg80} мс GtG) • ${r.ptype} (${r.pmodel}) • HDR ${r.hdr} нит`,
 `• Цена на руки: ${r.hand.toLocaleString("ru-RU")} ₽ ($${r.usd} / ¥${r.cny}) | Назначение: ${r.use}` + (storeUrl ? `\n• Ссылка: ${storeUrl}` : "")
 ];
 const text = lines.join("\n");
 if (navigator.clipboard && navigator.clipboard.writeText) {
 navigator.clipboard.writeText(text).then(() => {
-showToast(`📤 Краткая сводка «${r.brand} ${r.model}» скопирована в буфер обмена!`);
+showToast(`Краткая сводка «${r.brand} ${r.model}» скопирована в буфер обмена!`);
 }).catch(() => {
-showToast(`📤 Скопировано: ${r.brand} ${r.model}`);
+showToast(`Скопировано: ${r.brand} ${r.model}`);
 });
 } else {
-showToast(`📤 Скопировано: ${r.brand} ${r.model}`);
+showToast(`Скопировано: ${r.brand} ${r.model}`);
 }
 }
 function renderActiveFilterPillsBar() {
@@ -7075,7 +7075,7 @@ pills.push({
 type: "selected_only",
 key: "onlySelectedCompareOrFav",
 val: "",
-label: "📌 Только выбранные (Сравнение / Избранное)"
+label: "Только выбранные (Сравнение / Избранное)"
 });
 }
 if (activeDirectCompetitorBaseId) {
@@ -7085,7 +7085,7 @@ pills.push({
 type: "competitors",
 key: "activeDirectCompetitorBaseId",
 val: "",
-label: `🎯 Прямые аналоги: ${refM.brand} ${refM.model} (±20%)`
+label: `Прямые аналоги: ${refM.brand} ${refM.model} (±20%)`
 });
 }
 }
@@ -7095,7 +7095,7 @@ pills.push({
 type: "search",
 key: "fltSearch",
 val: "",
-label: `🔍 Поиск: «${searchEl.value.trim()}»`
+label: `Поиск: «${searchEl.value.trim()}»`
 });
 }
 const multiLabels = {
@@ -7171,7 +7171,7 @@ return;
 }
 bar.classList.remove("hidden");
 bar.innerHTML =
-`<span class="font-extrabold text-indigo-950 dark:text-amber-300 mr-1">🎯 Активные фильтры (${pills.length}):</span>` +
+`<span class="font-extrabold text-indigo-950 dark:text-amber-300 mr-1">Активные фильтры (${pills.length}):</span>` +
 pills.map((p, idx) =>
 `<button type="button" data-pill-idx="${idx}" data-pill-type="${p.type}" data-pill-key="${p.key}" data-pill-val="${String(p.val).replace(/"/g, '&quot;')}" class="active-filter-pill-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-slate-900 dark:text-slate-100 border border-indigo-300 dark:border-slate-600 font-bold text-[11px] shadow-sm transition" title="Нажмите, чтобы отключить этот фильтр">` +
 `<span>${p.label}</span>` +
@@ -7262,7 +7262,7 @@ ctx.fillStyle = "#0000dd";
 ctx.fillRect(12, 36, halfW, h - 48);
 ctx.fillStyle = "#ff1111";
 ctx.font = "bold 12px monospace";
-ctx.fillText("✅ ЭТАЛОН RGB 4:4:4 (Полная цветность без потерь):", 24, 62);
+ctx.fillText("ЭТАЛОН RGB 4:4:4 (Полная цветность без потерь):", 24, 62);
 ctx.font = "11px monospace";
 ctx.fillText("Чёткие края каждой буквы 1px: Quick Fox 0123456789 !@#$%", 24, 86);
 ctx.fillStyle = "#00ffff";
@@ -7275,9 +7275,9 @@ ctx.fillStyle = "#0000dd";
 ctx.fillRect(rx, 36, halfW, h - 48);
 ctx.fillStyle = "#660877";
 ctx.font = "bold 12px monospace";
-ctx.fillText("❌ СИМУЛЯЦИЯ СЖАТИЯ YCbCr 4:2:0 (Потеря 75% цвета):", rx + 13, 63);
+ctx.fillText("СИМУЛЯЦИЯ СЖАТИЯ YCbCr 4:2:0 (Потеря 75% цвета):", rx + 13, 63);
 ctx.fillStyle = "#cc2255";
-ctx.fillText("❌ СИМУЛЯЦИЯ СЖАТИЯ YCbCr 4:2:0 (Потеря 75% цвета):", rx + 11, 61);
+ctx.fillText("СИМУЛЯЦИЯ СЖАТИЯ YCbCr 4:2:0 (Потеря 75% цвета):", rx + 11, 61);
 ctx.font = "11px monospace";
 ctx.fillStyle = "#771166";
 ctx.fillText("Размытые тёмные ореолы вокруг букв: Quick Fox 0123456789", rx + 14, 87);
@@ -7292,7 +7292,7 @@ ctx.fillStyle = "#cc44cc";
 ctx.fillText("Magenta on Cyan 4:2:0 -> const price = 24990; // ступеньки", rx + 20, 132);
 ctx.fillStyle = "#fde047";
 ctx.font = "bold 11px sans-serif";
-ctx.fillText("💡 Если левая половина на вашем экране выглядит размытой, как правая — включите RGB Full / 4:4:4 в драйвере GPU", 16, 22);
+ctx.fillText("Если левая половина на вашем экране выглядит размытой, как правая — включите RGB Full / 4:4:4 в драйвере GPU", 16, 22);
 return;
 }
 const boxes = [
@@ -7326,7 +7326,7 @@ ctx.fillText("14px: Идеальные края без рваных пятен",
 });
 ctx.fillStyle = "#fde047";
 ctx.font = "bold 11px sans-serif";
-ctx.fillText("🔤 Инспектор Chroma 4:4:4: во всех 6 блоках буквы должны иметь одинаковую чёткость без тёмных пятен", 12, 20);
+ctx.fillText("Инспектор Chroma 4:4:4: во всех 6 блоках буквы должны иметь одинаковую чёткость без тёмных пятен", 12, 20);
 }
 const LAB_STAND_CATEGORIES = {
 pvz_basic: new Set(["pixels", "pixel_grid_photo", "tint_d65", "sharpness_geo", "real_size_ruler", "psu_apl_torture", "audio_stereo_dac", "glow_bleed_detector", "nine_zone_tint"]),
@@ -7449,20 +7449,20 @@ const ruWarrantyNote = isRu
 : `Модель поставляется по трансграничному заказу (<strong>${r.reg}</strong>) — проверяйте целостность матрицы при курьере или в ПВЗ под видеозапись.`;
 return `<div class="warranty-iso-card p-3 rounded-xl space-y-2 shadow-sm">
 <div class="flex flex-wrap items-center justify-between gap-2">
-<div class="warranty-iso-title font-extrabold text-xs">🌡 Ресурс работы, защита от выгорания и гарантийные допуски битых пикселей (ISO 9241-307)</div>
-<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-600 text-white">${isOled ? "🛡 OLED Care + ресурс ~30 000 ч" : "💎 0% риска выгорания статики • 40 000+ ч"}</span>
+<div class="warranty-iso-title font-extrabold text-xs">Ресурс работы, защита от выгорания и гарантийные допуски битых пикселей (ISO 9241-307)</div>
+<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-600 text-white">${isOled ? "OLED Care + ресурс ~30 000 ч" : "0% риска выгорания статики • 40 000+ ч"}</span>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
 <div class="warranty-iso-subbox p-2 rounded-lg">
-<div class="font-bold text-amber-800 dark:text-amber-400">⏳ 1. Ресурс панели и выгорание:</div>
+<div class="font-bold text-amber-800 dark:text-amber-400">1. Ресурс панели и выгорание:</div>
 <div class="mt-0.5">${burnInNote}</div>
 </div>
 <div class="warranty-iso-subbox p-2 rounded-lg">
-<div class="font-bold text-emerald-800 dark:text-emerald-400">🔍 2. Стандарт пикселей ISO 9241-307:</div>
+<div class="font-bold text-emerald-800 dark:text-emerald-400">2. Стандарт пикселей ISO 9241-307:</div>
 <div class="mt-0.5">${isoNote}</div>
 </div>
 <div class="warranty-iso-subbox p-2 rounded-lg">
-<div class="font-bold text-indigo-800 dark:text-indigo-400">📜 3. Гарантия в РФ и возврат:</div>
+<div class="font-bold text-indigo-800 dark:text-indigo-400">3. Гарантия в РФ и возврат:</div>
 <div class="mt-0.5">${ruWarrantyNote}</div>
 </div>
 </div>
@@ -7488,7 +7488,7 @@ const plates = [
 ];
 ctx.fillStyle = "#f472b6";
 ctx.font = "bold 11px sans-serif";
-ctx.fillText("👁 Псевдоизохроматические таблицы: проверьте чёткость считывания цифр и отсутствие слияния оттенков в профиле монитора", 16, 20);
+ctx.fillText("Псевдоизохроматические таблицы: проверьте чёткость считывания цифр и отсутствие слияния оттенков в профиле монитора", 16, 20);
 plates.forEach((pl, pIdx) => {
 const rPlate = 76;
 const off = document.createElement("canvas");
@@ -7531,7 +7531,7 @@ return;
 if (mode === "fm100_spectrum") {
 ctx.fillStyle = "#e879f9";
 ctx.font = "bold 11px sans-serif";
-ctx.fillText("🌈 Шкала Farnsworth-Munsell (4 спектральных ряда по 20 патчей с шагом Hue 2.2° — соседние квадраты не должны сливаться в одно пятно):", 16, 20);
+ctx.fillText("Шкала Farnsworth-Munsell (4 спектральных ряда по 20 патчей с шагом Hue 2.2° — соседние квадраты не должны сливаться в одно пятно):", 16, 20);
 const rowsSpec = [
 { startHue: 0, label: "1. Red → Orange → Yellow (0°–44°)" },
 { startHue: 90, label: "2. Green → Teal → Cyan (90°–134°)" },
@@ -7564,7 +7564,7 @@ lab29OddRow = (lab29Seed * 3 + 1) % rows;
 lab29OddCol = (lab29Seed * 5 + 2) % cols;
 ctx.fillStyle = "#f0abfc";
 ctx.font = "bold 11px sans-serif";
-ctx.fillText(`🎨 Кликните на квадрат, который отличается по оттенку на ΔHue = ${deltaHue.toFixed(1)}°! Серия точных попаданий: ${lab29Score}`, 16, 22);
+ctx.fillText(`Кликните на квадрат, который отличается по оттенку на ΔHue = ${deltaHue.toFixed(1)}°! Серия точных попаданий: ${lab29Score}`, 16, 22);
 const startX = 24, startY = 36;
 const cellW = Math.floor((w - 48) / cols);
 const cellH = Math.floor((h - 52) / rows);
@@ -7625,7 +7625,7 @@ if (navigator.clipboard && navigator.clipboard.writeText) {
 navigator.clipboard.writeText(fullUrl);
 }
 } catch(e) {}
-showToast("🔗 Ссылка-пресет со всеми выбранными фильтрами скопирована в буфер обмена!");
+showToast("Ссылка-пресет со всеми выбранными фильтрами скопирована в буфер обмена!");
 }
 function applyFilterStateFromUrlHashIfPresent() {
 const h = String(window.location.hash || "");
@@ -7730,7 +7730,7 @@ elMac.textContent = String(DB.catalog.filter(isMacReadyMonitor).length);
 function exportFilteredCohortToCsvFile() {
 const list = Array.isArray(window._lastFilteredCatalog) ? window._lastFilteredCatalog : (DB.catalog || []);
 if (!list.length) {
-showToast("⚠️ В текущей выборке 0 мониторов — ослабьте фильтры перед экспортом.");
+showToast("В текущей выборке 0 мониторов — ослабьте фильтры перед экспортом.");
 return;
 }
 const headers = [
@@ -7769,7 +7769,7 @@ setTimeout(() => {
 document.body.removeChild(a);
 URL.revokeObjectURL(url);
 }, 200);
-showToast(`📊 Экспортировано ${list.length} моделей из текущей выборки в CSV!`);
+showToast(`Экспортировано ${list.length} моделей из текущей выборки в CSV!`);
 }
 function matchAspectRatioFilter(r, aspVal) {
 if (!aspVal || aspVal === "all") return true;
@@ -7846,7 +7846,7 @@ th { width: 32%; background: #f1f5f9; font-weight: 700; color: #334155; }
 </head>
 <body>
 <div class="card">
-<h1>📄 Инженерный паспорт монитора: ${r.brand} ${r.model} (#${r.id})</h1>
+<h1>Инженерный паспорт монитора: ${r.brand} ${r.model} (#${r.id})</h1>
 <div class="badges">
 <span class="badge">Тир: ${r.tier}</span>
 <span class="badge">${r.diag}″ • ${r.res} • ${r.hz} Гц</span>
@@ -7920,20 +7920,20 @@ const lumAdvice = isZq540
 : `Для вечерней работы и игр в приглушённом свете (120 нит) выставьте яркость на ~${pct120}%. Для дневного освещения (160 нит) — около ~${pct160}%.`;
 return `<div class="osd-gamma-recipe-card p-3 rounded-xl space-y-2 shadow-sm">
 <div class="flex flex-wrap items-center justify-between gap-2">
-<div class="osd-gamma-recipe-title font-extrabold text-xs">🛠 Рецепт быстрой настройки «из коробки» (OSD Preset, Гамма 2.2, Яркость 120/160 нит и Overdrive)</div>
+<div class="osd-gamma-recipe-title font-extrabold text-xs">Рецепт быстрой настройки «из коробки» (OSD Preset, Гамма 2.2, Яркость 120/160 нит и Overdrive)</div>
 <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-600 text-white">120 нит ≈ ${isZq540 ? 30 : pct120}% в меню • Overdrive: ${r.od}</span>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
 <div class="osd-gamma-recipe-subbox p-2 rounded-lg">
-<div class="font-bold text-emerald-700 dark:text-emerald-400">🎨 1. Цветовой профиль и Гамма:</div>
+<div class="font-bold text-emerald-700 dark:text-emerald-400">1. Цветовой профиль и Гамма:</div>
 <div class="mt-0.5">${presetAdvice}</div>
 </div>
 <div class="osd-gamma-recipe-subbox p-2 rounded-lg">
-<div class="font-bold text-blue-700 dark:text-blue-400">🔆 2. Ползунок яркости (День / Ночь):</div>
+<div class="font-bold text-blue-700 dark:text-blue-400">2. Ползунок яркости (День / Ночь):</div>
 <div class="mt-0.5">${lumAdvice}</div>
 </div>
 <div class="osd-gamma-recipe-subbox p-2 rounded-lg">
-<div class="font-bold text-indigo-700 dark:text-indigo-400">⚡ 3. Разгон матрицы и Прошивка:</div>
+<div class="font-bold text-indigo-700 dark:text-indigo-400">3. Разгон матрицы и Прошивка:</div>
 <div class="mt-0.5">Лучший профиль разгона: <strong>${r.od}</strong>. Скалер/ПО: ${r.scaler_fw || "Управление через джойстик OSD и DDC/CI"}.</div>
 </div>
 </div>
@@ -7959,7 +7959,7 @@ ctx.fillStyle = "rgba(2, 6, 23, 0.65)";
 ctx.fillRect(12, 10, 620, 24);
 ctx.fillStyle = "#6ee7b7";
 ctx.font = "bold 11px sans-serif";
-ctx.fillText(`🌫 Заливка: ${pct} • Клик по холсту — сменить уровень`, 20, 26);
+ctx.fillText(`Заливка: ${pct} • Клик по холсту — сменить уровень`, 20, 26);
 return;
 }
 ctx.fillStyle = "#000000";
@@ -8124,24 +8124,24 @@ const isQdOled = ptype.includes("QD-OLED") || coat.includes("qd-oled");
 const isWoled = ptype.includes("OLED") && !isQdOled;
 const isGlossy = coat.includes("глянц") || coat.includes("glossy") || coat.includes("semi-glossy") || coat.includes("полуглянц");
 const careTitle = isQdOled
-? "🛡 Защита QD-OLED (Pixel Refresh каждые 4 ч, Logo/Taskbar Dimming, датчик присутствия)"
+? "Защита QD-OLED (Pixel Refresh каждые 4 ч, Logo/Taskbar Dimming, датчик присутствия)"
 : (isWoled
-? "🛡 Защита WOLED (Image Cleaning каждые 4 ч, Screen Move, Convex Subpixel Dimming)"
-: "🛡 Долговечность подсветки ЖК / Mini-LED (0% риска выгорания статичного интерфейса)");
+? "Защита WOLED (Image Cleaning каждые 4 ч, Screen Move, Convex Subpixel Dimming)"
+: "Долговечность подсветки ЖК / Mini-LED (0% риска выгорания статичного интерфейса)");
 const careBody = (isQdOled || isWoled)
 ? "Не отключайте монитор от розетки 220 В сразу после выключения ПК — в первые 5–7 минут в режиме Standby автоматически выполняется быстрый цикл компенсации напряжения субпикселей (Pixel Cleaning). Для работы в ОС рекомендуется включить автоскрытие панели задач Windows и скринсейвер через 3 минуты."
 : "Матрица на неорганических жидких кристаллах (IPS / VA / Mini-LED) не подвержена выгоранию статики: можно круглосуточно держать открытыми таблицы Excel, панели IDE, графики терминалов и статичные HUD-интерфейсы.";
 const cleanTitle = isQdOled
-? "🧹 Деликатная очистка полуглянцевого покрытия QD-OLED (Без спирта и нажима!):"
+? "Деликатная очистка полуглянцевого покрытия QD-OLED (Без спирта и нажима!):"
 : (isGlossy
-? "🧹 Очистка глянцевого покрытия (TrueBlack Glossy / Стекло):"
-: "🧹 Очистка матового антибликового поляризатора (Matte 3H):");
+? "Очистка глянцевого покрытия (TrueBlack Glossy / Стекло):"
+: "Очистка матового антибликового поляризатора (Matte 3H):");
 const cleanBody = isQdOled
 ? "Поверхностный антирефлексный слой QD-OLED чувствителен к микроцарапинам и жировым разводам. Используйте ТОЛЬКО две новые бесшовные салфетки из плотной микрофибры (70% полиэстер / 30% полиамид) и дистиллированную воду (1-я салфетка слегка влажная без капель, 2-я — сухая для располировки без нажима). Категорически запрещены спирт, аммиак и бумажные салфетки."
 : "Очищайте только при холодном выключенном экране бесшовной микрофиброй, слегка увлажнённой дистиллированной водой (или специальным нейтральным спреем для оптики 0% спирта), нанося жидкость на салфетку, а не на матрицу.";
 return `<div class="oled-care-clean-card p-3 rounded-xl space-y-2 shadow-sm">
 <div class="flex flex-wrap items-center justify-between gap-2">
-<div class="oled-care-clean-title font-extrabold text-xs">🧹 Регламент защиты матрицы (OLED Care / Ресурс) и правила безопасной очистки покрытия (${r.coat})</div>
+<div class="oled-care-clean-title font-extrabold text-xs">Регламент защиты матрицы (OLED Care / Ресурс) и правила безопасной очистки покрытия (${r.coat})</div>
 <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-teal-600 text-white">${(isQdOled || isWoled) ? "Авто-очистка в Standby: 5–7 мин" : "Статика 24/7 без выгорания"}</span>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px]">
@@ -8202,7 +8202,7 @@ ctx.lineWidth = 2;
 ctx.strokeRect(24, 44, a4W, a4H);
 ctx.fillStyle = "#0f172a";
 ctx.font = "bold 13px sans-serif";
-ctx.fillText("📄 Лист А4 (Альбомная ширина 29.7 см / 297 мм)", 36, 72);
+ctx.fillText("Лист А4 (Альбомная ширина 29.7 см / 297 мм)", 36, 72);
 ctx.font = "11px sans-serif";
 ctx.fillText(`Занимает ${Math.round((29.7 / screenWidthCm) * 100)}% ширины вашего ${myDiag}″ экрана`, 36, 92);
 const cardW = Math.round(8.56 * pxPerCm);
@@ -8214,7 +8214,7 @@ ctx.strokeStyle = "#2dd4bf";
 ctx.strokeRect(cx, 54, cardW, cardH);
 ctx.fillStyle = "#5eead4";
 ctx.font = "bold 11px sans-serif";
-ctx.fillText("💳 Карта ID-1 (85.6×54 мм)", cx + 8, 76);
+ctx.fillText("Карта ID-1 (85.6×54 мм)", cx + 8, 76);
 ctx.fillStyle = "#cbd5e1";
 ctx.font = "10px sans-serif";
 ctx.fillText("Приложите карту для сверки 1:1", cx + 8, 94);
@@ -8228,7 +8228,7 @@ ctx.fillStyle = "rgba(245, 158, 11, 0.14)";
 ctx.fillRect(x0, 44, w24, h - 54);
 ctx.fillStyle = "#fde68a";
 ctx.font = "bold 13px sans-serif";
-ctx.fillText(`🎯 Киберспортивное окно 24.5″ (ширина 54.3 см = ${Math.round((54.3 / screenWidthCm) * 100)}% ширины вашего ${myDiag}″ экрана)`, x0 + 16, 135);
+ctx.fillText(`Киберспортивное окно 24.5″ (ширина 54.3 см = ${Math.round((54.3 / screenWidthCm) * 100)}% ширины вашего ${myDiag}″ экрана)`, x0 + 16, 135);
 } else {
 const boxes = [
 { label: "34″ UltraWide 21:9 (79.7×33.5 см)", wCm: 79.7, color: "#a855f7" },
@@ -8322,20 +8322,20 @@ bwGbps = isDp21 ? "64–80 Гбит/с (DP 2.1 UHBR13.5 / UHBR20)" : "48–64 Г
 }
 return `<div class="gpu-vram-card p-3 rounded-xl space-y-2 shadow-sm">
 <div class="flex flex-wrap items-center justify-between gap-2">
-<div class="gpu-vram-title font-extrabold text-xs">🎮 Требования к видеокарте (GPU &amp; VRAM) и полосе пропускания под ${res} @ ${hz} Гц</div>
+<div class="gpu-vram-title font-extrabold text-xs">Требования к видеокарте (GPU &amp; VRAM) и полосе пропускания под ${res} @ ${hz} Гц</div>
 <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-600 text-white">Рекомендуемый буфер: ${recVram} (мин. ${minVram})</span>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
 <div class="gpu-vram-subbox p-2 rounded-lg">
-<div class="font-bold text-blue-700 dark:text-blue-400">⚡ Киберспорт (${hz} FPS в CS2 / Valorant):</div>
+<div class="font-bold text-blue-700 dark:text-blue-400">Киберспорт (${hz} FPS в CS2 / Valorant):</div>
 <div class="mt-0.5">Ориентир GPU: <strong>${esportsGpu}</strong> (при частоте ≥300 Гц критичен процессор уровня Ryzen 7 7800X3D / 9800X3D).</div>
 </div>
 <div class="gpu-vram-subbox p-2 rounded-lg">
-<div class="font-bold text-indigo-700 dark:text-indigo-400">🌌 AAA-игры на Ультра + RT (${res}):</div>
+<div class="font-bold text-indigo-700 dark:text-indigo-400">AAA-игры на Ультра + RT (${res}):</div>
 <div class="mt-0.5">Ориентир GPU: <strong>${aaaGpu}</strong> (с поддержкой генерации кадров DLSS 4 / FSR 4 и запасом памяти <strong>${recVram}</strong>).</div>
 </div>
 <div class="gpu-vram-subbox p-2 rounded-lg">
-<div class="font-bold text-emerald-700 dark:text-emerald-400">🔌 Поток видеосигнала (10-bit RGB):</div>
+<div class="font-bold text-emerald-700 dark:text-emerald-400">Поток видеосигнала (10-bit RGB):</div>
 <div class="mt-0.5">Полоса: <strong>~${bwGbps}</strong>. Подключайте комплектным кабелем DP / HDMI 2.1 напрямую в первый слот видеокарты.</div>
 </div>
 </div>
@@ -8360,7 +8360,7 @@ if (!r) return "";
 const stLinks = (r.stores || []).map(s => `${normalizeStoreBadgeLabel(s.name, s.url)}: ${s.url}`).join(" | ") || "Прямые ссылки уточняются";
 const revLine = r.rev_url ? `${r.rev_auth}: ${r.rev_url}` : "Ожидается лабораторный замер";
 return [
-`🖥 **${r.brand} — ${r.model}** (${r.year} г., Тир: ${r.tier})`,
+`**${r.brand} — ${r.model}** (${r.year} г., Тир: ${r.tier})`,
 `• **Экран и частота:** ${r.diag}″ ${r.res} (${r.aspect || "16:9"}) • ${r.hz} Гц`,
 `• **Матрица [CELL/LCM]:** ${r.ptype} — ${r.pmodel}`,
 `• **Покрытие и субпиксели:** ${r.coat} | ${r.subp}`,
@@ -8452,27 +8452,27 @@ ctx.fillRect(0, 0, w, h);
 const padW = 370;
 let padBg = "#1e293b";
 let padBorder = "#475569";
-let mainTitle = "Нажмите сюда или «▶ Начать замер»";
+let mainTitle = "Нажмите сюда или «Начать замер»";
 let subTitle = "Кликните мгновенно, когда поле станет ЗЕЛЁНЫМ";
 if (lab22ReactionState === "waiting") {
 padBg = "#7f1d1d";
 padBorder = "#ef4444";
-mainTitle = "🔴 ЖДИТЕ ЗЕЛЁНЫЙ СИГНАЛ...";
+mainTitle = "ЖДИТЕ ЗЕЛЁНЫЙ СИГНАЛ...";
 subTitle = "Не нажимайте раньше времени!";
 } else if (lab22ReactionState === "ready") {
 padBg = "#065f46";
 padBorder = "#10b981";
-mainTitle = "🟢 ЖМИТЕ СЕЙЧАС! (КЛИК)";
+mainTitle = "ЖМИТЕ СЕЙЧАС! (КЛИК)";
 subTitle = "Идёт отсчёт миллисекунд...";
 } else if (lab22ReactionState === "early") {
 padBg = "#78350f";
 padBorder = "#f59e0b";
-mainTitle = "⚠️ Фальстарт! Слишком рано";
+mainTitle = "Фальстарт! Слишком рано";
 subTitle = "Нажмите ещё раз, чтобы повторить попытку";
 } else if (lab22ReactionState === "result" && lastMs) {
 padBg = "#1e1b4b";
 padBorder = "#818cf8";
-mainTitle = `⚡ Ваша реакция: ${lastMs.toFixed(1)} мс`;
+mainTitle = `Ваша реакция: ${lastMs.toFixed(1)} мс`;
 const avgMs = lab22ReactionHistoryMs.reduce((a, b) => a + b, 0) / Math.max(1, lab22ReactionHistoryMs.length);
 subTitle = `Среднее за ${lab22ReactionHistoryMs.length} попыток: ${avgMs.toFixed(1)} мс (Клик — ещё раз)`;
 }
@@ -8560,7 +8560,7 @@ function renderFilteredCohortSummaryBar(filtered) {
 const bar = document.getElementById("divFilteredCohortSummaryBar");
 if (!bar) return;
 if (!filtered || !filtered.length) {
-bar.innerHTML = `<div class="font-bold text-amber-300">⚠️ По текущим фильтрам не найдено ни одной модели. Нажмите «Сбросить все фильтры», чтобы вернуться ко всей базе (202 модели).</div>`;
+bar.innerHTML = `<div class="font-bold text-amber-300">По текущим фильтрам не найдено ни одной модели. Нажмите «Сбросить все фильтры», чтобы вернуться ко всей базе (202 модели).</div>`;
 return;
 }
 const hands = filtered.map(x => Number(x.hand) || 0).filter(v => v > 0).sort((a, b) => a - b);
@@ -8577,13 +8577,13 @@ return (Number(a.hand) || 999999) - (Number(b.hand) || 999999);
 })[0];
 bar.innerHTML = `
 <div class="flex flex-wrap items-center gap-3">
-<span class="px-2.5 py-1 rounded-lg bg-indigo-600/90 font-extrabold text-white">📊 Выборка: ${filtered.length} из ${DB.catalog.length} (${Math.round((filtered.length / DB.catalog.length) * 100)}%)</span>
-<span>💰 Цена «на руки»: <strong>от ${minHand.toLocaleString("ru-RU")} ₽</strong> • медиана <strong>${medHand.toLocaleString("ru-RU")} ₽</strong> • до <strong>${maxHand.toLocaleString("ru-RU")} ₽</strong></span>
-<span class="hidden sm:inline">⚡ Средние по выборке: <strong>${avgHz} Гц</strong> • GtG 80%: <strong>${avgGtg} мс</strong></span>
+<span class="px-2.5 py-1 rounded-lg bg-indigo-600/90 font-extrabold text-white">Выборка: ${filtered.length} из ${DB.catalog.length} (${Math.round((filtered.length / DB.catalog.length) * 100)}%)</span>
+<span>Цена «на руки»: <strong>от ${minHand.toLocaleString("ru-RU")} ₽</strong> • медиана <strong>${medHand.toLocaleString("ru-RU")} ₽</strong> • до <strong>${maxHand.toLocaleString("ru-RU")} ₽</strong></span>
+<span class="hidden sm:inline">Средние по выборке: <strong>${avgHz} Гц</strong> • GtG 80%: <strong>${avgGtg} мс</strong></span>
 </div>
 <div class="flex flex-wrap items-center gap-2">
-<button type="button" onclick="openModelModal(${bestPick.id})" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] transition shadow-sm" title="Открыть паспорт лучшего монитора в текущей отфильтрованной выборке по соотношению Тир / Цена">🏆 Топ выборки: ${bestPick.brand} ${bestPick.model} (${bestPick.hand.toLocaleString("ru-RU")} ₽)</button>
-${filtered.length >= 2 ? `<button type="button" onclick="compareCohortTop3Models()" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] transition shadow-sm" title="Загрузить до 4 лучших мониторов из текущей отфильтрованной выборки сразу на вкладку 3. Сравнение в 1 клик">⚖️ Сравнить Топ-${Math.min(4, filtered.length)} выборки</button>` : ""}
+<button type="button" onclick="openModelModal(${bestPick.id})" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] transition shadow-sm" title="Открыть паспорт лучшего монитора в текущей отфильтрованной выборке по соотношению Тир / Цена">Топ выборки: ${bestPick.brand} ${bestPick.model} (${bestPick.hand.toLocaleString("ru-RU")} ₽)</button>
+${filtered.length >= 2 ? `<button type="button" onclick="compareCohortTop3Models()" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] transition shadow-sm" title="Загрузить до 4 лучших мониторов из текущей отфильтрованной выборки сразу на вкладку 3. Сравнение в 1 клик">Сравнить Топ-${Math.min(4, filtered.length)} выборки</button>` : ""}
 </div>
 `;
 }
@@ -8773,7 +8773,7 @@ ctx.font = "bold 12px Inter, sans-serif";
 ctx.fillText(`#${idx + 1} [${m.sector}]`, Math.min(w - 75, m.x + 22), Math.max(16, m.y - 6));
 });
 const btnClr = document.getElementById("btnClearPhotoMarkers");
-if (btnClr) btnClr.textContent = `🗑 Очистить маркеры (${photoGridMarkers.length})`;
+if (btnClr) btnClr.textContent = `Очистить маркеры (${photoGridMarkers.length})`;
 }
 function openModelModal(id) {
 currentModalModelId = id;
@@ -8783,7 +8783,7 @@ pushRecentlyViewedMonitor(r.id);
 if (typeof window.__recordRecentMonitor === "function") window.__recordRecentMonitor(r.id);
 document.getElementById("mdlTitle").textContent = `${r.brand} — ${r.model} (${r.year} г., ${r.rel_date || ""})`;
 const _cmpBtnHdr = document.getElementById("btnModalCompareToggle");
-if (_cmpBtnHdr) _cmpBtnHdr.textContent = compareIds.has(r.id) ? "✅ В сравнении" : "⚖️ Сравнить";
+if (_cmpBtnHdr) _cmpBtnHdr.textContent = compareIds.has(r.id) ? "В сравнении" : "Сравнить";
 const _issHdr = document.getElementById("lnkModalReportIssueHdr");
 if (_issHdr) _issHdr.href = "https://github.com/tapocket/monitor_full_database/issues/new?template=fix-error.yml&title=" + encodeURIComponent("[Ошибка] " + (r.brand || "") + " " + (r.model || ""));
 const dutyLine = !(Number(r.hand) > 0)
@@ -8792,7 +8792,7 @@ const dutyLine = !(Number(r.hand) > 0)
 ? `Цена витрины: <strong>${r.rub.toLocaleString("ru-RU")} ₽</strong> ($${r.usd} / ¥${r.cny}) + Таможенная пошлина РФ (>200€): <strong>+${r.duty.toLocaleString("ru-RU")} ₽</strong> = <strong>${r.hand.toLocaleString("ru-RU")} ₽ ИТОГО «НА РУКИ»</strong>`
 : `<strong>${r.rub.toLocaleString("ru-RU")} ₽</strong> ($${r.usd} / ¥${r.cny}) — Пошлина РФ: 0 ₽ (Итого на руки: ${r.hand.toLocaleString("ru-RU")} ₽)`);
 const revHtml = r.rev_url
-? `<a href="${r.rev_url}" target="_blank" rel="noopener" class="text-blue-600 font-bold hover:underline">▶ ${r.rev_auth} (${r.rev_url})</a>`
+? `<a href="${r.rev_url}" target="_blank" rel="noopener" class="text-blue-600 font-bold hover:underline">${r.rev_auth} (${r.rev_url})</a>`
 : `<span class="text-slate-500">${r.rev_auth || "Нет обзора (Ожидается лабораторный тест)"}</span>`;
 const rows = [
 ["1–2. Бренд, Модель и Региональная версия [CN] ↔ [Global/RU]", `<strong>${r.brand} — ${r.model}</strong> • <span class="text-blue-700 font-semibold">${r.reg}</span>`],
@@ -8841,7 +8841,7 @@ const curGpuVal = (document.getElementById("selUserGpu") || {}).value || "rtx40"
 const gpuOptsHtml = Object.entries(GPU_PROFILES_META).map(([k, v]) => `<option value="${k}" ${k === curGpuVal ? "selected" : ""}>${v.title}</option>`).join("");
 const gpuBannerHtml = `<div class="p-3 rounded-xl border ${gpuCard.badgeCls} space-y-2">
 <div class="flex flex-wrap items-center justify-between gap-2">
-<div class="font-bold">🎮 Профиль вашей видеокарты (меняет расчёт кабеля, DSC и FPS прямо в паспорте):</div>
+<div class="font-bold">Профиль вашей видеокарты (меняет расчёт кабеля, DSC и FPS прямо в паспорте):</div>
 <div>${dealCard.badgeHtml}</div>
 </div>
 <select id="selModalUserGpu" class="w-full border border-slate-300 rounded-lg px-2 py-1 bg-white text-slate-900 font-bold text-xs">${gpuOptsHtml}</select>
@@ -8867,8 +8867,8 @@ document.getElementById("mdlBody").innerHTML =
 buildLiteBuyerSummaryCardHtml(r) +
 `<div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-2">
 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 pb-2">
-<span class="font-bold text-slate-900 dark:text-white text-xs">⚡ Главные параметры монитора (Облегчённая карточка — 12 пунктов)</span>
-<button id="btnExpandFull62InModal" class="bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-600 text-[11px] font-bold px-2.5 py-1 rounded-md transition">🔬 Открыть все 62 параметра и аналитику</button>
+<span class="font-bold text-slate-900 dark:text-white text-xs">Главные параметры монитора (Облегчённая карточка — 12 пунктов)</span>
+<button id="btnExpandFull62InModal" class="bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-600 text-[11px] font-bold px-2.5 py-1 rounded-md transition">Открыть все 62 параметра и аналитику</button>
 </div>` +
 liteRows.map(([k, v]) => `
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-1 border-b border-slate-100 dark:border-slate-800 pb-2 text-xs">
@@ -8905,15 +8905,15 @@ return `<strong>${r.diag}"</strong> • ${r.res || "—"} • <strong>${g.ppi} P
 ];
 document.getElementById("mdlBody").innerHTML =
 `<div id="mdlQuickNav" class="sticky top-0 z-10 -mx-1 px-2 py-1.5 mb-2 rounded-lg bg-slate-100/95 dark:bg-slate-800/95 backdrop-blur border border-slate-200 dark:border-slate-700 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">` +
-`<button type="button" data-mdl-jump="mdlSecPassport" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition">🪪 Паспорт</button>` +
-`<button type="button" data-mdl-jump="divCleanSpecsTable" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition">📑 Характеристики</button>` +
-`<button type="button" data-mdl-jump="dtlModalLazyEngineering" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition">🔬 Аналитика</button>` +
+`<button type="button" data-mdl-jump="mdlSecPassport" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition">Паспорт</button>` +
+`<button type="button" data-mdl-jump="divCleanSpecsTable" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition">Характеристики</button>` +
+`<button type="button" data-mdl-jump="dtlModalLazyEngineering" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition">Аналитика</button>` +
 `</div><div id="mdlSecPassport"></div>` +
 buildLiteBuyerSummaryCardHtml(r) +
 buildTop3CompetitorsInBudgetCardHtml(r) +
 buildUserNoteCardHtml(r) +
 `<div id="divCleanSpecsTable" class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-2">
-<div class="font-bold text-slate-900 dark:text-white text-xs border-b border-slate-200 dark:border-slate-700 pb-2">📑 Проверенные характеристики (18 реальных параметров):</div>` +
+<div class="font-bold text-slate-900 dark:text-white text-xs border-b border-slate-200 dark:border-slate-700 pb-2">Проверенные характеристики (18 реальных параметров):</div>` +
 cleanSpecRows.map(([k, v]) => `
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-1 border-b border-slate-100 dark:border-slate-800 pb-2 text-xs">
 <div class="font-semibold text-slate-500 dark:text-slate-400">${k}</div>
@@ -8922,8 +8922,8 @@ cleanSpecRows.map(([k, v]) => `
 `</div>` +
 `<details id="dtlModalLazyEngineering" class="win-lazy-accordion rounded-xl p-3">
 <summary class="cursor-pointer font-bold text-xs select-none flex items-center justify-between gap-2">
-<span>🔬 Расширенная инженерная аналитика (Графики, Субпиксели/HiDPI, GPU/Кабель, OSD/HDR, Сервис-меню)</span>
-<span class="text-[11px] opacity-70">Развернуть ▾</span>
+<span>Расширенная инженерная аналитика (Графики, Субпиксели/HiDPI, GPU/Кабель, OSD/HDR, Сервис-меню)</span>
+<span class="text-[11px] opacity-70">Развернуть </span>
 </summary>
 <div id="divModalLazyEngineeringBody" class="pt-3 space-y-3 text-xs opacity-80">Загрузка модулей...</div>
 </details>`;
@@ -8987,7 +8987,7 @@ btnCopyPvzWeak.addEventListener("click", () => {
 const pvz = computePersonalizedPvzWeakSpotChecklist(r);
 const txt = `Персональный чек-лист ПВЗ (${r.brand} ${r.model}):\n` + pvz.steps.join("\n");
 try { if (navigator.clipboard) navigator.clipboard.writeText(txt); } catch(e) {}
-showToast("📋 Персональный 5-шаговый чек-лист ПВЗ скопирован!");
+showToast("Персональный 5-шаговый чек-лист ПВЗ скопирован!");
 });
 }
 ["selTurnkeyArm", "selTurnkeyCable", "selTurnkeyLight", "selTurnkeyUps"].forEach(selId => {
@@ -9008,7 +9008,7 @@ btnCopyTk.addEventListener("click", () => {
 const tk = computeInteractiveTurnkeyOptions(r);
 const txt = `Смета рабочего места под ключ (${r.brand} ${r.model}):\n• Монитор на руки: ${(r.hand || r.rub).toLocaleString("ru-RU")} ₽\n• Кронштейн: ${tk.armChoice.name} (+${tk.armChoice.rub} ₽)\n• Кабель: ${tk.cableChoice.name} (+${tk.cableChoice.rub} ₽)\n• Свет: ${tk.lightChoice.name} (+${tk.lightChoice.rub} ₽)\n• Защита питания: ${tk.upsChoice.name} (+${tk.upsChoice.rub} ₽)\n= ИТОГО ПОД КЛЮЧ: ${tk.totalRub.toLocaleString("ru-RU")} ₽`;
 try { if (navigator.clipboard) navigator.clipboard.writeText(txt); } catch(e) {}
-showToast("📋 Смета рабочего места под ключ скопирована в буфер обмена!");
+showToast("Смета рабочего места под ключ скопирована в буфер обмена!");
 });
 }
 document.querySelectorAll(".alt-mdl-btn").forEach(b => b.addEventListener("click", () => openModelModal(Number(b.dataset.altMdl))));
@@ -9023,7 +9023,7 @@ if (btnCopyPvzShort) {
 btnCopyPvzShort.addEventListener("click", () => {
 const shortTxt = `ПВЗ-шпаргалка: ${r.brand} ${r.model} | Ожидаемая матрица CELL: ${r.pmodel} | Итого на руки: ${r.hand.toLocaleString("ru-RU")} ₽ | Overdrive: ${r.od}`;
 try { if (navigator.clipboard) navigator.clipboard.writeText(shortTxt); } catch(e) {}
-showToast("📋 Короткая шпаргалка для смартфона скопирована!");
+showToast("Короткая шпаргалка для смартфона скопирована!");
 });
 }
 const btnSaveNote = document.getElementById("btnSaveModalUserNote");
@@ -9032,7 +9032,7 @@ btnSaveNote.addEventListener("click", () => {
 const val = (document.getElementById("inpModalUserNote") || {}).value || "";
 setUserNote(r.id, val);
 renderCatalog();
-showToast(val.trim() ? "📝 Личная заметка к модели сохранена!" : "🗑 Заметка удалена");
+showToast(val.trim() ? "Личная заметка к модели сохранена!" : "Заметка удалена");
 });
 }
 mdlBodyEl.querySelectorAll(".twin-jump-btn").forEach(btn => {
@@ -9046,7 +9046,7 @@ chk.addEventListener("change", () => {
 const doneCnt = Array.from(firstRunChks).filter(c => c.checked).length;
 lblFirstRunProg.textContent = `Выполнено: ${doneCnt} / ${firstRunChks.length}`;
 if (doneCnt === firstRunChks.length) {
-showToast("🎉 Поздравляем! Все 8 шагов первичной настройки монитора выполнены!");
+showToast("Поздравляем! Все 8 шагов первичной настройки монитора выполнены!");
 }
 });
 });
@@ -9058,7 +9058,7 @@ document.getElementById("mdlDetail").classList.add("hidden");
 document.getElementById("mdlDetail").classList.remove("flex");
 document.getElementById("fltSearch").value = cellQ;
 renderCatalog();
-showToast(`🧬 Отфильтрованы все модели на матрице: ${cellQ}`);
+showToast(`Отфильтрованы все модели на матрице: ${cellQ}`);
 });
 });
 const selMdlGpu = document.getElementById("selModalUserGpu");
@@ -9412,23 +9412,23 @@ const trHead = document.getElementById("trCatalogHead");
 if (trHead) {
 if (isLiteMode) {
 trHead.innerHTML = `
-<th class="p-2.5 border-b border-slate-700 w-14 text-center">№ / ⭐</th>
-<th data-sort-col="model" class="sort-th p-2.5 border-b border-slate-700 cursor-pointer">1. Монитор и Назначение <span class="sort-ind text-slate-400">↕</span></th>
-<th data-sort-col="hz" class="sort-th p-2.5 border-b border-slate-700 cursor-pointer">2. Экран, Разрешение и Частота <span class="sort-ind text-slate-400">↕</span></th>
-<th data-sort-col="hdr" class="sort-th p-2.5 border-b border-slate-700 cursor-pointer">3. Матрица, Покрытие и Яркость <span class="sort-ind text-slate-400">↕</span></th>
+<th class="p-2.5 border-b border-slate-700 w-14 text-center">№ / </th>
+<th data-sort-col="model" class="sort-th p-2.5 border-b border-slate-700 cursor-pointer">1. Монитор и Назначение <span class="sort-ind text-slate-400"><svg class="winui-sort-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;opacity:.65;margin-left:3px"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></span></th>
+<th data-sort-col="hz" class="sort-th p-2.5 border-b border-slate-700 cursor-pointer">2. Экран, Разрешение и Частота <span class="sort-ind text-slate-400"><svg class="winui-sort-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;opacity:.65;margin-left:3px"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></span></th>
+<th data-sort-col="hdr" class="sort-th p-2.5 border-b border-slate-700 cursor-pointer">3. Матрица, Покрытие и Яркость <span class="sort-ind text-slate-400"><svg class="winui-sort-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;opacity:.65;margin-left:3px"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></span></th>
 <th class="p-2.5 border-b border-slate-700">4. Порты, Звук и Подставка</th>
-<th data-sort-col="hand" class="sort-th p-2.5 border-b border-slate-700 cursor-pointer">5. Оценка и Цена в магазинах <span class="sort-ind text-slate-400">↕</span></th>`;
+<th data-sort-col="hand" class="sort-th p-2.5 border-b border-slate-700 cursor-pointer">5. Оценка и Цена в магазинах <span class="sort-ind text-slate-400"><svg class="winui-sort-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;opacity:.65;margin-left:3px"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></span></th>`;
 } else {
 trHead.innerHTML = `
 <th class="p-2.5 border-b border-slate-700 w-14 text-center">№ / Сравн.</th>
-<th data-sort-col="model" class="sort-th p-2.5 border-b border-slate-700 cursor-pointer">Бренд, Модель и Регион [CN]↔[RU] <span class="sort-ind text-slate-400">↕</span></th>
-<th data-sort-col="tier" class="sort-th p-2.5 border-b border-slate-700 cursor-pointer">Тир / Сценарий <span class="sort-ind text-slate-400">↕</span></th>
-<th data-sort-col="hz" class="sort-th p-2.5 border-b border-slate-700 cursor-pointer">Экран и Герцовка <span class="sort-ind text-slate-400">↕</span></th>
-<th data-sort-col="zones" class="sort-th p-2.5 border-b border-slate-700 cursor-pointer">Матрица, Покрытие и Зоны FALD <span class="sort-ind text-slate-400">↕</span></th>
-<th data-sort-col="gtg" class="sort-th p-2.5 border-b border-slate-700 cursor-pointer">Отклик GtG / Разгон / Lag <span class="sort-ind text-slate-400">↕</span></th>
-<th data-sort-col="cr" class="sort-th p-2.5 border-b border-slate-700 cursor-pointer">Контраст и HDR по окнам APL <span class="sort-ind text-slate-400">↕</span></th>
+<th data-sort-col="model" class="sort-th p-2.5 border-b border-slate-700 cursor-pointer">Бренд, Модель и Регион [CN]↔[RU] <span class="sort-ind text-slate-400"><svg class="winui-sort-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;opacity:.65;margin-left:3px"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></span></th>
+<th data-sort-col="tier" class="sort-th p-2.5 border-b border-slate-700 cursor-pointer">Тир / Сценарий <span class="sort-ind text-slate-400"><svg class="winui-sort-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;opacity:.65;margin-left:3px"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></span></th>
+<th data-sort-col="hz" class="sort-th p-2.5 border-b border-slate-700 cursor-pointer">Экран и Герцовка <span class="sort-ind text-slate-400"><svg class="winui-sort-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;opacity:.65;margin-left:3px"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></span></th>
+<th data-sort-col="zones" class="sort-th p-2.5 border-b border-slate-700 cursor-pointer">Матрица, Покрытие и Зоны FALD <span class="sort-ind text-slate-400"><svg class="winui-sort-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;opacity:.65;margin-left:3px"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></span></th>
+<th data-sort-col="gtg" class="sort-th p-2.5 border-b border-slate-700 cursor-pointer">Отклик GtG / Разгон / Lag <span class="sort-ind text-slate-400"><svg class="winui-sort-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;opacity:.65;margin-left:3px"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></span></th>
+<th data-sort-col="cr" class="sort-th p-2.5 border-b border-slate-700 cursor-pointer">Контраст и HDR по окнам APL <span class="sort-ind text-slate-400"><svg class="winui-sort-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;opacity:.65;margin-left:3px"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></span></th>
 <th class="p-2.5 border-b border-slate-700">Колонки / KVM / Высота</th>
-<th data-sort-col="hand" class="sort-th p-2.5 border-b border-slate-700 cursor-pointer">Цена «на руки» (с пошлиной РФ) и Магазины <span class="sort-ind text-slate-400">↕</span></th>`;
+<th data-sort-col="hand" class="sort-th p-2.5 border-b border-slate-700 cursor-pointer">Цена «на руки» (с пошлиной РФ) и Магазины <span class="sort-ind text-slate-400"><svg class="winui-sort-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;opacity:.65;margin-left:3px"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></span></th>`;
 }
 }
 const tbody = document.getElementById("tblCatalogBody");
@@ -9437,21 +9437,21 @@ const tierBadge = r.tier.startsWith("S") ? "bg-emerald-100 text-emerald-900" :
 r.tier.startsWith("A") ? "bg-sky-100 text-sky-900" :
 r.tier.startsWith("B") ? "bg-amber-100 text-amber-900" : "bg-slate-100 text-slate-700";
 const spkBadge = r.has_spk
-? `<div class="text-emerald-800 font-semibold" title="${r.spk.replace(/"/g, '&quot;')}">🔊 ${formatSpkShort(r.spk)}</div>`
-: `<div class="text-slate-400" title="${r.spk.replace(/"/g, '&quot;')}">🔇 Только 3.5 мм</div>`;
+? `<div class="text-emerald-800 font-semibold" title="${r.spk.replace(/"/g, '&quot;')}">${formatSpkShort(r.spk)}</div>`
+: `<div class="text-slate-400" title="${r.spk.replace(/"/g, '&quot;')}">Только 3.5 мм</div>`;
 const kvmBadge = r.has_kvm
-? `<div class="text-blue-800 font-semibold mt-0.5">⚡ Есть KVM-хаб</div>`
+? `<div class="text-blue-800 font-semibold mt-0.5">Есть KVM-хаб</div>`
 : "";
 const revLink = r.rev_url
-? `<a href="${r.rev_url}" target="_blank" rel="noopener" class="text-blue-600 hover:underline block mt-1">▶ ${r.rev_auth}</a>`
+? `<a href="${r.rev_url}" target="_blank" rel="noopener" class="text-blue-600 hover:underline block mt-1">${r.rev_auth}</a>`
 : "";
 const regBadge = r.reg.includes("CN")
 ? `<span class="inline-block bg-amber-100 text-amber-900 text-[10px] font-bold px-1.5 py-0.5 rounded mt-0.5">${r.reg}</span>`
 : `<span class="inline-block bg-sky-100 text-sky-900 text-[10px] font-semibold px-1.5 py-0.5 rounded mt-0.5">${r.reg}</span>`;
 const checked = compareIds.has(r.id) ? "checked" : "";
 const faldLagBadge = r.in_lag.includes("всего +")
-? `<div class="text-emerald-800 text-[10px] font-semibold mt-0.5">⚡ FALD без буфера</div>`
-: (r.in_lag.includes("буферизирует кадр") ? `<div class="text-amber-900 text-[10px] font-semibold mt-0.5">⚠ FALD +8.5..9.8 мс</div>` : "");
+? `<div class="text-emerald-800 text-[10px] font-semibold mt-0.5">FALD без буфера</div>`
+: (r.in_lag.includes("буферизирует кадр") ? `<div class="text-amber-900 text-[10px] font-semibold mt-0.5">FALD +8.5..9.8 мс</div>` : "");
 if (isLiteMode) {
 const hasUsbC = String(r.ports || "").toUpperCase().includes("USB-C") || String(r.ports || "").toUpperCase().includes("THUNDERBOLT");
 return `<tr class="hover:bg-slate-50 align-top">
@@ -9459,13 +9459,13 @@ return `<tr class="hover:bg-slate-50 align-top">
 <div class="text-[10px] font-bold text-slate-400 mb-0.5">#${rowIdx + 1}</div>
 <div class="flex items-center justify-center gap-1">
 <input type="checkbox" data-cmp-id="${r.id}" class="cmp-chk w-4 h-4 accent-blue-600 cursor-pointer" title="К сравнению" ${checked} />
-<button type="button" data-fav-id="${r.id}" class="fav-btn text-sm leading-none ${favoriteIds.has(r.id) ? 'text-amber-400' : 'text-slate-300 hover:text-amber-400'}">${favoriteIds.has(r.id) ? "⭐" : "☆"}</button>
+<button type="button" data-fav-id="${r.id}" class="fav-btn text-sm leading-none ${favoriteIds.has(r.id) ? 'text-amber-400' : 'text-slate-300 hover:text-amber-400'}">${favoriteIds.has(r.id) ? "" : ""}</button>
 </div>
 </td>
 <td class="p-2.5">
 <button data-mdl-id="${r.id}" class="mdl-open-btn font-bold text-blue-700 hover:underline text-left block text-xs">${r.brand} — ${r.model}</button>
 <div class="text-[11px] text-slate-600 mt-0.5">${r.use}</div>
-<div class="text-[11px] text-slate-500 mt-0.5">💬 ${r.comm}</div>
+<div class="text-[11px] text-slate-500 mt-0.5">${r.comm}</div>
 </td>
 <td class="p-2.5">
 <div class="font-bold text-slate-900">${r.diag}" • ${r.res}</div>
@@ -9478,7 +9478,7 @@ return `<tr class="hover:bg-slate-50 align-top">
 </td>
 <td class="p-2.5 text-[11px]">
 ${spkBadge}
-<div class="text-slate-700 mt-0.5">${hasUsbC ? "🔌 Есть USB-C / Thunderbolt" : "🔌 HDMI / DisplayPort"}</div>
+<div class="text-slate-700 mt-0.5">${hasUsbC ? "Есть USB-C / Thunderbolt" : "HDMI / DisplayPort"}</div>
 <div class="text-slate-500 mt-0.5">${r.ergo.split(",")[0]}</div>
 </td>
 <td class="p-2.5">
@@ -9493,19 +9493,19 @@ return `<tr class="hover:bg-slate-50 align-top">
 <div class="text-[10px] font-bold text-slate-400 mb-0.5">#${rowIdx + 1}</div>
 <div class="flex items-center justify-center gap-1">
 <input type="checkbox" data-cmp-id="${r.id}" class="cmp-chk w-4 h-4 accent-blue-600 cursor-pointer" title="Добавить к сравнению" ${checked} />
-<button type="button" data-fav-id="${r.id}" class="fav-btn text-sm leading-none ${favoriteIds.has(r.id) ? 'text-amber-400' : 'text-slate-300 hover:text-amber-400'}" title="В избранное">${favoriteIds.has(r.id) ? "⭐" : "☆"}</button>
+<button type="button" data-fav-id="${r.id}" class="fav-btn text-sm leading-none ${favoriteIds.has(r.id) ? 'text-amber-400' : 'text-slate-300 hover:text-amber-400'}" title="В избранное">${favoriteIds.has(r.id) ? "" : ""}</button>
 </div>
 </td>
 <td class="p-2.5">
 <button data-mdl-id="${r.id}" class="mdl-open-btn font-bold text-blue-700 hover:underline text-left block leading-snug">${r.model}</button>
 <div class="flex flex-wrap items-center gap-1.5 mt-1">${regBadge}<span class="text-slate-500 text-[11px]">${r.brand} • ${r.year} г.</span></div>
 ${typeof buildQuickSpecBadgesHtml === 'function' ? buildQuickSpecBadgesHtml(r) : ''}
-${getUserNote(r.id) ? `<div class="mt-1 bg-amber-100 text-amber-950 border border-amber-300 px-1.5 py-0.5 rounded text-[10px] font-semibold">📝 ${getUserNote(r.id)}</div>` : ""}
+${getUserNote(r.id) ? `<div class="mt-1 bg-amber-100 text-amber-950 border border-amber-300 px-1.5 py-0.5 rounded text-[10px] font-semibold">${getUserNote(r.id)}</div>` : ""}
 </td>
 <td class="p-2.5">
 <div class="flex flex-wrap items-center gap-1">
 <span class="inline-block font-bold px-2 py-0.5 rounded ${tierBadge}">${r.tier}</span>
-<span class="inline-block bg-indigo-50 text-indigo-900 border border-indigo-200 text-[10px] font-extrabold px-1.5 py-0.5 rounded" title="Средний балл по 6 осям Инженерного Радара">🕸 ${computeSixAxisRadarScores(r).avgScore}/100</span>
+<span class="inline-block bg-indigo-50 text-indigo-900 border border-indigo-200 text-[10px] font-extrabold px-1.5 py-0.5 rounded" title="Средний балл по 6 осям Инженерного Радара">${computeSixAxisRadarScores(r).avgScore}/100</span>
 </div>
 <div class="text-[11px] text-slate-600 mt-1">${r.use}</div>
 </td>
@@ -9559,10 +9559,10 @@ return `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-2
 <div class="flex items-center gap-1.5">
 <span class="font-bold text-slate-400">#${rowIdx + 1}</span>
 <input type="checkbox" data-cmp-id="${r.id}" class="cmp-chk w-4 h-4 accent-blue-600 cursor-pointer" title="К сравнению" ${checked} />
-<button type="button" data-fav-id="${r.id}" class="fav-btn text-sm leading-none ${favoriteIds.has(r.id) ? 'text-amber-400' : 'text-slate-300'}">${favoriteIds.has(r.id) ? "⭐" : "☆"}</button>
+<button type="button" data-fav-id="${r.id}" class="fav-btn text-sm leading-none ${favoriteIds.has(r.id) ? 'text-amber-400' : 'text-slate-300'}">${favoriteIds.has(r.id) ? "" : ""}</button>
 <span class="bg-emerald-100 text-emerald-900 font-bold px-2 py-0.5 rounded text-[11px]">Тир ${r.tier.split(" ")[0]}</span>
 </div>
-<button type="button" data-pvz-id="${r.id}" class="pvz-open-btn bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded">📋 ПВЗ</button>
+<button type="button" data-pvz-id="${r.id}" class="pvz-open-btn bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded">ПВЗ</button>
 </div>
 <button type="button" data-mdl-id="${r.id}" class="mdl-open-btn font-extrabold text-blue-700 hover:underline text-left text-sm block">${r.brand} — ${r.model}</button>
 <div class="text-slate-500 text-[11px]">${r.reg} • ${r.year} г. • OEM: ${r.oem.split("|")[0]}</div>
@@ -9572,19 +9572,19 @@ return `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-2
 <div><strong>Матрица:</strong> ${r.ptype} (${r.pmodel})</div>
 <div><strong>Яркость:</strong> SDR ${r.sdr_max} / HDR ${r.hdr} нит</div>
 <div><strong>Покрытие:</strong> ${r.coat}</div>
-<div><strong>Звук:</strong> ${r.has_spk ? "🔊 " + formatSpkShort(r.spk) : "🔇 Только 3.5 мм"}</div>
+<div><strong>Звук:</strong> ${r.has_spk ? "" + formatSpkShort(r.spk) : "Только 3.5 мм"}</div>
 </div>
 <div class="text-slate-700 dark:text-slate-300 text-[11px]"><strong>Для чего:</strong> ${r.use}</div>
-<div class="text-slate-600 dark:text-slate-400 text-[11px]">💬 ${r.comm}</div>
+<div class="text-slate-600 dark:text-slate-400 text-[11px]">${r.comm}</div>
 <div class="flex flex-wrap gap-1 pt-0.5">
-<span class="border text-[10px] font-semibold px-1.5 py-0.5 rounded ${ey.badgeCls}">👁 Глаза: ${ey.score}/100</span>
+<span class="border text-[10px] font-semibold px-1.5 py-0.5 rounded ${ey.badgeCls}">Глаза: ${ey.score}/100</span>
 <span class="border text-[10px] font-semibold px-1.5 py-0.5 rounded ${gv.badgeCls}">${gv.shortBadge} • ~${fp.espFps} FPS</span>
 </div>
 </div>
 <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
 <div class="flex items-center justify-between gap-2">
 <div>${renderPriceAndDutyHtml(r)}</div>
-<button type="button" data-mdl-id="${r.id}" class="mdl-open-btn bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2.5 py-1.5 rounded-lg text-[11px]">🔍 Все 62 параметра</button>
+<button type="button" data-mdl-id="${r.id}" class="mdl-open-btn bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2.5 py-1.5 rounded-lg text-[11px]">Все 62 параметра</button>
 </div>
 <div>${renderStoreBadges(r.stores, r.brand, r.model)}</div>
 </div>
@@ -9737,10 +9737,10 @@ const r = DB.catalog.find(x => x.id === id);
 if (!r || !r.stores || !r.stores.length) return;
 const primaryStore = r.stores[0];
 if (btnEl) {
-btnEl.textContent = "⏳ Запрос...";
+btnEl.textContent = "Запрос...";
 btnEl.disabled = true;
 }
-showToast(`🔄 Запрос актуальной цены «${r.model}» по ссылке ${primaryStore.name}...`);
+showToast(`Запрос актуальной цены «${r.model}» по ссылке ${primaryStore.name}...`);
 const liveRub = await fetchLivePriceFromUrl(primaryStore.url);
 if (liveRub) {
 applyNewLivePriceToModel(r, liveRub, primaryStore.name);
@@ -9749,10 +9749,10 @@ renderFinder();
 renderMarket();
 renderFlagships();
 renderReferenceSheets();
-showToast(`✅ Цена «${r.model}» обновлена онлайн по ссылке: ${liveRub.toLocaleString("ru-RU")} ₽ (на руки: ${r.hand.toLocaleString("ru-RU")} ₽)`);
+showToast(`Цена «${r.model}» обновлена онлайн по ссылке: ${liveRub.toLocaleString("ru-RU")} ₽ (на руки: ${r.hand.toLocaleString("ru-RU")} ₽)`);
 } else {
 if (btnEl) {
-btnEl.textContent = "🔄 По ссылке";
+btnEl.textContent = "По ссылке";
 btnEl.disabled = false;
 }
 const manual = typeof window.prompt === "function"
@@ -9767,7 +9767,7 @@ renderFinder();
 renderMarket();
 renderFlagships();
 renderReferenceSheets();
-showToast(`✅ Цена «${r.model}» пересчитана: ${r.rub.toLocaleString("ru-RU")} ₽ (пошлина: ${r.duty.toLocaleString("ru-RU")} ₽, на руки: ${r.hand.toLocaleString("ru-RU")} ₽)`);
+showToast(`Цена «${r.model}» пересчитана: ${r.rub.toLocaleString("ru-RU")} ₽ (пошлина: ${r.duty.toLocaleString("ru-RU")} ₽, на руки: ${r.hand.toLocaleString("ru-RU")} ₽)`);
 }
 }
 }
@@ -9798,7 +9798,7 @@ const resp = await fetch("./prices_live.json", { cache: "no-store" });
 if (resp.ok) {
 const data = await resp.json();
 const cnt = applyPricesLiveJsonObject(data, "авто prices_live.json");
-if (cnt > 0) showToast(`🟢 Автоматически подгружены актуальные цены из prices_live.json (${cnt} мод.)`);
+if (cnt > 0) showToast(`Автоматически подгружены актуальные цены из prices_live.json (${cnt} мод.)`);
 }
 }
 } catch (e) {}
@@ -9816,9 +9816,9 @@ m.classList.remove("flex");
 document.getElementById("btnRunBatchLiveSync").addEventListener("click", async () => {
 const btn = document.getElementById("btnRunBatchLiveSync");
 const candidates = DB.catalog.filter(hasDirectStoreCard).slice(0, 12);
-btn.textContent = "⏳ Проверка витрин...";
+btn.textContent = "Проверка витрин...";
 btn.disabled = true;
-showToast(`🔄 Запуск онлайн-проверки цен по прямым ссылкам (${candidates.length} витрин)...`);
+showToast(`Запуск онлайн-проверки цен по прямым ссылкам (${candidates.length} витрин)...`);
 let updatedCount = 0;
 for (const r of candidates) {
 const liveRub = await fetchLivePriceFromUrl(r.stores[0].url);
@@ -9827,7 +9827,7 @@ applyNewLivePriceToModel(r, liveRub, r.stores[0].name);
 updatedCount++;
 }
 }
-btn.textContent = "🚀 Запустить онлайн-обновление по ссылкам";
+btn.textContent = "Запустить онлайн-обновление по ссылкам";
 btn.disabled = false;
 renderCatalog();
 renderFinder();
@@ -9835,9 +9835,9 @@ renderMarket();
 renderFlagships();
 renderReferenceSheets();
 if (updatedCount > 0) {
-showToast(`✅ Онлайн-обновление завершено: актуализировано ${updatedCount} цен!`);
+showToast(`Онлайн-обновление завершено: актуализировано ${updatedCount} цен!`);
 } else {
-showToast("ℹ Для защиты от CORS используйте кнопку «🔄 По ссылке» у нужной модели или загрузите prices_live.json");
+showToast("ℹ Для защиты от CORS используйте кнопку «По ссылке» у нужной модели или загрузите prices_live.json");
 }
 });
 document.getElementById("btnDownloadPricesJson").addEventListener("click", () => {
@@ -9859,7 +9859,7 @@ const a = document.createElement("a");
 a.href = URL.createObjectURL(blob);
 a.download = "prices_live.json";
 a.click();
-showToast("📥 Слепок цен prices_live.json сохранен");
+showToast("Слепок цен prices_live.json сохранен");
 });
 document.getElementById("inpUploadPricesJson").addEventListener("change", e => {
 const file = (e.target.files || [])[0];
@@ -9869,9 +9869,9 @@ reader.onload = ev => {
 try {
 const parsed = JSON.parse(ev.target.result);
 const cnt = applyPricesLiveJsonObject(parsed, "импорт JSON");
-showToast(`✅ Обновлено цен из файла prices_live.json: ${cnt}`);
+showToast(`Обновлено цен из файла prices_live.json: ${cnt}`);
 } catch (err) {
-showToast("⚠ Ошибка чтения JSON-файла цен");
+showToast("Ошибка чтения JSON-файла цен");
 }
 };
 reader.readAsText(file);
@@ -9943,7 +9943,7 @@ dscCnt++;
 });
 if (hintBox) {
 hintBox.innerHTML = `
-<div><strong>🎯 Активный видеоадаптер:</strong> ${meta.title}</div>
+<div><strong>Активный видеоадаптер:</strong> ${meta.title}</div>
 <div>• <strong>Видеовыходы карты:</strong> ${meta.ports}</div>
 <div>• <strong>Рекомендуемый кабель:</strong> ${meta.cableRec}</div>
 <div>• <strong>Статистика по всей базе (${DB.catalog.length} мод.) для «${meta.short}»:</strong> без сжатия DSC: <strong>${noDscCnt} мод.</strong> • через VESA DSC 1.2a: <strong>${dscCnt} мод.</strong>${limitedCnt > 0 ? ` • с лимитом частоты: <strong class="text-rose-700">${limitedCnt} мод.</strong>` : ""}</div>
@@ -9957,7 +9957,7 @@ const fp = computeGpuFpsAndUpscaling(r);
 const c = computeDetailedCableAndDsc(r);
 qBox.innerHTML = `
 <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-<div><strong>🖥 Тест совместимости:</strong> <button type="button" data-open-mdl-id="${r.id}" class="text-blue-700 hover:underline font-extrabold">${r.brand} ${r.model}</button> (${r.diag}" ${r.res} @ ${r.max_hz} Гц)</div>
+<div><strong>Тест совместимости:</strong> <button type="button" data-open-mdl-id="${r.id}" class="text-blue-700 hover:underline font-extrabold">${r.brand} ${r.model}</button> (${r.diag}" ${r.res} @ ${r.max_hz} Гц)</div>
 <button type="button" data-open-mdl-id="${r.id}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-2 py-0.5 rounded text-[10px]">Открыть полный паспорт →</button>
 </div>
 <div>• <strong>Поток видеосигнала 10-bit 4:4:4:</strong> <strong>${c.gbps10bit} Гбит/с</strong> (8-bit: ${c.gbps8bit} Гбит/с) • Порты монитора: ${r.ports}</div>
@@ -9984,7 +9984,7 @@ openModelModal(currentModalModelId);
 }
 const gpuKey = (document.getElementById("selUserGpu") || {}).value || "rtx40";
 const meta = GPU_PROFILES_META[gpuKey] || GPU_PROFILES_META.rtx40;
-showToast(`🎮 Выбрана видеокарта «${meta.short}»: пересчитаны Гбит/с, DSC и FPS для всех ${DB.catalog.length} мониторов!`);
+showToast(`Выбрана видеокарта «${meta.short}»: пересчитаны Гбит/с, DSC и FPS для всех ${DB.catalog.length} мониторов!`);
 });
 const selGpuQuickEl = document.getElementById("selGpuQuickModel");
 if (selGpuQuickEl) {
@@ -10039,7 +10039,7 @@ deferredPwaPrompt.prompt();
 await deferredPwaPrompt.userChoice;
 deferredPwaPrompt = null;
 } else {
-showToast("📲 Используйте меню браузера «Установить приложение / На главный экран»");
+showToast("Используйте меню браузера «Установить приложение / На главный экран»");
 }
 });
 autoLoadExternalPricesLiveJson();
@@ -10083,7 +10083,7 @@ const btnGridToggle = document.getElementById("btnToggleCatalogGridView");
 if (btnGridToggle) {
 btnGridToggle.addEventListener("click", () => {
 isCatalogGridView = !isCatalogGridView;
-btnGridToggle.textContent = isCatalogGridView ? "📋 Вид: Вернуть Таблицу" : "🗂 Вид: Таблица ↔ Плитка карточек";
+btnGridToggle.textContent = isCatalogGridView ? "Вид: Вернуть Таблицу" : "Вид: Таблица ↔ Плитка карточек";
 renderCatalog();
 });
 }
@@ -10152,13 +10152,13 @@ const btnCopyShareUrl = document.getElementById("btnCopyShareUrlLink");
 if (btnCopyShareUrl) btnCopyShareUrl.addEventListener("click", () => {
 const v = (document.getElementById("inpShareUrlLink") || {}).value || "";
 if (navigator.clipboard && v) navigator.clipboard.writeText(v);
-showToast("📋 Ссылка на вашу подборку скопирована в буфер обмена!");
+showToast("Ссылка на вашу подборку скопирована в буфер обмена!");
 });
 const btnCopyShareCode = document.getElementById("btnCopyShareCode");
 if (btnCopyShareCode) btnCopyShareCode.addEventListener("click", () => {
 const v = (document.getElementById("txtSharePayloadCode") || {}).value || "";
 if (navigator.clipboard && v) navigator.clipboard.writeText(v);
-showToast("📋 Код подборки скопирован в буфер обмена!");
+showToast("Код подборки скопирован в буфер обмена!");
 });
 const btnDlShareJson = document.getElementById("btnDownloadShareJson");
 if (btnDlShareJson) btnDlShareJson.addEventListener("click", () => {
@@ -10170,7 +10170,7 @@ a.download = "monitor_selection_v17_35.json";
 document.body.appendChild(a);
 a.click();
 a.remove();
-showToast("💾 Подборка сохранена в monitor_selection_v17_35.json");
+showToast("Подборка сохранена в monitor_selection_v17_35.json");
 });
 const btnImpShare = document.getElementById("btnImportShareCode");
 if (btnImpShare) btnImpShare.addEventListener("click", () => {
@@ -10178,9 +10178,9 @@ const v = (document.getElementById("txtSharePayloadCode") || {}).value || "";
 if (decodeAndApplySelectionPayload(v)) {
 const m = document.getElementById("mdlShareSelection");
 if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
-showToast("📥 Персональная подборка успешно загружена!");
+showToast("Персональная подборка успешно загружена!");
 } else {
-showToast("⚠️ Не удалось распознать код подборки — проверьте формат JSON или ссылки");
+showToast("Не удалось распознать код подборки — проверьте формат JSON или ссылки");
 }
 });
 if (typeof window !== "undefined" && window.location && window.location.hash && window.location.hash.startsWith("#share=")) {
@@ -10327,19 +10327,19 @@ const hasDefects = st.detectedDefects.length > 0;
 box.innerHTML = `
 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-2">
 <span class="font-extrabold ${hasDefects ? 'text-rose-400' : 'text-emerald-400'}">
-${hasDefects ? `⚠️ Выявлено неисправностей: ${st.detectedDefects.length} из 6 (Рекомендуется отказ / замена)` : '✅ Неисправностей не выявлено (Все 6 пунктов проверки в норме)'}
+${hasDefects ? `Выявлено неисправностей: ${st.detectedDefects.length} из 6 (Рекомендуется отказ / замена)` : 'Неисправностей не выявлено (Все 6 пунктов проверки в норме)'}
 </span>
 <span class="text-[11px] text-slate-300">При нажатии «Печать» выводится только этот акт</span>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
 <div class="bg-rose-950/50 border border-rose-700/70 rounded-lg p-2.5">
-<div class="font-bold text-rose-300 mb-1">⚠️ Выявленные неисправности (${st.detectedDefects.length}):</div>
+<div class="font-bold text-rose-300 mb-1">Выявленные неисправности (${st.detectedDefects.length}):</div>
 ${st.detectedDefects.length
 ? `<ul class="space-y-1 text-rose-100">${st.detectedDefects.map(d => `<li>• ${d}</li>`).join("")}</ul>`
 : `<div class="text-emerald-300 font-semibold">Дефектов и отклонений не обнаружено.</div>`}
 </div>
 <div class="bg-emerald-950/40 border border-emerald-700/70 rounded-lg p-2.5">
-<div class="font-bold text-emerald-300 mb-1">✅ Не выявленные неисправности — Норма (${st.nonDetectedOk.length}):</div>
+<div class="font-bold text-emerald-300 mb-1">Не выявленные неисправности — Норма (${st.nonDetectedOk.length}):</div>
 ${st.nonDetectedOk.length
 ? `<ul class="space-y-1 text-emerald-100">${st.nonDetectedOk.map(ok => `<li>• ${ok}</li>`).join("")}</ul>`
 : `<div class="text-rose-300 font-semibold">Ни один пункт не отмечен как исправный.</div>`}
@@ -10445,7 +10445,7 @@ a.download = "pvz_monitor_inspection_report.txt";
 document.body.appendChild(a);
 a.click();
 a.remove();
-showToast("💾 Акт осмотра (выявленные / не выявленные неисправности) сохранён в .txt");
+showToast("Акт осмотра (выявленные / не выявленные неисправности) сохранён в .txt");
 });
 }
 const btnPrRep = document.getElementById("btnPrintPvzReport");
@@ -10457,7 +10457,7 @@ const _el_btnModalToggleQrCard = document.getElementById("btnModalToggleQrCard")
 const qrBox = document.getElementById("divModalQrShareCard");
 if (qrBox) {
 qrBox.classList.toggle("hidden");
-showToast("📱 Мобильная карточка и QR-код для ПВЗ открыты!");
+showToast("Мобильная карточка и QR-код для ПВЗ открыты!");
 }
 });
 const _el_btnModalCopySocialPost = document.getElementById("btnModalCopySocialPost"); if (_el_btnModalCopySocialPost) _el_btnModalCopySocialPost.addEventListener("click", () => {
@@ -10470,18 +10470,18 @@ const a = document.createElement("a");
 a.href = URL.createObjectURL(blob);
 a.download = `${r.model.replace(/[^a-zA-Z0-9_-]/g, "_")}_Expert_Review_Post.txt`;
 a.click();
-showToast("📣 Готовый экспертный пост-разбор скопирован в буфер и сохранен в .TXT!");
+showToast("Готовый экспертный пост-разбор скопирован в буфер и сохранен в .TXT!");
 });
 function renderCommandPaletteResults() {
 const q = (document.getElementById("inpCmdPalette").value || "").trim().toLowerCase();
 const box = document.getElementById("divCmdPaletteResults");
 const quickActions = [
-{ title: "🔬 Запустить полноэкранный ПВЗ-Тестер экрана (11 режимов: Заливки, UFO, Градиенты, VRR)", act: "tester" },
-{ title: "🧭 Открыть Мастер подбора монитора за 30 секунд (Топ-5 под ваши задачи)", act: "quiz" },
-{ title: "👁 Включить / выключить фильтр «Безопасен для глаз (DC + без KSF)»", act: "eyesafe" },
-{ title: "🎨 Включить / выключить фильтр «Для цвета, фото и Mac (Creator ≥ 84)»", act: "creator" },
-{ title: "🌓 Переключить светлую / тёмную тему оформления", act: "theme" },
-{ title: "📥 Скачать текущую выборку мониторов в таблицу CSV", act: "csv" },
+{ title: "Запустить полноэкранный ПВЗ-Тестер экрана (11 режимов: Заливки, UFO, Градиенты, VRR)", act: "tester" },
+{ title: "Открыть Мастер подбора монитора за 30 секунд (Топ-5 под ваши задачи)", act: "quiz" },
+{ title: "Включить / выключить фильтр «Безопасен для глаз (DC + без KSF)»", act: "eyesafe" },
+{ title: "Включить / выключить фильтр «Для цвета, фото и Mac (Creator ≥ 84)»", act: "creator" },
+{ title: "Переключить светлую / тёмную тему оформления", act: "theme" },
+{ title: "Скачать текущую выборку мониторов в таблицу CSV", act: "csv" },
 ];
 let matchedModels = [];
 if (q) {
@@ -10501,19 +10501,19 @@ panelCounts.set(c, (panelCounts.get(c) || 0) + 1);
 const topPanels = Array.from(panelCounts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 6);
 box.innerHTML = `
 <div class="space-y-1">
-<div class="font-bold text-slate-500 uppercase text-[10px]">⚡ Быстрые инженерные команды</div>
+<div class="font-bold text-slate-500 uppercase text-[10px]">Быстрые инженерные команды</div>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5">
 ${quickActions.map(a => `<button type="button" data-cmd-act="${a.act}" class="cmd-act-btn text-left p-2 rounded-lg bg-slate-50 hover:bg-indigo-50 border border-slate-200 font-semibold text-slate-800 transition">${a.title}</button>`).join("")}
 </div>
 </div>
 <div class="space-y-1 pt-2">
-<div class="font-bold text-slate-500 uppercase text-[10px]">🧬 Поиск всех OEM-клонов по индексу матрицы [CELL]</div>
+<div class="font-bold text-slate-500 uppercase text-[10px]">Поиск всех OEM-клонов по индексу матрицы [CELL]</div>
 <div class="flex flex-wrap gap-1.5">
 ${topPanels.map(([pCode, cnt]) => `<button type="button" data-cmd-panel="${pCode.replace(/"/g, '&quot;')}" class="cmd-panel-btn bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 px-2.5 py-1 rounded-lg font-bold transition">${pCode} (${cnt} мод.)</button>`).join("")}
 </div>
 </div>
 <div class="space-y-1 pt-2">
-<div class="font-bold text-slate-500 uppercase text-[10px]">🖥 Мониторы (${matchedModels.length} показано)</div>
+<div class="font-bold text-slate-500 uppercase text-[10px]">Мониторы (${matchedModels.length} показано)</div>
 <div class="space-y-1">
 ${matchedModels.map(r => `<button type="button" data-cmd-mdl="${r.id}" class="cmd-mdl-btn w-full text-left p-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 transition">
 <div><strong>${r.brand} — ${r.model}</strong> <span class="text-slate-500">(${r.diag}″ ${r.res} ${r.hz} Гц • ${extractCleanCellCode(r.pmodel)})</span></div>
@@ -10544,7 +10544,7 @@ const p = btn.dataset.cmdPanel;
 closeCommandPalette();
 document.getElementById("fltSearch").value = p;
 renderCatalog();
-showToast(`🧬 Отфильтрованы все модели на матрице: ${p}`);
+showToast(`Отфильтрованы все модели на матрице: ${p}`);
 });
 });
 box.querySelectorAll(".cmd-mdl-btn").forEach(btn => {
@@ -10578,7 +10578,7 @@ const a = document.createElement("a");
 a.href = URL.createObjectURL(blob);
 a.download = "monitor_db_user_profile_backup.json";
 a.click();
-showToast(`💾 Профиль сохранен (Избранное: ${favoriteIds.size}, Заметки: ${Object.keys(userNotesMap).length})!`);
+showToast(`Профиль сохранен (Избранное: ${favoriteIds.size}, Заметки: ${Object.keys(userNotesMap).length})!`);
 });
 document.getElementById("inpImportUserProfileJson").addEventListener("change", e => {
 const file = (e.target.files || [])[0];
@@ -10605,9 +10605,9 @@ saveUserNotesMap();
 }
 renderCatalog();
 if (currentTab === "compare") renderCompare();
-showToast("✅ Персональный профиль (Избранное и Заметки) успешно импортирован!");
+showToast("Персональный профиль (Избранное и Заметки) успешно импортирован!");
 } catch (err) {
-showToast("⚠ Ошибка чтения JSON-файла профиля");
+showToast("Ошибка чтения JSON-файла профиля");
 }
 };
 reader.readAsText(file);
@@ -10626,7 +10626,7 @@ else closeCommandPalette();
 document.getElementById("btnExportFilteredCsv").addEventListener("click", () => {
 const list = window._lastFilteredCatalog || DB.catalog;
 if (!list.length) {
-showToast("⚠ В текущей выборке нет моделей для экспорта");
+showToast("В текущей выборке нет моделей для экспорта");
 return;
 }
 const hdr = ["Бренд", "Модель", "Год", "Тир", "Диагональ", "Разрешение", "Гц", "Матрица", "Модель панели", "Зоны FALD", "GtG 80% (мс)", "Яркость HDR (нит)", "Цена витрины (₽)", "Пошлина РФ (₽)", "Итого на руки (₽)", "Комфорт глаз (0-100)", "Сквозная задержка SDR (мс)", "Магазины РФ"];
@@ -10645,12 +10645,12 @@ const a = document.createElement("a");
 a.href = URL.createObjectURL(blob);
 a.download = `monitors_shortlist_${list.length}_models.csv`;
 a.click();
-showToast(`📥 Выгружено ${list.length} моделей в CSV!`);
+showToast(`Выгружено ${list.length} моделей в CSV!`);
 });
 document.getElementById("btnCopyFilteredMd").addEventListener("click", () => {
 const list = (window._lastFilteredCatalog || DB.catalog).slice(0, 10);
 if (!list.length) {
-showToast("⚠ В текущей выборке нет моделей");
+showToast("В текущей выборке нет моделей");
 return;
 }
 const mdLines = [
@@ -10672,7 +10672,7 @@ const a = document.createElement("a");
 a.href = URL.createObjectURL(blob);
 a.download = `monitors_top_${list.length}_shortlist.md`;
 a.click();
-showToast(`📋 Таблица Топ-${list.length} скопирована в буфер и сохранена в .MD!`);
+showToast(`Таблица Топ-${list.length} скопирована в буфер и сохранена в .MD!`);
 });
 document.getElementById("btnModalPrintPassport").addEventListener("click", () => {
 const r = DB.catalog.find(x => x.id === currentModalModelId);
@@ -10696,22 +10696,22 @@ h1 { font-size: 18px; margin: 0 0 4px 0; color: #1e1b4b; }
 @media print { .no-print { display: none; } body { margin: 8px; } }
 </style></head><body>
 <div class="no-print" style="margin-bottom:12px; padding:8px 12px; background:#eef2ff; border:1px solid #6366f1; border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
-<span><strong>🖨 Печатный инженерный паспорт модели и шпаргалка для ПВЗ</strong></span>
+<span><strong>Печатный инженерный паспорт модели и шпаргалка для ПВЗ</strong></span>
 <button onclick="window.print()" style="background:#4f46e5; color:#fff; border:none; padding:6px 14px; border-radius:6px; font-weight:bold; cursor:pointer;">Напечатать / Сохранить в PDF</button>
 </div>
 <h1>${r.brand} — ${r.model} (${r.year} г.) • Тир: ${r.tier}</h1>
 <div class="sub">Экран: ${r.diag}″ (${g.widthCm}×${g.heightCm} см, ${g.ppi} PPI) • ${r.res} @ ${r.hz} Гц • Матрица [CELL]: <strong>${r.pmodel}</strong> (${r.ptype}) • Итого на руки: <strong>${r.hand.toLocaleString("ru-RU")} ₽</strong> (витрина ${r.rub.toLocaleString("ru-RU")} ₽, пошлина ${r.duty.toLocaleString("ru-RU")} ₽)</div>
 <div class="grid">
 <div class="box">
-<h3>🔑 1. Сервисное меню и проверка в ПВЗ</h3>
+<h3>1. Сервисное меню и проверка в ПВЗ</h3>
 <div><strong>Вход в Service Menu (${r.brand}):</strong> ${srvEntry.howto}</div>
-<div class="chk">☐ <strong>Шаг 1:</strong> Сверить строку Panel/CELL = <strong>${r.pmodel}</strong> и выставить ${r.max_hz} Гц.</div>
-<div class="chk">☐ <strong>Шаг 2:</strong> Проверить наработку Backlight Hours (норма: 0–5 часов).</div>
-<div class="chk">☐ <strong>Шаг 3:</strong> Прогнать заливки RGB, Чёрный, Белый и 5% Серый (Banding/DSE).</div>
-<div class="chk">☐ <strong>Шаг 4:</strong> Проверить отсутствие писка дросселей (Coil Whine) и работу зон (${r.zones >= 100000 ? "OLED" : r.zones + " зон"}).</div>
+<div class="chk"><strong>Шаг 1:</strong> Сверить строку Panel/CELL = <strong>${r.pmodel}</strong> и выставить ${r.max_hz} Гц.</div>
+<div class="chk"><strong>Шаг 2:</strong> Проверить наработку Backlight Hours (норма: 0–5 часов).</div>
+<div class="chk"><strong>Шаг 3:</strong> Прогнать заливки RGB, Чёрный, Белый и 5% Серый (Banding/DSE).</div>
+<div class="chk"><strong>Шаг 4:</strong> Проверить отсутствие писка дросселей (Coil Whine) и работу зон (${r.zones >= 100000 ? "OLED" : r.zones + " зон"}).</div>
 </div>
 <div class="box">
-<h3>🎛 2. Настройки OSD, HDR (Windows 11) и CRU (VRR)</h3>
+<h3>2. Настройки OSD, HDR (Windows 11) и CRU (VRR)</h3>
 <div>• <strong>Лучший разгон (Overdrive):</strong> <strong>${r.od}</strong> (GtG 80%: ${r.gtg80} мс, сквозной лаг SDR: ${lat.totalSdrMs} мс).</div>
 <div>• <strong>Аудит sRGB:</strong> ${r.srgb_audit}</div>
 <div>• <strong>Windows 11 HDR Calibration:</strong> Ползунок 1 (Min) = <strong>${h.minLum}</strong> | Ползунок 2 (Max) = <strong>${h.maxLum} нит</strong> | Ползунок 3 (Full Frame) = <strong>${h.fullFrameLum} нит</strong> | PS5 = <strong>${h.ps5Clicks} кликов</strong>.</div>
@@ -10719,7 +10719,7 @@ h1 { font-size: 18px; margin: 0 0 4px 0; color: #1e1b4b; }
 </div>
 </div>
 <div class="box">
-<h3>🔌 3. Видеоинтерфейс, ресурс матрицы и комплектация</h3>
+<h3>3. Видеоинтерфейс, ресурс матрицы и комплектация</h3>
 <div>• <strong>Поток сигнала и DSC:</strong> ${c.gbps10bit} Гбит/с (10-bit) — ${c.dscStatus}. Кабель: ${c.recCable}.</div>
 <div>• <strong>Прогноз ресурса до T90:</strong> ~${lg.t90Hours.toLocaleString("ru-RU")} ч (~${lg.yearsAt8h} лет при 8 ч/день) — ${lg.burnInRisk}.</div>
 <div>• <strong>Комплектация в коробке:</strong> ${r.box}</div>
@@ -10734,7 +10734,7 @@ a.href = url;
 a.download = `${r.model.replace(/[^a-zA-Z0-9_-]/g, "_")}_Passport_PVZ.html`;
 a.click();
 }
-showToast("🖨 Печатный А4-паспорт модели и чек-лист ПВЗ сформирован!");
+showToast("Печатный А4-паспорт модели и чек-лист ПВЗ сформирован!");
 });
 const _el_btnModalDownloadSrgbLut = document.getElementById("btnModalDownloadSrgbLut"); if (_el_btnModalDownloadSrgbLut) _el_btnModalDownloadSrgbLut.addEventListener("click", () => {
 const r = DB.catalog.find(x => x.id === currentModalModelId);
@@ -10745,7 +10745,7 @@ const a = document.createElement("a");
 a.href = URL.createObjectURL(blob);
 a.download = `${r.model.replace(/[^a-zA-Z0-9_-]/g, "_")}_sRGB_CIE1931_Profile.txt`;
 a.click();
-showToast("🎨 Профиль координат CIE 1931 и sRGB Gamma 2.20 скачан!");
+showToast("Профиль координат CIE 1931 и sRGB Gamma 2.20 скачан!");
 });
 const _el_btnModalDownloadCru = document.getElementById("btnModalDownloadCru"); if (_el_btnModalDownloadCru) _el_btnModalDownloadCru.addEventListener("click", () => {
 const r = DB.catalog.find(x => x.id === currentModalModelId);
@@ -10796,7 +10796,7 @@ const a = document.createElement("a");
 a.href = URL.createObjectURL(blob);
 a.download = `${r.model.replace(/[^a-zA-Z0-9_-]/g, "_")}_CRU_OSD_Config.txt`;
 a.click();
-showToast("⚙ Персональный конфиг CRU + OSD + sRGB скачан!");
+showToast("Персональный конфиг CRU + OSD + sRGB скачан!");
 });
 const btnLiteEl = document.getElementById("btnToggleLiteMode");
 if (btnLiteEl) btnLiteEl.addEventListener("click", () => toggleLiteMode());
@@ -10814,7 +10814,7 @@ if (currentModalModelId) {
 const mdlEl = document.getElementById("mdlDetail");
 if (mdlEl && !mdlEl.classList.contains("hidden")) openModelModal(currentModalModelId);
 }
-showToast(`💱 Валюта цен переключена на: ${activeCurrencyCode}`);
+showToast(`Валюта цен переключена на: ${activeCurrencyCode}`);
 });
 }
 const trHeadDel = document.getElementById("trCatalogHead");
@@ -10838,7 +10838,7 @@ if (btnExpCmpHtml) {
 btnExpCmpHtml.addEventListener("click", () => {
 const list = DB.catalog.filter(x => compareIds.has(x.id));
 if (!list.length) {
-showToast("⚠️ Сначала добавьте 2–4 монитора к сравнению (кнопка ⚖ Сравнить)");
+showToast("Сначала добавьте 2–4 монитора к сравнению (кнопка Сравнить)");
 return;
 }
 const rowsHtml = list.map(r => `<tr>
@@ -10870,7 +10870,7 @@ const a = document.createElement("a");
 a.href = URL.createObjectURL(blob);
 a.download = "monitor_comparison_report.html";
 a.click();
-showToast("📄 Автономный HTML-отчёт сравнения сохранён!");
+showToast("Автономный HTML-отчёт сравнения сохранён!");
 });
 }
 const btnCopyMdEl = document.getElementById("btnCopyCompareMarkdown");
@@ -10878,7 +10878,7 @@ if (btnCopyMdEl) {
 btnCopyMdEl.addEventListener("click", () => {
 const items = Array.from(compareIds).map(id => DB.catalog.find(x => x.id === id)).filter(Boolean);
 if (!items.length) {
-showToast("⚠ Сначала отметьте от 2 до 4 мониторов галочкой для сравнения");
+showToast("Сначала отметьте от 2 до 4 мониторов галочкой для сравнения");
 return;
 }
 const mdHeader = "| Параметр | " + items.map(r => `**${r.model}**`).join(" | ") + " |";
@@ -10894,12 +10894,12 @@ const mdRows = [
 ["Порты, KVM и колонки", r => `${r.ports} | ${r.kvm} | ${r.spk}`],
 ["Эргономика и клиренс", r => `${r.ergo} (${r.h_mm})`],
 ].map(([label, fn]) => `| **${label}** | ` + items.map(r => String(fn(r)).replace(/\|/g, "/")).join(" | ") + " |");
-const mdText = "### 📊 Сравнение мониторов\n\n" + [mdHeader, mdSep, ...mdRows].join("\n");
+const mdText = "### Сравнение мониторов\n\n" + [mdHeader, mdSep, ...mdRows].join("\n");
 if (navigator.clipboard && navigator.clipboard.writeText) {
 navigator.clipboard.writeText(mdText).then(() => {
-showToast("📋 Таблица сравнения скопирована в Markdown (готова к вставке в Telegram / Discord / Obsidian)!");
+showToast("Таблица сравнения скопирована в Markdown (готова к вставке в Telegram / Discord / Obsidian)!");
 }).catch(() => {
-showToast("📋 Таблица сформирована");
+showToast("Таблица сформирована");
 });
 }
 });
@@ -10907,7 +10907,7 @@ showToast("📋 Таблица сформирована");
 const _btnExpCmpCard = document.getElementById("btnExportCompareCard"); if (_btnExpCmpCard) _btnExpCmpCard.addEventListener("click", () => {
 const items = Array.from(compareIds).map(id => DB.catalog.find(x => x.id === id)).filter(Boolean);
 if (!items.length) {
-showToast("⚠ Сначала отметьте от 2 до 4 мониторов галочкой для сравнения");
+showToast("Сначала отметьте от 2 до 4 мониторов галочкой для сравнения");
 return;
 }
 const cardHtml = `<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>Сравнение мониторов: ${items.map(x => x.model).join(" vs ")}</title>
@@ -10919,7 +10919,7 @@ const cardHtml = `<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><ti
 <h1 class="text-lg font-bold">Сравнение мониторов в лоб (monitor_full_database)</h1>
 <p class="text-xs text-slate-300 mt-0.5">${items.map(x => x.model).join(" • ")}</p>
 </div>
-<button onclick="window.print()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded">🖨 Печать / Сохранить в PDF</button>
+<button onclick="window.print()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded">Печать / Сохранить в PDF</button>
 </div>
 <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm text-xs overflow-x-auto">
 ${document.getElementById("divCompareContent").innerHTML}
@@ -10931,7 +10931,7 @@ const a = document.createElement("a");
 a.href = URL.createObjectURL(blob);
 a.download = "monitor_comparison_card.html";
 a.click();
-showToast("📸 Карточка сравнения сохранена (можно отправить в чат или распечатать в PDF)");
+showToast("Карточка сравнения сохранена (можно отправить в чат или распечатать в PDF)");
 });
 function runMonitorSelectionQuiz() {
 const use = document.getElementById("qzUse").value;
@@ -10941,14 +10941,14 @@ const gpu = document.getElementById("qzGpu").value;
 const budget = Number(document.getElementById("qzBudget").value) || 40000;
 let explain = [];
 if (light === "bright") {
-explain.push("☀ Для яркой солнечной комнаты приоритет отдан Mini-LED (500–1000 нит на 100% окне без ABL) и 4th Gen Tandem WOLED / QuantumBlack (без фиолетового отлива черного)");
+explain.push("Для яркой солнечной комнаты приоритет отдан Mini-LED (500–1000 нит на 100% окне без ABL) и 4th Gen Tandem WOLED / QuantumBlack (без фиолетового отлива черного)");
 } else if (light === "dark") {
-explain.push("🌙 Для полумрака и вечера максимальный балл получают OLED (абсолютный черный ∞:1 без ореолов) и многозонные Mini-LED HVA/IPS");
+explain.push("Для полумрака и вечера максимальный балл получают OLED (абсолютный черный ∞:1 без ореолов) и многозонные Mini-LED HVA/IPS");
 }
 if (desk === "narrow") {
-explain.push("📐 Для узкого стола 50–60 см выбраны диагонали 24–27″ с комфортным PPI и компактной подставкой");
+explain.push("Для узкого стола 50–60 см выбраны диагонали 24–27″ с комфортным PPI и компактной подставкой");
 } else if (desk === "deep") {
-explain.push("📐 Для глубокого стола 80+ см повышены баллы у крупных 27–34″ моделей");
+explain.push("Для глубокого стола 80+ см повышены баллы у крупных 27–34″ моделей");
 }
 const candidates = DB.catalog.filter(r => r.hand <= budget && !r.tier.startsWith("D") && !r.tier.startsWith("F"));
 const scored = candidates.map(r => {
@@ -11139,7 +11139,7 @@ const items = Array.from(compareIds).map(id => DB.catalog.find(x => x.id === id)
 if (!items.length) {
 box.innerHTML = `<div class="text-slate-600 py-6 text-center space-y-3">
 <div>Список сравнения пуст. Отметьте от 2 до 4 мониторов галочкой на вкладке «1. Полная база» или запустите мгновенную битву флагманов:</div>
-<div><button type="button" id="btnRandomSTierBattleEmpty" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-4 py-2 rounded-xl transition shadow-sm text-xs">🎲 Случайная битва 2 флагманов (S-Tier Battle)</button></div>
+<div><button type="button" id="btnRandomSTierBattleEmpty" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-4 py-2 rounded-xl transition shadow-sm text-xs">Случайная битва 2 флагманов (S-Tier Battle)</button></div>
 </div>`;
 const btnRndEmpty = box.querySelector("#btnRandomSTierBattleEmpty");
 if (btnRndEmpty) btnRndEmpty.addEventListener("click", launchRandomSTierBattle);
@@ -11160,7 +11160,7 @@ return da - db;
 .slice(0, 3);
 if (cands.length) {
 singleSuggestHtml = `<div id="divCompareSingleSuggest" class="mb-3 p-3 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/60 dark:bg-slate-800/70">
-<div class="text-xs font-bold text-slate-800 dark:text-slate-100 mb-2">⚡ Выбрана 1 модель — добавьте ближайших конкурентов по классу и бюджету в 1 клик:</div>
+<div class="text-xs font-bold text-slate-800 dark:text-slate-100 mb-2">Выбрана 1 модель — добавьте ближайших конкурентов по классу и бюджету в 1 клик:</div>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-2">` +
 cands.map(c => `<div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex flex-col justify-between gap-1.5 text-xs">
 <div><div class="font-bold text-slate-900 dark:text-white">${c.brand} ${c.model}</div><div class="text-[11px] text-slate-500 dark:text-slate-400">${c.diag}" • ${c.res} • ${c.hz} Гц • ${(Number(c.hand) || 0).toLocaleString("ru-RU")} ₽</div></div>
@@ -11181,15 +11181,15 @@ const bestHz = items.reduce((a, b) => ((Number(b.hz) || 0) > (Number(a.hz) || 0)
 const bestGtg = items.reduce((a, b) => ((Number(b.gtg80) || 99) < (Number(a.gtg80) || 99) ? b : a), items[0]);
 const bestHdr = items.reduce((a, b) => ((Number(b.hdr) || 0) > (Number(a.hdr) || 0) ? b : a), items[0]);
 const quickWinnersHtml = items.length >= 2 ? `<div id="divCompareQuickWinners" class="mb-3 p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 flex flex-wrap gap-2 text-xs">
-<span class="font-bold text-emerald-900 dark:text-emerald-300">🏆 Лидеры сравнения:</span>
-<span>💰 Цена: <strong>${bestPrice.model}</strong> (${(Number(bestPrice.hand)||0).toLocaleString("ru-RU")} ₽)</span>
-<span>• ⚡ Частота: <strong>${bestHz.model}</strong> (${bestHz.hz} Гц)</span>
-<span>• 🎯 Отклик: <strong>${bestGtg.model}</strong> (${bestGtg.gtg80} мс)</span>
-<span>• ☀️ HDR: <strong>${bestHdr.model}</strong> (${bestHdr.hdr || "—"} нит)</span>
-<span class="ml-auto inline-flex items-center gap-1.5"><button type="button" id="btnToggleCompareDiffOnly" class="px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold text-[11px]">🔍 Только отличия</button><button type="button" id="btnCopyCompareChatSummary" class="px-2.5 py-0.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-[11px]">📋 Скопировать сравнение</button></span>
+<span class="font-bold text-emerald-900 dark:text-emerald-300">Лидеры сравнения:</span>
+<span>Цена: <strong>${bestPrice.model}</strong> (${(Number(bestPrice.hand)||0).toLocaleString("ru-RU")} ₽)</span>
+<span>• Частота: <strong>${bestHz.model}</strong> (${bestHz.hz} Гц)</span>
+<span>• Отклик: <strong>${bestGtg.model}</strong> (${bestGtg.gtg80} мс)</span>
+<span>• HDR: <strong>${bestHdr.model}</strong> (${bestHdr.hdr || "—"} нит)</span>
+<span class="ml-auto inline-flex items-center gap-1.5"><button type="button" id="btnToggleCompareDiffOnly" class="px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold text-[11px]">Только отличия</button><button type="button" id="btnCopyCompareChatSummary" class="px-2.5 py-0.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-[11px]">Скопировать сравнение</button></span>
 </div>` : "";
 const sizeSimHtml = `<div class="mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-<div class="font-bold text-slate-900">📏 Визуальное сопоставление физических габаритов экранов в масштабе (в сантиметрах и PPI, как на DisplayWars):</div>
+<div class="font-bold text-slate-900">Визуальное сопоставление физических габаритов экранов в масштабе (в сантиметрах и PPI, как на DisplayWars):</div>
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-center">
 <div class="bg-white p-3 rounded-lg border border-slate-200 flex items-center justify-center">
 <svg viewBox="0 0 ${svgW} ${svgH}" class="max-h-52 w-full">
@@ -11228,13 +11228,13 @@ const diffHLand = Number(Math.abs(primary.geo.heightCm - sec.geo.heightCm).toFix
 const diffHPortrait = Number(Math.abs(primary.geo.heightCm - sec.geo.widthCm).toFixed(1));
 const diffPpiPct = Math.round((Math.abs(primary.geo.ppi - sec.geo.ppi) / primary.geo.ppi) * 100);
 const ppiVerdict = diffPpiPct <= 6
-? "✅ Идеальное совпадение PPI (курсор и окна переходят между экранами без скачка размера)"
-: (diffPpiPct <= 16 ? "ℹ Умеренная разница PPI (комфортно без масштабирования или с шагом 100%/125%)" : "⚠ Разный масштаб PPI (настройте независимый масштаб экранов в Windows 11 / macOS)");
+? "Идеальное совпадение PPI (курсор и окна переходят между экранами без скачка размера)"
+: (diffPpiPct <= 16 ? "ℹ Умеренная разница PPI (комфортно без масштабирования или с шагом 100%/125%)" : "Разный масштаб PPI (настройте независимый масштаб экранов в Windows 11 / macOS)");
 const portraitTip = diffHPortrait <= 3.5
-? `💡 <strong>Идеальная пара в портретном режиме (90° Pivot):</strong> вертикальная высота ${sec.it.model} (${sec.geo.widthCm} см) почти вровень с высотой основного ${primary.it.model} (${primary.geo.heightCm} см, разница всего ${diffHPortrait} см)!`
+? `<strong>Идеальная пара в портретном режиме (90° Pivot):</strong> вертикальная высота ${sec.it.model} (${sec.geo.widthCm} см) почти вровень с высотой основного ${primary.it.model} (${primary.geo.heightCm} см, разница всего ${diffHPortrait} см)!`
 : `По высоте в горизонте разница составляет <strong>${diffHLand} см</strong> (при повороте второго экрана вертикально 90° его высота составит ${sec.geo.widthCm} см).`;
 return `<div class="p-2.5 rounded-lg bg-white border border-indigo-200 space-y-1 text-[11px]">
-<div class="font-bold text-indigo-950">🔗 Связка: ${primary.it.model} (основной) + ${sec.it.model} (боковой)</div>
+<div class="font-bold text-indigo-950">Связка: ${primary.it.model} (основной) + ${sec.it.model} (боковой)</div>
 <div>• <strong>Совпадение высоты экранов:</strong> Δ = <strong>${diffHLand} см</strong> (${primary.geo.heightCm} см против ${sec.geo.heightCm} см). ${portraitTip}</div>
 <div>• <strong>Переход курсора мыши и окон (Δ PPI = ${diffPpiPct}%):</strong> ${primary.geo.ppi} PPI ↔ ${sec.geo.ppi} PPI — ${ppiVerdict}.</div>
 </div>`;
@@ -11244,13 +11244,13 @@ const vesaMultiArm = geoItems.length === 2
 : "Тройной усиленный кронштейн VESA или комбинация одиночного + двойного газлифта (NB F160 + NB F80 для свободной разноски по ширине стола)";
 multiMonSetupHtml = `<div class="mb-4 p-3.5 rounded-xl bg-indigo-50/60 border-2 border-indigo-300 space-y-2">
 <div class="flex flex-wrap items-center justify-between gap-2">
-<div class="font-bold text-indigo-950">🖥+🖥 Планировщик мультимониторного сетапа (${geoItems.length} монитора на одном столе):</div>
+<div class="font-bold text-indigo-950">+Планировщик мультимониторного сетапа (${geoItems.length} монитора на одном столе):</div>
 <div class="text-xs font-bold bg-indigo-100 text-indigo-900 px-2.5 py-0.5 rounded">Суммарная ширина в ряд: ~${totalWidthLandscape} см (рекомендуется стол от ${Math.max(120, Math.ceil((totalWidthLandscape + 15) / 10) * 10)} см)</div>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
 ${pairAnalyses}
 </div>
-<div class="text-[11px] text-slate-700 pt-1"><strong>🔩 Рекомендуемый кронштейн для сетапа:</strong> ${vesaMultiArm}.</div>
+<div class="text-[11px] text-slate-700 pt-1"><strong>Рекомендуемый кронштейн для сетапа:</strong> ${vesaMultiArm}.</div>
 </div>`;
 }
 const basicCompareFields = [
@@ -11261,13 +11261,13 @@ const basicCompareFields = [
 ["5. Тип матрицы и Покрытие", r => `<strong>${r.ptype}</strong> • ${r.coat}`],
 ["6. Яркость (Днём / HDR) и Контраст", r => `SDR: <strong>${r.sdr_max} нит</strong> • HDR: <strong>${r.hdr} нит</strong> • Контраст: <strong>${r.cr >= 100000 ? "∞:1 (OLED)" : r.cr + ":1"}</strong>`],
 ["7. Цветовой охват и Защита глаз", r => `<strong>${r.srgb}% sRGB / ${r.dci}% DCI-P3</strong> • ${r.bit_pwm ? r.bit_pwm.split("|")[0] : "DC-Dimming"}`],
-["8. Видеовходы и Звук (Колонки)", r => `${r.has_spk ? "🔊 " + formatSpkShort(r.spk) : "🔇 Только 3.5 мм"}<br/><span class="text-[11px] text-slate-600">${r.ports}</span>`],
+["8. Видеовходы и Звук (Колонки)", r => `${r.has_spk ? "" + formatSpkShort(r.spk) : "Только 3.5 мм"}<br/><span class="text-[11px] text-slate-600">${r.ports}</span>`],
 ["9. Подставка и Крепление VESA", r => `${r.ergo}`],
 ["10. Итоговая цена и Магазины", r => `${renderPriceAndDutyHtml(r)}<div class="mt-1">${renderStoreBadges(r.stores, r.brand, r.model)}</div>`]
 ];
 const baseItem = items.find(x => x.id === currentCompareBaselineId) || items[0];
 const fmtDeltaVsBase = r => {
-if (!baseItem || r.id === baseItem.id) return `<span class="bg-amber-100 text-amber-900 border border-amber-300 font-extrabold px-2 py-0.5 rounded text-[11px]">📌 База сравнения (100%)</span>`;
+if (!baseItem || r.id === baseItem.id) return `<span class="bg-amber-100 text-amber-900 border border-amber-300 font-extrabold px-2 py-0.5 rounded text-[11px]">База сравнения (100%)</span>`;
 const dRub = (r.hand || r.rub) - (baseItem.hand || baseItem.rub);
 const dHz = (Number(r.max_hz) || 144) - (Number(baseItem.max_hz) || 144);
 const dGtg = Number((Number(r.gtg80) - Number(baseItem.gtg80)).toFixed(2));
@@ -11282,68 +11282,68 @@ return parts.join(" • ");
 };
 const proFields = [
 ["Бренд, Год и Регион", r => `${r.brand} (${r.year} г.) • ${r.reg}`],
-["📌 Отклонение от выбранной базы («" + (baseItem ? baseItem.model : "") + "»)", fmtDeltaVsBase],
+["Отклонение от выбранной базы («" + (baseItem ? baseItem.model : "") + "»)", fmtDeltaVsBase],
 ["Официальное поколение матрицы (OLED / Mini-LED / LCD)", r => `<strong>${GEN_OFFICIAL_BADGE[r.panel_gen] || r.ptype}</strong>`],
-["Конфигуратор сетапа «под ключ» (с кронштейном, кабелем и лампой)", r => { const tk = computeInteractiveTurnkeyOptions(r); return `<strong>🛠️ ${tk.totalRub.toLocaleString("ru-RU")} ₽</strong> (допы: +${tk.extrasRub.toLocaleString("ru-RU")} ₽ • вес ~${tk.headKg} кг)`; }],
-["Стриминг на 2 ПК (Elgato HDMI 2.1 Passthrough) и PiP / PbP под OBS", r => { const st = computeDualPcStreamingAndCaptureCardAudit(r); return `${st.hasHdmi21 ? "🟢 HDMI 2.1 VRR Passthrough" : "DP + HDMI Clone"} • ${st.hasPipPbp ? "🏆 Есть PiP/PbP" : "1 экран"}`; }],
+["Конфигуратор сетапа «под ключ» (с кронштейном, кабелем и лампой)", r => { const tk = computeInteractiveTurnkeyOptions(r); return `<strong>${tk.totalRub.toLocaleString("ru-RU")} ₽</strong> (допы: +${tk.extrasRub.toLocaleString("ru-RU")} ₽ • вес ~${tk.headKg} кг)`; }],
+["Стриминг на 2 ПК (Elgato HDMI 2.1 Passthrough) и PiP / PbP под OBS", r => { const st = computeDualPcStreamingAndCaptureCardAudit(r); return `${st.hasHdmi21 ? "HDMI 2.1 VRR Passthrough" : "DP + HDMI Clone"} • ${st.hasPipPbp ? "Есть PiP/PbP" : "1 экран"}`; }],
 ["Сертификаты VESA (DisplayHDR / True Black и ClearMR)", r => { const vc = computeVesaCertificationsAudit(r); return `<strong>${vc.hdrCert.split("(")[0]}</strong><br/>${vc.clearMrTier.split("(")[0]}`; }],
 ["Масштаб ОС (Windows 11 мм / macOS HiDPI) и Кронштейн VESA", r => { const sc = computeOsScalingAndHidpiVramAudit(r); const vm = computeVesaMountAndArmTorqueAudit(r); return `Масштаб: <strong>${sc.winRecScale}% (${sc.effW}×${sc.effH})</strong> • Вес: <strong>~${vm.headWeightKg} кг</strong> (момент ~${vm.effectiveTorqueKg} кг)`; }],
 ["Дневной контраст (при 150 люкс) и лампа ScreenBar", r => { const lx = computeRoomLuxAndScreenBarAudit(r, 150); return `Чёрный 150 лк: <strong>~${lx.ambientBlackNits} нит</strong> (контраст <strong>~${lx.perceivedCr.toLocaleString("ru-RU")}:1</strong>)`; }],
-["Портативные консоли (Steam Deck / ROG Ally X) и Блок питания", r => { const hh = computeHandheldConsoleUsbCDockAudit(r); const ps = computePowerSupplyAndStandingDeskCableAudit(r); return `USB-C PD: <strong>${hh.pdWatts ? hh.pdWatts + " Вт" : "Через хаб"}</strong> • БП: <strong>${ps.isInternal ? "🏆 Встроенный (IEC C13)" : "Внешний блок"}</strong>`; }],
-["Киберспорт Peeker\x27s Advantage (CS2 / Valorant) и Камера / ЦАП", r => { const ep = computeEsportsFrametimeAndPeekersAdvantageAudit(r); const cf = computeConferencingWebcamAndDacAudit(r); return `Кадр: <strong>${ep.frameMs} мс</strong> (+${ep.advVs60Ms} мс / ~${ep.earlyPixelsVs60} пикс. к 60Гц) • ${cf.hasCam ? "📷 Есть камера" : "Без камеры"}`; }],
+["Портативные консоли (Steam Deck / ROG Ally X) и Блок питания", r => { const hh = computeHandheldConsoleUsbCDockAudit(r); const ps = computePowerSupplyAndStandingDeskCableAudit(r); return `USB-C PD: <strong>${hh.pdWatts ? hh.pdWatts + " Вт" : "Через хаб"}</strong> • БП: <strong>${ps.isInternal ? "Встроенный (IEC C13)" : "Внешний блок"}</strong>`; }],
+["Киберспорт Peeker\x27s Advantage (CS2 / Valorant) и Камера / ЦАП", r => { const ep = computeEsportsFrametimeAndPeekersAdvantageAudit(r); const cf = computeConferencingWebcamAndDacAudit(r); return `Кадр: <strong>${ep.frameMs} мс</strong> (+${ep.advVs60Ms} мс / ~${ep.earlyPixelsVs60} пикс. к 60Гц) • ${cf.hasCam ? "Есть камера" : "Без камеры"}`; }],
 ["Команды Linux Wayland (KDE Plasma 6 / Hyprland) и Рендер шрифтов", r => { const lnx = computeLinuxWaylandAndHyprlandCommandsAudit(r); return `Масштаб: <strong>${lnx.scaleDec}×</strong> • Шрифты: <strong>${lnx.fontRender.split(" ")[0]}</strong>`; }],
 ["Вердикт для выбранной видеокарты (GPU и кабель)", r => { const gv = computeGpuAndCableVerdict(r); return `<span class="px-1.5 py-0.5 rounded border font-semibold ${gv.badgeCls}">${gv.verdict}</span>`; }],
 ["Поток Гбит/с, статус сжатия DSC 1.2a и кабель", r => { const c = computeDetailedCableAndDsc(r); return `<strong>${c.gbps10bit} Гбит/с (10-bit)</strong> • ${c.dscStatus}`; }],
-["Субпиксельная раскладка и Индекс комфорта глаз", r => { const sp = computeSubpixelAndClearType(r); const ey = computeEyeSafeScore(r); return `<strong>${sp.layoutName}</strong> (${sp.clarityScore})<br/><span class="text-teal-800 font-semibold">👁 Комфорт глаз: ${ey.score}/100</span> (${ey.notes})`; }],
+["Субпиксельная раскладка и Индекс комфорта глаз", r => { const sp = computeSubpixelAndClearType(r); const ey = computeEyeSafeScore(r); return `<strong>${sp.layoutName}</strong> (${sp.clarityScore})<br/><span class="text-teal-800 font-semibold">Комфорт глаз: ${ey.score}/100</span> (${ey.notes})`; }],
 ["Размер зоны FALD (мм) и Индекс анти-блуминга", r => { const f = computeFaldZoneGeometryAndBlooming(r); return `<strong>${f.zoneSizeMm}</strong> • Анти-блуминг: <strong>${f.haloScore}/100</strong> (${f.gridStr})`; }],
 ["Сквозная задержка «Клик → Фотон» (SDR / HDR FALD)", r => { const l = computeEndToEndSystemLatency(r); return `SDR: <strong>${l.totalSdrMs} мс</strong> • HDR FALD: <strong>${l.totalHdrFaldMs} мс</strong> (${l.esportsTier})`; }],
 ["Чёткость в движении (MPRT и эквивалентные Гц)", r => { const m = computeMotionClarityMprt(r); return `MPRT: <strong>~${m.effMprtNoBfi} мс</strong> (экв. <strong>~${m.equivLcdHz} Гц LCD</strong>)${m.hasStrobing ? `<br/><span class="text-emerald-800 font-semibold">С BFI/DyAc: ~${m.strobedMprtMs} мс (~${m.strobedEquivHz} Гц)</span>` : ""}`; }],
 ["Ползунки калибровки HDR (Windows 11 / PS5 / Xbox)", r => { const h = computeHdrCalibrationSliders(r); return `Win11 HDR: <strong>0 / ${h.maxLum} / ${h.fullFrameLum} нит</strong> • PS5: <strong>${h.ps5Clicks} кликов</strong>`; }],
-["Индекс для работы с цветом, фото и Mac (Creator Score)", r => { const cr = computeCreatorColorScore(r); return `<strong>🎨 ${cr.score}/100</strong> (${cr.notes})`; }],
-["Прогноз ресурса до T90 и защита от выгорания", r => { const lg = computePanelLongevityAndBurnIn(r); return `<strong>🛡 ${lg.score}/100</strong> (~${lg.t90Hours.toLocaleString("ru-RU")} ч / ~${lg.yearsAt8h} лет) • ${lg.burnInRisk}`; }],
+["Индекс для работы с цветом, фото и Mac (Creator Score)", r => { const cr = computeCreatorColorScore(r); return `<strong>${cr.score}/100</strong> (${cr.notes})`; }],
+["Прогноз ресурса до T90 и защита от выгорания", r => { const lg = computePanelLongevityAndBurnIn(r); return `<strong>${lg.score}/100</strong> (~${lg.t90Hours.toLocaleString("ru-RU")} ч / ~${lg.yearsAt8h} лет) • ${lg.burnInRisk}`; }],
 ["Угол обзора FOV° (65/80 см), масштаб ОС и окна", r => { const fv = computeFovAndWorkspace(r); return `FOV: <strong>${fv.fov65}° / ${fv.fov80}°</strong> • Масштаб ОС: <strong>${fv.scalePct}% (${fv.logW}×${fv.logH})</strong> • ${fv.windowsCnt}`; }],
 ["Прогноз FPS (Киберспорт / AAA с DLSS/FSR)", r => { const fp = computeGpuFpsAndUpscaling(r); return `Киберспорт: <strong>~${fp.espFps} FPS</strong> (${fp.utilEspPct}% от ${fp.hz}Гц) • AAA DLSS: <strong>~${fp.aaaUpsFps} FPS</strong>`; }],
 ["Воспринимаемый контраст при свете (0 / 50 / 250 люкс)", r => { const am = computeAmbientLightContrast(r); return `0 лк: <strong>${am.cr0LuxStr}</strong> • 50 лк: <strong>~${am.cr50.toLocaleString("ru-RU")}:1</strong> • Днём 250 лк: <strong>~${am.cr250.toLocaleString("ru-RU")}:1</strong>`; }],
 ["Поведение Overdrive при падении FPS (Max → 120 → 60 Гц)", r => { const vo = computeVariableOverdriveCurve(r); return `Max: <strong>${vo.gtgAtMax}</strong> • 120Гц: <strong>${vo.gtgAt120}</strong> • 60Гц: <strong>${vo.gtgAt60}</strong>`; }],
-["Средний балл по 6 осям радара и Прирост к 60/144 Гц", r => { const rd = computeSixAxisRadarScores(r); const up = computeUpgradeFromLegacyMonitor(r); return `<strong>🕸 Радар: ${rd.avgScore}/100</strong> • В <strong>${up.vs60ClarityGain}×</strong> чётче 60Гц (в <strong>${up.vs144ClarityGain}×</strong> чётче 144Гц)`; }],
+["Средний балл по 6 осям радара и Прирост к 60/144 Гц", r => { const rd = computeSixAxisRadarScores(r); const up = computeUpgradeFromLegacyMonitor(r); return `<strong>Радар: ${rd.avgScore}/100</strong> • В <strong>${up.vs60ClarityGain}×</strong> чётче 60Гц (в <strong>${up.vs144ClarityGain}×</strong> чётче 144Гц)`; }],
 ["Обновление прошивки (USB Firmware) и управление DDC/CI", r => { const fw = computeFirmwareAndScalerAudit(r); return `${fw.fwUpdateVerdict.split("(")[0].trim()} • <strong>Есть DDC/CI (Twinkle Tray)</strong>`; }],
 ["Остаточная цена на Авито (3 г.) и Чистый TCO в месяц", r => { const t = computeTcoAndResaleValue(r); return `Авито (3 г.): <strong>~${t.resaleRub3Yr.toLocaleString("ru-RU")} ₽ (${t.retentionPct}%)</strong> • Чистый TCO: <strong>~${t.netCostPerMonth} ₽/мес</strong>`; }],
-["Смета полного сетапа «под ключ» (с кронштейном, кабелем и светом)", r => { const b = computeTurnkeySetupBundle(r); return `<strong>🛒 ${b.totalBundleRub.toLocaleString("ru-RU")} ₽</strong> (монитор + ${b.armName.split("(")[0].trim()} + кабель 2м + ScreenBar)`; }],
+["Смета полного сетапа «под ключ» (с кронштейном, кабелем и светом)", r => { const b = computeTurnkeySetupBundle(r); return `<strong>${b.totalBundleRub.toLocaleString("ru-RU")} ₽</strong> (монитор + ${b.armName.split("(")[0].trim()} + кабель 2м + ScreenBar)`; }],
 ["Цена со скидкой Ozon Карты / СБП (~ -4%) и пошлина", r => { const co = computeCustomsAndWalletOptimizer(r); return `По карте: <strong>~${co.cardTotalHandRub.toLocaleString("ru-RU")} ₽ на руки</strong> (экономия ~${co.totalSavedWithCard.toLocaleString("ru-RU")} ₽)`; }],
-["Индекс для консолей PS5 / Xbox Series X (Console Score)", r => { const cn = computeConsoleReadinessScore(r); return `<strong>🎮 ${cn.score}/100</strong> (${cn.notes})`; }],
+["Индекс для консолей PS5 / Xbox Series X (Console Score)", r => { const cn = computeConsoleReadinessScore(r); return `<strong>${cn.score}/100</strong> (${cn.notes})`; }],
 ["Скейлинг 1080p (Integer Scaling) и обрезка 24.5″ Crop", r => { const dm = computeDualModeAndCropSim(r); return `${dm.isNativeDual ? "<strong>Аппаратный Dual-Mode</strong> • " : ""}${dm.scalingMode.split(":")[0]}`; }],
-["Блок питания, охлаждение и индекс тишины (0 дБ)", r => { const th = computeThermalPsuAndCoilWhine(r); return `<strong>🔇 Тишина: ${th.silenceScore}/100</strong> • ${th.psuType.split("(")[0].trim()}`; }],
-["Углы обзора (Off-Axis 30° / 45°) и поведение по краям", r => { const oa = computeOffAxisViewingAngles(r); return `<strong>👁‍🗨 Углы: ${oa.angleScore}/100</strong> • 30°: ${oa.ret30.split("(")[0].trim()}`; }],
+["Блок питания, охлаждение и индекс тишины (0 дБ)", r => { const th = computeThermalPsuAndCoilWhine(r); return `<strong>Тишина: ${th.silenceScore}/100</strong> • ${th.psuType.split("(")[0].trim()}`; }],
+["Углы обзора (Off-Axis 30° / 45°) и поведение по краям", r => { const oa = computeOffAxisViewingAngles(r); return `<strong>Углы: ${oa.angleScore}/100</strong> • 30°: ${oa.ret30.split("(")[0].trim()}`; }],
 ["Холодный старт (+18 °C) vs Прогрев матрицы (+34 °C)", r => { const cw = computeColdWarmupDrift(r); return `Старт: <strong>${cw.coldGtg}</strong> → Прогрев (${cw.warmupMin}): <strong>${cw.warmGtg}</strong>`; }],
-["Оптимальная частота опроса мыши (Polling Rate) и DPI", r => { const mp = computeMousePollingRateSync(r); return `<strong>🖱 ${mp.optPollHz}</strong> • Сенсор: <strong>${mp.recDpi.split("(")[0].trim()}</strong>`; }],
+["Оптимальная частота опроса мыши (Polling Rate) и DPI", r => { const mp = computeMousePollingRateSync(r); return `<strong>${mp.optPollHz}</strong> • Сенсор: <strong>${mp.recDpi.split("(")[0].trim()}</strong>`; }],
 ["Предсказуемость ревизии матрицы (Panel Lottery Audit)", r => { const pl = computePanelLotteryAudit(r); return `<strong>${pl.statusLabel}</strong> (${pl.score}/100)`; }],
-["Индекс для программирования и текста 10+ ч (Coding Score)", r => { const cd = computeCodingOfficeScore(r); return `<strong>💻 ${cd.score}/100</strong> (${cd.notes})`; }],
+["Индекс для программирования и текста 10+ ч (Coding Score)", r => { const cd = computeCodingOfficeScore(r); return `<strong>${cd.score}/100</strong> (${cd.notes})`; }],
 ["Формула Blur Busters (Лимит FPS для G-Sync + V-Sync)", r => { const dr = computeGpuDriverBlurBustersRecipe(r); return `Лимит: <strong>${dr.exactFpsCap} FPS</strong> (при ${dr.hz} Гц) • <strong>RGB 0–255</strong>`; }],
-["Однородность поля (DSE, тинт ΔC и 5% Grey)", r => { const un = computeUniformityDseAndTintAudit(r); return `<strong>🏳️‍🌈 ${un.score}/100</strong> • ${un.dseRisk.split("(")[0].trim()}`; }],
-["Габариты заводской коробки (см) и Вес брутто (кг)", r => { const bx = computeBoxDimensionsAndLogistics(r); return `<strong>📦 ~${bx.boxLenCm}×${bx.boxHeightCm}×${bx.boxDepthCm} см</strong> • Брутто: <strong>~${bx.grossKg} кг</strong>`; }],
+["Однородность поля (DSE, тинт ΔC и 5% Grey)", r => { const un = computeUniformityDseAndTintAudit(r); return `<strong>${un.score}/100</strong> • ${un.dseRisk.split("(")[0].trim()}`; }],
+["Габариты заводской коробки (см) и Вес брутто (кг)", r => { const bx = computeBoxDimensionsAndLogistics(r); return `<strong>~${bx.boxLenCm}×${bx.boxHeightCm}×${bx.boxDepthCm} см</strong> • Брутто: <strong>~${bx.grossKg} кг</strong>`; }],
 ["Стриминг, карты захвата (Elgato) и PiP / PbP", r => { const st = computeStreamingAndCaptureAudit(r); return `${st.pipPbpVerdict.split(":")[0]} • ${st.keyLightVerdict.split(":")[0]}`; }],
-["3D Цветовой объём (RGB Luminance / Белый пик)", r => { const cv = compute3dColorVolumeAndDilution(r); return `<strong>🌈 Объём: ${cv.volumeScore}/100</strong> • Чистый RGB: <strong>${cv.pRgb} нит (${cv.rgbRatioPct}%)</strong>`; }],
+["3D Цветовой объём (RGB Luminance / Белый пик)", r => { const cv = compute3dColorVolumeAndDilution(r); return `<strong>Объём: ${cv.volumeScore}/100</strong> • Чистый RGB: <strong>${cv.pRgb} нит (${cv.rgbRatioPct}%)</strong>`; }],
 ["Размер буквы (мм) и HiDPI скейлинг (Win11 / macOS)", r => { const hd = computeHiDpiAndFontHeightMm(r); return `Буква 10pt: <strong>~${hd.capHeightMm} мм</strong> (масштаб <strong>${hd.scalePct}%</strong> при ${hd.ppi} PPI)`; }],
 ["Исторический минимум цены и сезонность покупки", r => { const sc = computeSeasonalBuyCalendar(r); return `Мин. цена: <strong>~${sc.minRub.toLocaleString("ru-RU")} ₽</strong> (сейчас +${sc.diffFromMinPct}%)`; }],
 ["Аудио-тракт Lip-Sync (ЦАП 3.5 мм / PS5 / eARC)", r => { const au = computeAudioLipSyncAndDacAudit(r); return `Lip-Sync: <strong>~${au.dacLatencyMs} мс</strong> • ЦАП: <strong>~${au.snrDb} дБ SNR</strong> (${au.hasEarc ? "HDMI eARC + 3.5 мм" : "выход 3.5 мм"})`; }],
-["Жёсткость подставки к раскачке стола (Wobble Score)", r => { const sw = computeStandWobbleStabilityAudit(r); return `<strong>🌊 ${sw.wobbleScore}/100</strong> (затухание колебаний <strong>~${sw.dampTimeSec} с</strong>)`; }],
+["Жёсткость подставки к раскачке стола (Wobble Score)", r => { const sw = computeStandWobbleStabilityAudit(r); return `<strong>${sw.wobbleScore}/100</strong> (затухание колебаний <strong>~${sw.dampTimeSec} с</strong>)`; }],
 ["Потребление видеопамяти (VRAM в ААА / RT+FG) и Площадь см²", r => { const vr = computeVramUsageAndGpuTierAudit(r); return `VRAM RT+FG: <strong>${vr.aaaRtFgGb}</strong> • Площадь: <strong>${vr.areaCm2.toLocaleString("ru-RU")} см²</strong> (${vr.vs24Pct >= 0 ? "+" + vr.vs24Pct : vr.vs24Pct}% к 24″)`; }],
 ["Пригодность: Figma / Фото и Печать CMYK / DaVinci Видео", r => { const pv = computePhotoVideoDesignSuiteAudit(r); return `Figma: <strong>${pv.figmaScore}</strong> • Фото/CMYK: <strong>${pv.photoPrintScore}</strong> • DaVinci: <strong>${pv.resolveVideoScore}/100</strong>`; }],
 ["Деление экрана PbP 50/50 (эквивалентная диагональ и см)", r => { const pp = computePipPbpSplitEquivalents(r); return `2 половинки по <strong>~${pp.halfDiagInch}″ (${pp.halfW}×${pp.fullH} см)</strong> • ${pp.pbpResStr}`; }],
 ["Чёткость в TAA / DLSS 4 (угловая плотность PPD) и Steam Deck", r => { const tc = computeTaaDlaaClarityAudit(r); const hh = computeHandheldAndMiniPcDockAudit(r); return `Чёткость TAA: <strong>${tc.taaScore}/100 (${tc.ppd65} PPD)</strong> • Консоли USB-C: <strong>${hh.pdWatts ? hh.pdWatts + "W PD" : "через HDMI-док"}</strong>`; }],
-["Совместимость с Linux / Wayland / SteamOS и Ночной режим", r => { const lx = computeLinuxWaylandAndSteamosAudit(r); const nd = computeNightDarkRoomScore(r); return `Wayland: <strong>масштаб ${lx.scalePct}%</strong> • Ночь: <strong>🌙 ${nd.score}/100 (мин. ${nd.sdrMin} нит)</strong>`; }],
+["Совместимость с Linux / Wayland / SteamOS и Ночной режим", r => { const lx = computeLinuxWaylandAndSteamosAudit(r); const nd = computeNightDarkRoomScore(r); return `Wayland: <strong>масштаб ${lx.scalePct}%</strong> • Ночь: <strong>${nd.score}/100 (мин. ${nd.sdrMin} нит)</strong>`; }],
 ["Поток 10-bit RGB 4:4:4 и Клиренс под саундбар", r => { const cb = computeChromaAndBitDepthGpuAudit(r); const sb = computeSoundbarAndSpeakerClearance(r); return `Поток: <strong>${cb.gbps} Гбит/с</strong> • Просвет под экраном: <strong>${sb.minClearMm}–${sb.maxClearMm} мм</strong>`; }],
 ["Нагрев экрана (SDR / HDR °C) и Целочисленный ретро-скейлинг", r => { const st = computeScreenSurfaceTempAudit(r); const rc = computeRetroConsolesAndCrtShaderAudit(r); return `Экран: <strong>~${st.sdrSurfaceC} °C / ~${st.hdrSurfaceC} °C</strong> • Ретро: <strong>${rc.intScaleMults}</strong>`; }],
 ["База для DLSS 4 MFG (×2/×3/×4) и Кино 24p Pulldown", r => { const mf = computeDlssMultiFrameGenAudit(r); const c24 = computeCinema24pJudderAudit(r); return `База FG ×2/×3: <strong>~${mf.baseFg2} / ~${mf.baseMfg3} FPS</strong> • Кино 24p: <strong>${c24.isExact24Multiple ? "Нативно кратно 24 Гц" : "Через VRR / 120 Гц"}</strong>`; }],
 ["Пробуждение из сна (Wake), CS2 4:3 Stretched и Зарядная станция 512 Вт·ч", r => { const wk = computeWakeFromSleepAndEdidAudit(r); const e43 = computeEsports43StretchedAudit(r); const ps = computePowerStationBackupRuntime(r); return `Wake: <strong>~${wk.wakeSec.split(" ")[0]} с</strong> • CS2 4:3: <strong>${e43.best43Res.split(" ")[0]}</strong> • EcoFlow 512 Вт·ч: <strong>~${ps.hrs512Eco} ч</strong>`; }],
-["Прогрев зимой (+16°C), Масштаб macOS HiDPI и Запас яркости (5 лет)", r => { const ts = computeAmbientRoomTempSeasonAudit(r); const mc = computeAppleMacSiliconAudit(r); const ld = computeLuminanceAndWhitePointDecay(r); return `Прогрев: <strong>${ts.warmupMinutes}</strong> • Mac: <strong>${isMacReadyMonitor(r) ? "🍏 Идеален (PD/5K/P3)" : "Через DP/BetterDisplay"}</strong> • 5 лет: <strong>${ld.yr357Retention.split("•")[1].replace("Через 5 лет:", "").trim()}</strong>`; }],
-["Глубина подставки (Стол), Удержание сети (Hold-Up) и Саундбар (eARC)", r => { const dk = computeDeskDepthAndMousepadClearance(r); const gv = computeGridVoltageAndSurgeAudit(r); const ea = computeHdmiEarcSoundbarPassThroughAudit(r); return `Опора: <strong>~${dk.standDepthMm} мм</strong> (стол ≥${dk.minDeskCm} см) • Hold-Up: <strong>${gv.holdUpMs.split(" ")[0]} мс</strong> • eARC: <strong>${ea.hasEarc ? "🟢 Да (HDMI eARC)" : "Через ПК / 3.5 мм"}</strong>`; }],
-["Linux (Wayland / ddcutil), Кинокаденция 24p / 3D LUT и Класс кабеля", r => { const dv = computeDaVinciLutAndShadowDetailAudit(r); const eg = computeEyeglassPolarizerAndCoatAudit(r); return `Linux: <strong>${isLinuxReadyMonitor(r) ? "🐧 RGB-Stripe + ddcutil" : "Grayscale Fontconfig"}</strong> • Видео: <strong>${dv.hasHwLut ? "🏆 Аппаратный 3D LUT" : "24p Judder-Free"}</strong> • Очки: <strong>${eg.isCircular ? "🏆 Круговой поляриз." : "Линейный поляриз."}</strong>`; }],
+["Прогрев зимой (+16°C), Масштаб macOS HiDPI и Запас яркости (5 лет)", r => { const ts = computeAmbientRoomTempSeasonAudit(r); const mc = computeAppleMacSiliconAudit(r); const ld = computeLuminanceAndWhitePointDecay(r); return `Прогрев: <strong>${ts.warmupMinutes}</strong> • Mac: <strong>${isMacReadyMonitor(r) ? "Идеален (PD/5K/P3)" : "Через DP/BetterDisplay"}</strong> • 5 лет: <strong>${ld.yr357Retention.split("•")[1].replace("Через 5 лет:", "").trim()}</strong>`; }],
+["Глубина подставки (Стол), Удержание сети (Hold-Up) и Саундбар (eARC)", r => { const dk = computeDeskDepthAndMousepadClearance(r); const gv = computeGridVoltageAndSurgeAudit(r); const ea = computeHdmiEarcSoundbarPassThroughAudit(r); return `Опора: <strong>~${dk.standDepthMm} мм</strong> (стол ≥${dk.minDeskCm} см) • Hold-Up: <strong>${gv.holdUpMs.split(" ")[0]} мс</strong> • eARC: <strong>${ea.hasEarc ? "Да (HDMI eARC)" : "Через ПК / 3.5 мм"}</strong>`; }],
+["Linux (Wayland / ddcutil), Кинокаденция 24p / 3D LUT и Класс кабеля", r => { const dv = computeDaVinciLutAndShadowDetailAudit(r); const eg = computeEyeglassPolarizerAndCoatAudit(r); return `Linux: <strong>${isLinuxReadyMonitor(r) ? "RGB-Stripe + ddcutil" : "Grayscale Fontconfig"}</strong> • Видео: <strong>${dv.hasHwLut ? "Аппаратный 3D LUT" : "24p Judder-Free"}</strong> • Очки: <strong>${eg.isCircular ? "Круговой поляриз." : "Линейный поляриз."}</strong>`; }],
 ["Лимит голов GPU (Multi-Monitor) и Дистанция Retina 20/20", r => { const mm = computeMultiMonitorSetupAndGpuHeadAudit(r); const rs = computeRetinaDistanceAndVisualAcuityAudit(r); return `GPU: <strong>${mm.headsUsed.split(" (")[0]}</strong> • Retina 20/20: <strong>от ${rs.retina2020Cm} см (${rs.ppdAt65Cm} PPD)</strong>`; }],
 ["ИБП (Пусковой ток) и Кромка под веб-камеру / Телесуфлёр", r => { const up = computeUpsSineWaveAndPowerRecoveryAudit(r); const wt = computeWebcamBezelLipAndTeleprompterAudit(r); return `ИБП: <strong>от ${up.upsVa} ВА (~${up.inrushAmps} А)</strong> • Рамка: <strong>${wt.bezelLipMm.split(" ")[0]} мм</strong>`; }],
-["Связка с ноутбуком (Stacked Setup) и линии USB-C (4-Lane vs 2-Lane)", r => { const ls = computeVerticalLaptopStackAudit(r); const ul = computeUsbCLaneBandwidthSplitAudit(r); return `${ls.isPortable ? "🏆 Над ноутбуком" : "Штатно ~" + ls.stockMaxBottomCm + " см"} • ${ul.modeTitle.split(":")[0]}`; }],
+["Связка с ноутбуком (Stacked Setup) и линии USB-C (4-Lane vs 2-Lane)", r => { const ls = computeVerticalLaptopStackAudit(r); const ul = computeUsbCLaneBandwidthSplitAudit(r); return `${ls.isPortable ? "Над ноутбуком" : "Штатно ~" + ls.stockMaxBottomCm + " см"} • ${ul.modeTitle.split(":")[0]}`; }],
 ["Твёрдость покрытия экрана (Защита от кошек/царапин 2H/3H/9H)", r => computePetChildSurfaceHardnessAudit(r).hardnessRating.split("(")[0]],
-["Док Thunderbolt 4/5, Цепочка Daisy-Chain и Управление OSD", r => { const tb = computeThunderboltDockAndDaisyChainAudit(r); const oj = computeOsdJoystickRemoteAndPuckAudit(r); return `Daisy-Chain: <strong>${tb.hasDpOut || tb.hasTb4 ? "🔗 Да (DP Out / TB4)" : "Точка-Точка"}</strong> • Пульт/Софт: <strong>${oj.hasRemote ? "Пульт ДУ + " : ""}${oj.swApp.split(" (")[0]}</strong>`; }],
+["Док Thunderbolt 4/5, Цепочка Daisy-Chain и Управление OSD", r => { const tb = computeThunderboltDockAndDaisyChainAudit(r); const oj = computeOsdJoystickRemoteAndPuckAudit(r); return `Daisy-Chain: <strong>${tb.hasDpOut || tb.hasTb4 ? "Да (DP Out / TB4)" : "Точка-Точка"}</strong> • Пульт/Софт: <strong>${oj.hasRemote ? "Пульт ДУ + " : ""}${oj.swApp.split(" (")[0]}</strong>`; }],
 ["Нейро-эргономика (Дизеринг FRC) и Смаз мишени (960 пикс/с)", r => { const fn = computeFrcDitheringAndNeuroErgonomicsAudit(r); const pb = computePursuitCameraMotionBlurAudit(r); return `Битность: <strong>${fn.isTrue10 ? "True 10-bit" : "8-bit / FRC"} (${fn.neuroScore}/100)</strong> • Смаз 960 пикс/с: <strong>${pb.blur960Px} пикс</strong>`; }],
 ["Энергопотребление, Тепловыделение и ИБП", r => { const p = computePowerThermalAndUps(r); return `SDR ~${p.sdrW} Вт / HDR ~${p.hdrW} Вт • <strong>${p.kwhYear} кВт·ч (~${p.rubYear} ₽/год)</strong> • Нагрев: ${p.btuHdr} БТЕ/ч • ИБП: <strong>${p.upsVa}</strong>`; }],
 ["Физические габариты (см), PPI и Retina-дистанция", r => { const g = computePhysicalSizeAndRetina(r); return `<strong>${g.widthCm} × ${g.heightCm} см</strong> • <strong>${g.ppi} PPI</strong> (шаг ${g.dotPitchMm} мм, Retina от ${g.retinaCm} см)`; }],
@@ -11415,8 +11415,8 @@ const hdrWin = scores.slice().sort((a, b) => (b.hdrPts - a.hdrPts) || (b.halo - 
 const valWin = scores.slice().sort((a, b) => ((b.totalPts / Math.max(10, b.it.hand / 10000)) - (a.totalPts / Math.max(10, a.it.hand / 10000))))[0];
 battleScoreboardHtml = `<div class="mb-4 p-3.5 rounded-xl bg-emerald-50/70 border-2 border-emerald-400 space-y-2.5 text-xs">
 <div class="flex flex-wrap items-center justify-between gap-2">
-<div class="font-bold text-sm text-emerald-950">🥊 Табло турнира: автоматическая битва выбранных мониторов по 12 инженерным метрикам</div>
-<span class="bg-emerald-600 text-white font-bold px-2.5 py-0.5 rounded">🏆 Абсолютный лидер по очкам: ${overallWin.it.brand} ${overallWin.it.model} (${overallWin.totalPts} из 12 побед)</span>
+<div class="font-bold text-sm text-emerald-950">Табло турнира: автоматическая битва выбранных мониторов по 12 инженерным метрикам</div>
+<span class="bg-emerald-600 text-white font-bold px-2.5 py-0.5 rounded">Абсолютный лидер по очкам: ${overallWin.it.brand} ${overallWin.it.model} (${overallWin.totalPts} из 12 побед)</span>
 </div>
 <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
 ${scores.map(s => `<div class="bg-white p-2.5 rounded-lg border ${s === overallWin ? 'border-2 border-emerald-500' : 'border-slate-200'} flex items-center justify-between gap-2">
@@ -11424,13 +11424,13 @@ ${scores.map(s => `<div class="bg-white p-2.5 rounded-lg border ${s === overallW
 <div class="font-bold text-slate-900">${s.it.model}</div>
 <div class="text-[10px] text-slate-500">${Number(s.it.hand) > 0 ? s.it.hand.toLocaleString("ru-RU") + " ₽" : "Уточняется"} • ${s.it.tier.split(" ")[0]}</div>
 </div>
-<div class="text-sm font-extrabold text-emerald-700 whitespace-nowrap">${s.totalPts} / 12 🏆</div>
+<div class="text-sm font-extrabold text-emerald-700 whitespace-nowrap">${s.totalPts} / 12 </div>
 </div>`).join("")}
 </div>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px] pt-1">
-<div class="bg-white p-2 rounded-lg border border-emerald-200">⚡ <strong>Лучший для Киберспорта (Гц / GtG / Лаг):</strong> <strong>${espWin.it.brand} ${espWin.it.model}</strong> (сквозной лаг ${espWin.lat} мс, MPRT ${espWin.mprt} мс)</div>
-<div class="bg-white p-2 rounded-lg border border-emerald-200">🎬 <strong>Лучший для HDR и Кино (Зоны / Свет):</strong> <strong>${hdrWin.it.brand} ${hdrWin.it.model}</strong> (анти-блуминг ${hdrWin.halo}/100, пик ${hdrWin.it.hdr} нит)</div>
-<div class="bg-white p-2 rounded-lg border border-emerald-200">💰 <strong>Лучший баланс «Цена / Очки»:</strong> <strong>${valWin.it.brand} ${valWin.it.model}</strong> (${valWin.it.hand.toLocaleString("ru-RU")} ₽ на руки)</div>
+<div class="bg-white p-2 rounded-lg border border-emerald-200"><strong>Лучший для Киберспорта (Гц / GtG / Лаг):</strong> <strong>${espWin.it.brand} ${espWin.it.model}</strong> (сквозной лаг ${espWin.lat} мс, MPRT ${espWin.mprt} мс)</div>
+<div class="bg-white p-2 rounded-lg border border-emerald-200"><strong>Лучший для HDR и Кино (Зоны / Свет):</strong> <strong>${hdrWin.it.brand} ${hdrWin.it.model}</strong> (анти-блуминг ${hdrWin.halo}/100, пик ${hdrWin.it.hdr} нит)</div>
+<div class="bg-white p-2 rounded-lg border border-emerald-200"><strong>Лучший баланс «Цена / Очки»:</strong> <strong>${valWin.it.brand} ${valWin.it.model}</strong> (${valWin.it.hand.toLocaleString("ru-RU")} ₽ на руки)</div>
 </div>
 </div>`;
 }
@@ -11441,16 +11441,16 @@ const g50 = getRadarPolygonPoints([50, 50, 50, 50, 50, 50], cx, cy, maxR);
 const g75 = getRadarPolygonPoints([75, 75, 75, 75, 75, 75], cx, cy, maxR);
 const g100 = getRadarPolygonPoints([100, 100, 100, 100, 100, 100], cx, cy, maxR);
 const axisLabels = [
-[135, 16, "middle", "⚡ Киберспорт"],
-[208, 54, "start", "🎬 HDR и Контраст"],
-[208, 134, "start", "🎨 Цвет и Mac"],
-[135, 174, "middle", "👁 Комфорт глаз"],
-[62, 134, "end", "🔌 Порты и Док"],
-[62, 54, "end", "🛡 Ресурс и Выгода"],
+[135, 16, "middle", "Киберспорт"],
+[208, 54, "start", "HDR и Контраст"],
+[208, 134, "start", "Цвет и Mac"],
+[135, 174, "middle", "Комфорт глаз"],
+[62, 134, "end", "Порты и Док"],
+[62, 54, "end", "Ресурс и Выгода"],
 ];
 const radItems = geoItems.map(g => ({ ...g, rad: computeSixAxisRadarScores(g.it) }));
 multiRadarHtml = `<div class="mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
-<div class="font-bold text-slate-900">🕸 Наложение 6-осевых радарных профилей сравниваемых мониторов («Паутина характеристик»):</div>
+<div class="font-bold text-slate-900">Наложение 6-осевых радарных профилей сравниваемых мониторов («Паутина характеристик»):</div>
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-center">
 <div class="bg-white p-3 rounded-lg border border-slate-200 flex items-center justify-center">
 <svg viewBox="0 0 270 185" class="max-h-52 w-full overflow-visible">
@@ -11487,7 +11487,7 @@ const rawFields = isLiteMode ? [
 ["Яркость (Днём SDR и Пик HDR)", r => `SDR: <strong>до ${r.sdr_max} нит</strong> • Пик HDR: <strong>${r.hdr} нит</strong> (${r.zones > 0 && r.zones < 100000 ? r.zones + " зон Mini-LED" : (r.zones >= 100000 ? "Попиксельный OLED" : "Без зон FALD")})`],
 ["Контрастность и Глубина чёрного", r => `<strong>${r.cr >= 100000 ? "∞:1 (Абсолютный чёрный OLED)" : r.cr + ":1"}</strong>`],
 ["Цветовой охват (sRGB / DCI-P3)", r => `<strong>${r.srgb}% sRGB / ${r.dci}% DCI-P3</strong>`],
-["Защита глаз (Мерцание ШИМ и Синий свет)", r => { const ey = computeEyeSafeScore(r); return `<strong>👁 ${ey.score}/100</strong> (${r.bit_pwm.split("|")[1] || "DC-Dimming без ШИМ"})`; }],
+["Защита глаз (Мерцание ШИМ и Синий свет)", r => { const ey = computeEyeSafeScore(r); return `<strong>${ey.score}/100</strong> (${r.bit_pwm.split("|")[1] || "DC-Dimming без ШИМ"})`; }],
 ["Порты, Ноутбук (USB-C) и Консоли (PS5 / Xbox)", r => `${r.ports}`],
 ["Встроенные динамики и Подставка", r => `${r.spk} • ${r.ergo.split("|")[0]}`],
 ["Совместимость с вашей видеокартой", r => { const gv = computeGpuAndCableVerdict(r); return `<span class="px-1.5 py-0.5 rounded border font-semibold ${gv.badgeCls}">${gv.verdict}</span>`; }],
@@ -11518,20 +11518,20 @@ const stepUpCand = DB.catalog
 .sort((a, b) => (b.hdr - a.hdr) || (b.max_hz - a.max_hz))[0];
 if (cheaperCand || stepUpCand) {
 compareAdvisorHtml = `<div class="mb-4 p-3 rounded-xl bg-teal-50/70 border border-teal-300 flex flex-wrap items-center justify-between gap-2 text-xs">
-<div class="font-bold text-teal-950">🔄 Советник сравнения (Альтернативы ±20% к «${refM.model}» для добавления ${items.length + 1}-м кандидатом):</div>
+<div class="font-bold text-teal-950">Советник сравнения (Альтернативы ±20% к «${refM.model}» для добавления ${items.length + 1}-м кандидатом):</div>
 <div class="flex flex-wrap gap-2">
-${cheaperCand ? `<button type="button" data-add-cmp-cand="${cheaperCand.id}" class="btn-add-cmp-cand bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-2.5 py-1 rounded-lg transition">➕ Дешевле: ${cheaperCand.model} (${(cheaperCand.hand || cheaperCand.rub).toLocaleString("ru-RU")} ₽ • ${cheaperCand.hz} Гц)</button>` : ""}
-${stepUpCand ? `<button type="button" data-add-cmp-cand="${stepUpCand.id}" class="btn-add-cmp-cand bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2.5 py-1 rounded-lg transition">➕ Шаг вверх: ${stepUpCand.model} (${(stepUpCand.hand || stepUpCand.rub).toLocaleString("ru-RU")} ₽ • ${stepUpCand.ptype.split("(")[0]})</button>` : ""}
+${cheaperCand ? `<button type="button" data-add-cmp-cand="${cheaperCand.id}" class="btn-add-cmp-cand bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-2.5 py-1 rounded-lg transition">Дешевле: ${cheaperCand.model} (${(cheaperCand.hand || cheaperCand.rub).toLocaleString("ru-RU")} ₽ • ${cheaperCand.hz} Гц)</button>` : ""}
+${stepUpCand ? `<button type="button" data-add-cmp-cand="${stepUpCand.id}" class="btn-add-cmp-cand bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2.5 py-1 rounded-lg transition">Шаг вверх: ${stepUpCand.model} (${(stepUpCand.hand || stepUpCand.rub).toLocaleString("ru-RU")} ₽ • ${stepUpCand.ptype.split("(")[0]})</button>` : ""}
 </div>
 </div>`;
 }
 }
 const cmpExportToolbarHtml = `<div class="mb-3 p-2.5 rounded-xl bg-slate-100 border border-slate-300 flex flex-wrap items-center justify-between gap-2 text-xs">
-<div class="font-bold text-slate-800">📤 Экспорт и сохранение вашей сравнительной таблицы (${items.length} мон.):</div>
+<div class="font-bold text-slate-800">Экспорт и сохранение вашей сравнительной таблицы (${items.length} мон.):</div>
 <div class="flex flex-wrap items-center gap-2">
-<button type="button" id="btnRandomSTierBattle" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1 rounded-lg transition shadow-sm" title="Загрузить в таблицу сравнения случайную пару топовых мониторов S-тира одного класса">🎲 Случайная битва 2 флагманов</button>
-<button type="button" id="btnExportCompareHtml" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1 rounded-lg transition shadow-sm">📥 Скачать сравнение (.HTML)</button>
-<button type="button" id="btnCopyCompareMarkdown" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-3 py-1 rounded-lg transition shadow-sm">📋 Скопировать таблицу (Markdown для форумов / Telegram)</button>
+<button type="button" id="btnRandomSTierBattle" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1 rounded-lg transition shadow-sm" title="Загрузить в таблицу сравнения случайную пару топовых мониторов S-тира одного класса">Случайная битва 2 флагманов</button>
+<button type="button" id="btnExportCompareHtml" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1 rounded-lg transition shadow-sm">Скачать сравнение (.HTML)</button>
+<button type="button" id="btnCopyCompareMarkdown" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-3 py-1 rounded-lg transition shadow-sm">Скопировать таблицу (Markdown для форумов / Telegram)</button>
 </div>
 </div>`;
 const eightDiscHtml = cmpExportToolbarHtml + buildEightDisciplineScoreboardHtml(items);
@@ -11541,8 +11541,8 @@ box.innerHTML = singleSuggestHtml + verdictHtml + eightDiscHtml + (isLiteMode ? 
 <tr class="bg-slate-800 text-white">
 <th class="p-2.5 w-48">Параметр</th>
 ${items.map(it => `<th class="p-2.5 space-y-1">
-<button type="button" data-open-mdl-id="${it.id}" class="text-amber-300 hover:underline font-extrabold text-left block">${it.brand} ${it.model} 🔍</button>
-<button type="button" data-pin-base-id="${it.id}" class="btn-pin-cmp-base px-2 py-0.5 rounded text-[10px] font-bold transition ${(baseItem && baseItem.id === it.id) ? 'bg-amber-400 text-slate-950' : 'bg-slate-700 hover:bg-slate-600 text-slate-200'}">${(baseItem && baseItem.id === it.id) ? '📌 База (100%)' : '📌 Сделать базой'}</button>
+<button type="button" data-open-mdl-id="${it.id}" class="text-amber-300 hover:underline font-extrabold text-left block">${it.brand} ${it.model} </button>
+<button type="button" data-pin-base-id="${it.id}" class="btn-pin-cmp-base px-2 py-0.5 rounded text-[10px] font-bold transition ${(baseItem && baseItem.id === it.id) ? 'bg-amber-400 text-slate-950' : 'bg-slate-700 hover:bg-slate-600 text-slate-200'}">${(baseItem && baseItem.id === it.id) ? 'База (100%)' : 'Сделать базой'}</button>
 </th>`).join("")}
 </tr>
 </thead>
@@ -11556,7 +11556,7 @@ return `<tr class="${rowCls}">
 <td class="p-2.5 font-bold bg-slate-50 text-slate-700">${label}${diffOnly && isRowDiff ? ' <span class="text-[10px] text-amber-700 font-extrabold">≠</span>' : ''}</td>
 ${renderedCells.map((cHtml, cIdx) => {
 const isWin = winIds.has(items[cIdx].id);
-const winBadge = isWin ? ' <span class="inline-block ml-1 bg-emerald-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded shadow-sm">🏆 Лучший</span>' : '';
+const winBadge = isWin ? ' <span class="inline-block ml-1 bg-emerald-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded shadow-sm">Лучший</span>' : '';
 return `<td class="p-2.5 align-top wrap-anywhere ${isWin ? 'bg-emerald-50/40 dark:bg-emerald-950/30' : ''}">${cHtml}${winBadge}</td>`;
 }).join("")}
 </tr>`;
@@ -11618,8 +11618,8 @@ return (y.zones - x.zones) || (y.max_hz - x.max_hz);
 return `<div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm space-y-1.5 flex flex-col justify-between">
 <div class="space-y-1.5">
 <div class="flex items-center justify-between gap-1 border-b border-slate-100 pb-1">
-<div class="font-bold text-indigo-950 text-xs">🏆 ${b.title}</div>
-${cands.length >= 2 ? `<button type="button" data-bgt-ids="${cands.map(c => c.id).join(',')}" class="btn-compare-budget-top3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2 py-0.5 rounded text-[10px] whitespace-nowrap transition" title="Загрузить все 3 модели этого бюджета в таблицу сравнения в лоб">⚖️ Сравнить топ-3</button>` : ""}
+<div class="font-bold text-indigo-950 text-xs">${b.title}</div>
+${cands.length >= 2 ? `<button type="button" data-bgt-ids="${cands.map(c => c.id).join(',')}" class="btn-compare-budget-top3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2 py-0.5 rounded text-[10px] whitespace-nowrap transition" title="Загрузить все 3 модели этого бюджета в таблицу сравнения в лоб">Сравнить топ-3</button>` : ""}
 </div>
 ${cands.map((c, idx) => `<div class="flex items-center justify-between gap-2 text-[11px] py-0.5">
 <div>
@@ -11634,7 +11634,7 @@ ${cands.map((c, idx) => `<div class="flex items-center justify-between gap-2 tex
 }).join("");
 budgetBox.innerHTML = `<div class="bg-indigo-50/70 border-2 border-indigo-300 rounded-2xl p-3.5 space-y-2.5 text-xs">
 <div class="flex flex-wrap items-center justify-between gap-2">
-<div class="font-bold text-sm text-indigo-950">🏆 Автоматический рейтинг «Топ-3 лучших монитора в 8 ценовых бюджетах РФ (на руки с пошлиной)»</div>
+<div class="font-bold text-sm text-indigo-950">Автоматический рейтинг «Топ-3 лучших монитора в 8 ценовых бюджетах РФ (на руки с пошлиной)»</div>
 <div class="text-[11px] text-slate-600">Пересчитывается динамически при изменении курсов валют и цен (клик по модели открывает карточку)</div>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5">${cardsHtml}</div>
@@ -11650,7 +11650,7 @@ compareIds.clear();
 ids.slice(0, 4).forEach(id => compareIds.add(id));
 updateCompareBadge();
 switchTab("compare");
-showToast(`⚖️ Топ-${compareIds.size} лучших монитора выбранного бюджета загружены в сравнение!`);
+showToast(`Топ-${compareIds.size} лучших монитора выбранного бюджета загружены в сравнение!`);
 });
 });
 }
@@ -11700,17 +11700,17 @@ const flgBar = document.getElementById("divFlagshipsFilterBar");
 const filteredFlagships = DB.flagships.filter(f => matchFlagshipClassFilter(f, activeFlagshipClassFilter));
 if (flgBar) {
 const classes = [
-{ key: "all", label: `🏆 Все флагманы (${DB.flagships.length})` },
-{ key: "oled_gen45", label: `🔥 OLED Gen 4/5 Tandem & RGB-Stripe (${DB.flagships.filter(f => matchFlagshipClassFilter(f, "oled_gen45")).length})` },
-{ key: "miniled_pro", label: `☀️ Mini-LED 2304–9216 зон (${DB.flagships.filter(f => matchFlagshipClassFilter(f, "miniled_pro")).length})` },
-{ key: "ultrawide_5k", label: `🌌 Ультраширокие 34″–57″ и 5K/8K (${DB.flagships.filter(f => matchFlagshipClassFilter(f, "ultrawide_5k")).length})` }
+{ key: "all", label: `Все флагманы (${DB.flagships.length})` },
+{ key: "oled_gen45", label: `OLED Gen 4/5 Tandem & RGB-Stripe (${DB.flagships.filter(f => matchFlagshipClassFilter(f, "oled_gen45")).length})` },
+{ key: "miniled_pro", label: `Mini-LED 2304–9216 зон (${DB.flagships.filter(f => matchFlagshipClassFilter(f, "miniled_pro")).length})` },
+{ key: "ultrawide_5k", label: `Ультраширокие 34″–57″ и 5K/8K (${DB.flagships.filter(f => matchFlagshipClassFilter(f, "ultrawide_5k")).length})` }
 ];
 flgBar.innerHTML = `<div class="bg-white dark:bg-slate-900 border border-indigo-200 dark:border-slate-700 rounded-xl p-3 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
 <div class="flex flex-wrap items-center gap-1.5">
 <span class="font-extrabold text-indigo-950 dark:text-indigo-300 mr-1">Фильтр класса флагманов:</span>
 ${classes.map(c => `<button type="button" data-flg-cls="${c.key}" class="btn-flg-cls-filter px-2.5 py-1 rounded-lg font-bold transition ${activeFlagshipClassFilter === c.key ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-600'}">${c.label}</button>`).join("")}
 </div>
-<button type="button" id="btnCompareTop4Flagships" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-3 py-1.5 rounded-lg shadow transition">⚖️ Сравнить топ-4 показанных флагмана в лоб</button>
+<button type="button" id="btnCompareTop4Flagships" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-3 py-1.5 rounded-lg shadow transition">Сравнить топ-4 показанных флагмана в лоб</button>
 </div>`;
 flgBar.querySelectorAll(".btn-flg-cls-filter").forEach(btn => {
 btn.addEventListener("click", () => {
@@ -11727,14 +11727,14 @@ compareIds.clear();
 cids.forEach(id => compareIds.add(id));
 updateCompareBadge();
 switchTab("compare");
-showToast(`⚖️ Загружено ${compareIds.size} флагмана в таблицу сравнения!`);
+showToast(`Загружено ${compareIds.size} флагмана в таблицу сравнения!`);
 });
 }
 }
 const tbody = document.getElementById("tblFlagshipsBody");
 tbody.innerHTML = filteredFlagships.map(f => {
 const revHtml = f.rev_url
-? `<a href="${f.rev_url}" target="_blank" rel="noopener" class="text-blue-600 hover:underline font-semibold block mt-1">▶ ${f.rev_auth || "Обзор / Тест"}</a>`
+? `<a href="${f.rev_url}" target="_blank" rel="noopener" class="text-blue-600 hover:underline font-semibold block mt-1">${f.rev_auth || "Обзор / Тест"}</a>`
 : "";
 const cid = resolveCatalogModelId(f.model, f.cat_id);
 const mdlHtml = cid
@@ -11784,7 +11784,7 @@ const cnt = DB.catalog.filter(r => (String(r.pmodel || "") + " " + String(r.ptyp
 return `<tr class="hover:bg-slate-50 align-top">
 <td class="p-2.5">
 <div class="font-bold text-blue-900">${p.code}</div>
-<button type="button" data-jump-panel-q="${cleanTok.replace(/"/g, '&quot;')}" class="btn-jump-panel-code mt-1 bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm transition whitespace-nowrap">🔍 В базе (${cnt})</button>
+<button type="button" data-jump-panel-q="${cleanTok.replace(/"/g, '&quot;')}" class="btn-jump-panel-code mt-1 bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm transition whitespace-nowrap">В базе (${cnt})</button>
 </td>
 <td class="p-2.5 font-semibold">${p.maker}</td>
 <td class="p-2.5">${p.res_hz}</td>
@@ -11807,7 +11807,7 @@ const cnt = DB.catalog.filter(r => (String(r.oem || "") + " " + String(r.brand |
 return `<tr class="hover:bg-slate-50 align-top">
 <td class="p-2.5 bg-indigo-50/60">
 <div class="font-bold text-indigo-950">${o.factory}</div>
-<button type="button" data-jump-oem-q="${facTok.replace(/"/g, '&quot;')}" class="btn-jump-oem-factory mt-1 bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm transition whitespace-nowrap">🔍 Модели завода (${cnt})</button>
+<button type="button" data-jump-oem-q="${facTok.replace(/"/g, '&quot;')}" class="btn-jump-oem-factory mt-1 bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm transition whitespace-nowrap">Модели завода (${cnt})</button>
 </td>
 <td class="p-2.5">${o.spec}</td>
 <td class="p-2.5 font-medium">${o.brands}</td>
@@ -11823,7 +11823,7 @@ document.getElementById("tblRevisionsBody").innerHTML = revPairs.map(r => `<tr c
 <td class="p-2.5">
 <button data-rev-id="${r.id}" class="rev-open-btn font-bold text-blue-700 hover:underline text-left block">${r.model}</button>
 <div class="text-slate-500 text-[11px]">${r.brand} • ${r.reg}</div>
-<button type="button" data-cmp-rev-id="${r.id}" class="btn-compare-rev-pair mt-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-300 text-[10px] font-bold px-2 py-0.5 rounded transition">🔄 Сравнить ревизии в лоб</button>
+<button type="button" data-cmp-rev-id="${r.id}" class="btn-compare-rev-pair mt-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-300 text-[10px] font-bold px-2 py-0.5 rounded transition">Сравнить ревизии в лоб</button>
 </td>
 <td class="p-2.5 font-bold">${r.tier} (${r.year} г.)</td>
 <td class="p-2.5">${r.diag}" • ${r.res}<div class="font-bold text-indigo-700">${r.hz} Гц</div></td>
@@ -11861,7 +11861,7 @@ document.getElementById("tblServiceMenusBody").innerHTML = DB.ref_sheets.service
 <td class="p-3 font-bold">${s.idx}</td>
 <td class="p-3 font-bold text-blue-950 bg-blue-50/50">${s.brand}</td>
 <td class="p-3 text-slate-800 leading-relaxed whitespace-pre-line wrap-anywhere">${s.howto} <a href="#fnPvzChecklist" class="text-blue-600 font-bold hover:underline" title="См. единую сноску чек-листа проверки в ПВЗ из 4 шагов под таблицей">*</a></td>
-<td class="p-3 wrap-anywhere">${s.url ? `<a href="${s.url}" target="_blank" rel="noopener" class="text-blue-600 font-semibold hover:underline">▶ ${s.label}</a>` : `<span class="text-slate-500 font-medium">${s.label}</span>`}</td>
+<td class="p-3 wrap-anywhere">${s.url ? `<a href="${s.url}" target="_blank" rel="noopener" class="text-blue-600 font-semibold hover:underline">${s.label}</a>` : `<span class="text-slate-500 font-medium">${s.label}</span>`}</td>
 </tr>`).join("");
 const byBrandMap = new Map();
 DB.catalog.forEach(r => {
@@ -11912,7 +11912,7 @@ document.getElementById("tblGuidePart1").innerHTML = DB.ref_sheets.guide_part1.m
 <td class="p-2.5 bg-amber-50/30">${g.miniled_va}</td>
 <td class="p-2.5 bg-emerald-50/50">
 <div class="font-semibold text-emerald-950">${g.verdict}</div>
-<a href="${g.src_url}" target="_blank" rel="noopener" class="inline-block mt-1.5 text-blue-700 font-bold hover:underline">🔗 ${g.src_lbl}</a>
+<a href="${g.src_url}" target="_blank" rel="noopener" class="inline-block mt-1.5 text-blue-700 font-bold hover:underline">${g.src_lbl}</a>
 </td>
 </tr>`).join("");
 document.getElementById("tblGuidePart2").innerHTML = DB.ref_sheets.guide_part2.map(g => `<tr class="hover:bg-slate-50 align-top">
@@ -11923,7 +11923,7 @@ document.getElementById("tblGuidePart2").innerHTML = DB.ref_sheets.guide_part2.m
 <td class="p-2.5">${g.coat}</td>
 <td class="p-2.5">
 <div class="font-medium text-slate-900">${g.models}</div>
-<a href="${g.url}" target="_blank" rel="noopener" class="inline-block mt-1 text-blue-700 font-semibold hover:underline">🔗 Первоисточник TFTCentral / RTINGS</a>
+<a href="${g.url}" target="_blank" rel="noopener" class="inline-block mt-1 text-blue-700 font-semibold hover:underline">Первоисточник TFTCentral / RTINGS</a>
 </td>
 </tr>`).join("");
 document.getElementById("divGuidePart3").innerHTML = DB.ref_sheets.guide_part3.map(s => `
@@ -11934,7 +11934,7 @@ document.getElementById("divGuidePart3").innerHTML = DB.ref_sheets.guide_part3.m
 </div>
 <p class="text-slate-700 whitespace-pre-line">${s.why}</p>
 <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200 font-medium text-slate-900 whitespace-pre-line">${s.models}</div>
-<a href="${s.url}" target="_blank" rel="noopener" class="inline-block text-blue-600 font-semibold hover:underline">🔗 Открыть первоисточник</a>
+<a href="${s.url}" target="_blank" rel="noopener" class="inline-block text-blue-600 font-semibold hover:underline">Открыть первоисточник</a>
 </div>
 `).join("");
 document.getElementById("divTestTools").innerHTML = DB.ref_sheets.test_tools.map(t => `
@@ -11948,7 +11948,7 @@ ${t.idx <= 8 ? '<span class="bg-blue-100 text-blue-900 text-[10px] font-bold px-
 <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-slate-800 whitespace-pre-line"><strong>Методика:</strong>\n${t.how}</div>
 </div>
 <div class="pt-1">
-<a href="${t.url}" target="_blank" rel="noopener" class="inline-block bg-blue-600 hover:bg-blue-500 text-white font-semibold px-3 py-1.5 rounded-lg transition">🚀 Открыть тест / утилиту</a>
+<a href="${t.url}" target="_blank" rel="noopener" class="inline-block bg-blue-600 hover:bg-blue-500 text-white font-semibold px-3 py-1.5 rounded-lg transition">Открыть тест / утилиту</a>
 </div>
 </div>
 `).join("");
@@ -12114,37 +12114,37 @@ renderFinder();
 });
 const FINDER_PRESETS = {
 esports: {
-label: "🎯 Киберспорт 24–25″ 360+ Гц",
+label: "Киберспорт 24–25″ 360+ Гц",
 why: "Минимальный инпут-лаг, 300–720+ Гц и компактная диагональ 24–25″ (вся мини-карта в поле зрения без поворота головы).",
 res: [], panel: [], diag: ["D24", "D25"], hz: ["HZ360", "HZ400"], tier: ["S", "A"],
 budget: "500000", gen: "all", onlyRu: false, noTierE: true, onlyStores: false,
 },
 oled4k: {
-label: "🎮 4K OLED (ПК / PS5 / Xbox)",
+label: "4K OLED (ПК / PS5 / Xbox)",
 why: "Бесконечный контраст, мгновенный отклик 0.03 мс GtG и высокая плотность 4K (140–166 PPI) для игр и консолей.",
 res: ["4K", "DUAL"], panel: ["QDOLED", "WOLED"], diag: ["D27", "D32"], hz: ["HZ165", "HZ240", "HZ360", "HZDUAL"], tier: ["S", "A"],
 budget: "500000", gen: "all", onlyRu: false, noTierE: false, onlyStores: false,
 },
 code4k5k: {
-label: "💻 Текст и код 4K / 5K",
+label: "Текст и код 4K / 5K",
 why: "Классическая RGB-полоса IPS (140–218 PPI) без цветной каймы шрифтов в Windows и macOS, идеально для текста и IDE.",
 res: ["4K", "5K8K"], panel: ["IPS", "IPS_BLACK", "MINIIPS"], diag: ["D27", "D32"], hz: [], tier: ["S", "A", "B"],
 budget: "500000", gen: "all", onlyRu: false, noTierE: false, onlyStores: false,
 },
 miniled30k: {
-label: "⚡ Mini-LED до 35к",
+label: "Mini-LED до 35к",
 why: "Честный HDR с локальным затемнением FALD и высокой яркостью без риска выгорания и переплаты за OLED.",
 res: [], panel: ["MINIIPS", "MINIVA"], diag: [], hz: [], tier: ["S", "A", "B"],
 budget: "35000", gen: "all", onlyRu: false, noTierE: false, onlyStores: false,
 },
 uw34: {
-label: "🖥 Ультраширик 34″",
+label: "Ультраширик 34″",
 why: "Формат 21:9 (3440×1440) заменяет два монитора в таблицах/монтаже и расширяет обзор в играх.",
 res: ["UW"], panel: [], diag: ["D34"], hz: ["HZ165", "HZ200", "HZ240", "HZ360"], tier: ["S", "A", "B"],
 budget: "500000", gen: "all", onlyRu: false, noTierE: false, onlyStores: false,
 },
 qhd27: {
-label: "🏆 27″ QHD 240+ Гц до 50к",
+label: "27″ QHD 240+ Гц до 50к",
 why: "Оптимальный баланс чёткости 1440p и высокой герцовки 240+ Гц до 50 000 ₽ на руки для игр и повседневных задач.",
 res: ["2K"], panel: [], diag: ["D27"], hz: ["HZ240", "HZ360", "HZ400"], tier: ["S", "A"],
 budget: "50000", gen: "all", onlyRu: false, noTierE: true, onlyStores: false,
@@ -12435,9 +12435,9 @@ const _btnShareUrl = document.getElementById("btnShareUrl"); if (_btnShareUrl) _
 syncStateToUrlHash();
 const shareUrl = (window.location && window.location.href) ? window.location.href : "";
 if (navigator.clipboard && navigator.clipboard.writeText) {
-navigator.clipboard.writeText(shareUrl).then(() => showToast("🔗 Ссылка на текущую выборку и сравнение скопирована!"));
+navigator.clipboard.writeText(shareUrl).then(() => showToast("Ссылка на текущую выборку и сравнение скопирована!"));
 } else {
-showToast("🔗 Ссылка сформирована в адресной строке браузера!");
+showToast("Ссылка сформирована в адресной строке браузера!");
 }
 });
 document.getElementById("btnClosePvzModal").addEventListener("click", () => {
@@ -12455,10 +12455,10 @@ showToast("Убрано из сравнения");
 } else {
 if (compareIds.size >= 4) { showToast("В сравнении уже максимум 4 монитора"); return; }
 compareIds.add(currentModalModelId);
-showToast("⚖️ Добавлено в сравнение (Вкладка 3)");
+showToast("Добавлено в сравнение (Вкладка 3)");
 }
 updateCompareBadge();
-_btnModalCmpTog.textContent = compareIds.has(currentModalModelId) ? "✅ В сравнении" : "⚖️ Сравнить";
+_btnModalCmpTog.textContent = compareIds.has(currentModalModelId) ? "В сравнении" : "Сравнить";
 renderCatalog();
 });
 }
@@ -12587,7 +12587,7 @@ const a = document.createElement("a");
 a.href = URL.createObjectURL(blob);
 a.download = `${r.model.replace(/[^a-zA-Z0-9_-]/g, "_")}_Setup_CheatSheet.txt`;
 a.click();
-showToast(`📋 Персональная шпаргалка настройки «${r.model}» скопирована в буфер и сохранена в .txt!`);
+showToast(`Персональная шпаргалка настройки «${r.model}» скопирована в буфер и сохранена в .txt!`);
 });
 }
 const btnModalOfflineTest = document.getElementById("btnModalStartOfflineTest");
@@ -12745,15 +12745,15 @@ flashbangLastRecoveryMs = Math.max(40, Math.round(nowMs - flashbangDarkStartMs))
 flashbangLastMissPt = null;
 flashbangState = "result";
 drawLabFlashbangFaldCanvas();
-showToast(`🎯 Точное попадание! Мишень после вспышки поражена за ${flashbangLastRecoveryMs} мс (промахов: ${flashbangMissCount})!`);
+showToast(`Точное попадание! Мишень после вспышки поражена за ${flashbangLastRecoveryMs} мс (промахов: ${flashbangMissCount})!`);
 } else {
 flashbangMissCount++;
 flashbangLastMissPt = { x: Math.round(mx), y: Math.round(my) };
 if (statusEl) {
-statusEl.textContent = `❌ Промах (отклонение ${Math.round(dist)} пикс. от центра мишени, промахов: ${flashbangMissCount})! Кликните точно внутрь круга!`;
+statusEl.textContent = `Промах (отклонение ${Math.round(dist)} пикс. от центра мишени, промахов: ${flashbangMissCount})! Кликните точно внутрь круга!`;
 }
 drawLabFlashbangFaldCanvas();
-showToast(`❌ Мимо мишени (${Math.round(dist)} пикс. от центра)! Найдите тёмно-серый круг и кликните точно в него.`);
+showToast(`Мимо мишени (${Math.round(dist)} пикс. от центра)! Найдите тёмно-серый круг и кликните точно в него.`);
 }
 } else if (flashbangState !== "flashing") {
 triggerFlashbangTestSequence();
@@ -12794,7 +12794,7 @@ if (navigator.clipboard && navigator.clipboard.writeText) {
 navigator.clipboard.writeText(fullUrl);
 }
 } catch(e) {}
-showToast(`🔗 Прямая ссылка на паспорт «${r ? r.model : currentModalModelId}» (#${hashStr}) скопирована в буфер обмена!`);
+showToast(`Прямая ссылка на паспорт «${r ? r.model : currentModalModelId}» (#${hashStr}) скопирована в буфер обмена!`);
 });
 }
 const selJudderSpd = document.getElementById("selLabJudderSpeed");
@@ -12862,7 +12862,7 @@ if (selAblPctEl) {
 selAblPctEl.addEventListener("change", () => {
 if (ablAutoTimer) { clearInterval(ablAutoTimer); ablAutoTimer = null; }
 const bAuto = document.getElementById("btnLabAblAutoCycle");
-if (bAuto) bAuto.textContent = "▶ Авто-цикл ступеней APL";
+if (bAuto) bAuto.textContent = "Авто-цикл ступеней APL";
 drawLabAblWindowSizerCanvas();
 });
 }
@@ -13267,7 +13267,7 @@ if (btnPursuitResetEl) {
 btnPursuitResetEl.addEventListener("click", () => {
 pursuitTotalFrames = 0;
 pursuitHitFrames = 0;
-showToast("🔄 Счётчик точности трекинга сброшен!");
+showToast("Счётчик точности трекинга сброшен!");
 });
 }
 if (btnPursuitFsEl && cnvPursuitEl) {
@@ -13321,7 +13321,7 @@ const storeHint = dnsStore
 ? `Прямая карточка ДНС: ${dnsStore.url}`
 : ((r.stores && r.stores[0]) ? `Магазин: ${r.stores[0].name} (${r.stores[0].url})` : "Без привязки к рознице РФ (расчёт пошлины для CN/Global)");
 const inputStr = window.prompt(
-`✏️ Быстрая корректировка розничной цены для модели #${r.id} ${r.model}\n${storeHint}\n\nВведите актуальную цену в рублях (₽) — таможенная пошлина и итоговая сумма «на руки» пересчитаются автоматически (или введите 0 для сброса):`,
+`Быстрая корректировка розничной цены для модели #${r.id} ${r.model}\n${storeHint}\n\nВведите актуальную цену в рублях (₽) — таможенная пошлина и итоговая сумма «на руки» пересчитаются автоматически (или введите 0 для сброса):`,
 String(r.rub || 0)
 );
 if (inputStr === null) return;
@@ -13412,7 +13412,7 @@ data[idx + 3] = 255;
 ctx.putImageData(imgData, 0, 0);
 ctx.fillStyle = "#a7f3d0";
 ctx.font = "bold 12px sans-serif";
-ctx.fillText(`🏁 Стенд №42: Детектор Pixel Walk / Vcom Flicker — Паттерн: ${patSel} | Фаза: ${(shift & 1) ? "НЕЧЕТ (Odd)" : "ЧЁТ (Even)"}`, 14, 23);
+ctx.fillText(`Стенд №42: Детектор Pixel Walk / Vcom Flicker — Паттерн: ${patSel} | Фаза: ${(shift & 1) ? "НЕЧЕТ (Odd)" : "ЧЁТ (Even)"}`, 14, 23);
 if (patSel === "split_compare") {
 const labels = [
 "Зона 1: Референс 50% (Статика)",
@@ -13439,7 +13439,7 @@ ctx.fillText(labels[q], x0 + 14, topHudH + 23);
 }
 ctx.fillStyle = "#cbd5e1";
 ctx.font = "11px sans-serif";
-ctx.fillText("💡 Норма: паттерн выглядит ровным серым полем без дрожания. Брак Vcom / инверсии: заметное мерцание 30/60 Гц, зелёный/розовый отлив или бегущая сетка (клик по холсту меняет фазу).", 14, h - 12);
+ctx.fillText("Норма: паттерн выглядит ровным серым полем без дрожания. Брак Vcom / инверсии: заметное мерцание 30/60 Гц, зелёный/розовый отлив или бегущая сетка (клик по холсту меняет фазу).", 14, h - 12);
 if (phaseSel === "drift_scroll") {
 const panelEl = document.getElementById("divLabPanel_pixel_walk_inversion");
 if (panelEl && !panelEl.classList.contains("hidden")) {
@@ -13531,7 +13531,7 @@ try { localStorage.setItem("monitor_db_compare_ids", JSON.stringify(Array.from(c
 }
 renderCatalog();
 if (typeof renderCompare === "function") renderCompare();
-alert(`✅ Импорт успешно завершён! Применено пользовательских цен: ${appliedPrices}, моделей в Избранном: ${typeof favoriteIds !== "undefined" ? favoriteIds.size : 0}.`);
+alert(`Импорт успешно завершён! Применено пользовательских цен: ${appliedPrices}, моделей в Избранном: ${typeof favoriteIds !== "undefined" ? favoriteIds.size : 0}.`);
 } catch (err) {
 alert("Ошибка чтения JSON-файла: " + err.message);
 }
@@ -13574,14 +13574,14 @@ return `
 <div class="mt-3 p-3.5 rounded-xl border-2 border-teal-300 bg-gradient-to-r from-teal-50/80 via-white to-emerald-50/80 shadow-xs">
 <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
 <div class="font-extrabold text-teal-950 text-xs sm:text-sm flex items-center gap-1.5">
-<span>🛠️ Как проверить часы наработки (0 ч vs витрина) и точную матрицу в скрытом сервисном меню (Service OSD)</span>
+<span>Как проверить часы наработки (0 ч vs витрина) и точную матрицу в скрытом сервисном меню (Service OSD)</span>
 </div>
 <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-100 text-teal-900 border border-teal-400">Проверка в ПВЗ / ДНС за 15 сек</span>
 </div>
 <div class="text-[11px] font-bold text-teal-900 mb-1">${comboTitle}</div>
 <p class="text-xs text-slate-700 leading-relaxed">${stepsText}</p>
 <div class="mt-2 text-[11px] text-slate-600 bg-white border border-teal-200 rounded-lg px-2.5 py-1.5">
-💡 <b>На что смотреть в ДНС:</b> у абсолютно нового монитора со склада счётчик наработки (<span class="font-mono font-bold text-teal-900">Backlight Hours / Power On Time</span>) составляет <b>0–2 часа</b> (заводской прогон ОТК). Если счётчик показывает <b>150–1500+ часов</b> — перед вами витринный образец или возвратный монитор после 14-дневного теста!
+<b>На что смотреть в ДНС:</b> у абсолютно нового монитора со склада счётчик наработки (<span class="font-mono font-bold text-teal-900">Backlight Hours / Power On Time</span>) составляет <b>0–2 часа</b> (заводской прогон ОТК). Если счётчик показывает <b>150–1500+ часов</b> — перед вами витринный образец или возвратный монитор после 14-дневного теста!
 </div>
 </div>`;
 }
@@ -13648,7 +13648,7 @@ return `
 <div class="mt-3 p-3.5 rounded-xl border-2 border-sky-300 bg-gradient-to-r from-sky-50/80 via-white to-indigo-50/80 shadow-xs">
 <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
 <div class="font-extrabold text-sky-950 text-xs sm:text-sm flex items-center gap-1.5">
-<span>🪟 Точные значения ползунков Windows 11 HDR Calibration и управление цветом (ACM) для ${r.model}</span>
+<span>Точные значения ползунков Windows 11 HDR Calibration и управление цветом (ACM) для ${r.model}</span>
 </div>
 <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-900 border border-sky-300">Хоткей HDR: Win + Alt + B</span>
 </div>
@@ -13667,7 +13667,7 @@ return `
 </div>
 </div>
 <div class="text-[11px] text-slate-700 bg-white border border-sky-200 rounded-lg px-2.5 py-1.5">
-🎨 <b>Протокол защиты от перенасыщения SDR (Windows 11 ACM / sRGB Clamp):</b> ${acmAdvice}
+<b>Протокол защиты от перенасыщения SDR (Windows 11 ACM / sRGB Clamp):</b> ${acmAdvice}
 </div>
 </div>`;
 }
@@ -13700,7 +13700,7 @@ ctx.fillRect(0, 0, w, 34);
 ctx.fillRect(0, h - 30, w, 30);
 ctx.fillStyle = "#f0abfc";
 ctx.font = "bold 12px sans-serif";
-ctx.fillText(`🌈 Стенд №45: Тест sRGB Clamp vs Wide-Gamut P3 (Контроль оттенков кожи и перенасыщения) — Режим: ${labSrgbP3ForceUnclamped ? "СИМУЛЯЦИЯ БЕЗ CLAMP (135% sRGB)" : "ЭТАЛОН sRGB (100%)"}`, 14, 21);
+ctx.fillText(`Стенд №45: Тест sRGB Clamp vs Wide-Gamut P3 (Контроль оттенков кожи и перенасыщения) — Режим: ${labSrgbP3ForceUnclamped ? "СИМУЛЯЦИЯ БЕЗ CLAMP (135% sRGB)" : "ЭТАЛОН sRGB (100%)"}`, 14, 21);
 const swatches = (sceneSel === "memory_colors")
 ? [
 { name: "1. Портретная кожа (Warm Skin)", srgb: [216, 156, 132], unclamped: [248, 124, 96], desc: "Норма: мягкий бежево-персиковый. Брак без Clamp: кирпично-красный «солнечный ожог»." },
@@ -13759,7 +13759,7 @@ if (line2) ctx.fillText(line2.slice(0, 38), x + 8, topY + 150);
 });
 ctx.fillStyle = "#94a3b8";
 ctx.font = "11px sans-serif";
-ctx.fillText("💡 Если на вашем мониторе уже в режиме «ЭТАЛОН sRGB» лица выглядят красноватыми — включите профиль sRGB в OSD или функцию ACM в Windows 11.", 14, h - 10);
+ctx.fillText("Если на вашем мониторе уже в режиме «ЭТАЛОН sRGB» лица выглядят красноватыми — включите профиль sRGB в OSD или функцию ACM в Windows 11.", 14, h - 10);
 }
 const selOsdSoftwareEl = document.getElementById("fltCatOsdSoftware");
 if (selOsdSoftwareEl) {
@@ -13990,11 +13990,11 @@ const r = Math.floor((my - 36) / cellH);
 if (r === lab29OddRow && c === lab29OddCol) {
 lab29Score++;
 lab29Seed++;
-showToast(`✅ Точно! Отличающийся оттенок найден (Серия: ${lab29Score})`);
+showToast(`Точно! Отличающийся оттенок найден (Серия: ${lab29Score})`);
 } else {
 lab29Score = 0;
 lab29Seed++;
-showToast("🔄 Промах! Сгенерирован новый цветовой паттерн.");
+showToast("Промах! Сгенерирован новый цветовой паттерн.");
 }
 drawLabColorBlindHueCanvas();
 } else {
@@ -14037,7 +14037,7 @@ const btnAimResetEl = document.getElementById("btnLabAimResetStats");
 if (btnAimResetEl) {
 btnAimResetEl.addEventListener("click", () => {
 resetLab28AimStats();
-showToast("🔄 Статистика точности трекинга и счётчик фризов сброшены.");
+showToast("Статистика точности трекинга и счётчик фризов сброшены.");
 });
 }
 const cnvAimEl = document.getElementById("cnvLabAimFrametime");
@@ -14102,7 +14102,7 @@ const btnPsuAplPauseEl = document.getElementById("btnLabPsuAplPause");
 if (btnPsuAplPauseEl) {
 btnPsuAplPauseEl.addEventListener("click", () => {
 lab27PsuAplPaused = !lab27PsuAplPaused;
-btnPsuAplPauseEl.textContent = lab27PsuAplPaused ? "▶️ Продолжить" : "⏸ Пауза / Старт";
+btnPsuAplPauseEl.textContent = lab27PsuAplPaused ? "Продолжить" : "Пауза / Старт";
 if (!lab27PsuAplPaused) startLab27PsuAplLoop();
 });
 }
@@ -14152,7 +14152,7 @@ setTimeout(() => {
 document.body.removeChild(a);
 URL.revokeObjectURL(url);
 }, 200);
-showToast(`📄 Автономный HTML-паспорт для ${cur.model} сохранён!`);
+showToast(`Автономный HTML-паспорт для ${cur.model} сохранён!`);
 });
 }
 const selDimNightEl = document.getElementById("fltCatDimmingNight");
@@ -14209,11 +14209,11 @@ btnAutoTourEl.addEventListener("click", () => {
 if (labAutoTourTimer) {
 clearInterval(labAutoTourTimer);
 labAutoTourTimer = null;
-btnAutoTourEl.textContent = "🔄 Авто-тур по 45 стендам";
-showToast("⏹ Авто-тур по стендам остановлен.");
+btnAutoTourEl.textContent = "Авто-тур по 45 стендам";
+showToast("Авто-тур по стендам остановлен.");
 } else {
-btnAutoTourEl.textContent = "⏹ Стоп авто-тура";
-showToast("▶️ Запущен авто-тур по всем 45 тестовым стендам (каждые 2.2 сек)!");
+btnAutoTourEl.textContent = "Стоп авто-тура";
+showToast("Запущен авто-тур по всем 45 тестовым стендам (каждые 2.2 сек)!");
 stepLabStandByDelta(1);
 labAutoTourTimer = setInterval(() => {
 stepLabStandByDelta(1);
@@ -14288,7 +14288,7 @@ const peer = findBestCheaperPeerMonitor(cur);
 if (peer) twins.push(peer);
 }
 if (!twins.length) {
-showToast("ℹ️ Для этой модели не найдено других ревизий или клонов в базе.");
+showToast("ℹДля этой модели не найдено других ревизий или клонов в базе.");
 return;
 }
 compareIds.add(cur.id);
@@ -14300,7 +14300,7 @@ const md = document.getElementById("mdlDetail");
 if (md) { md.classList.add("hidden"); md.classList.remove("flex"); }
 const tabBtn3 = document.querySelector('.tab-btn[data-target="secCompare"]') || document.querySelector('.tab-btn[data-tab="compare"]');
 if (tabBtn3) tabBtn3.click();
-showToast(`⚖️ В сравнение добавлена модель ${cur.model} и её близнецы/ревизии (${twins.length} шт.)!`);
+showToast(`В сравнение добавлена модель ${cur.model} и её близнецы/ревизии (${twins.length} шт.)!`);
 });
 }
 const selVideoBwEl = document.getElementById("fltCatVideoBandwidth");
@@ -14334,7 +14334,7 @@ const targetPool = pool.length ? pool : (window._lastFilteredCatalog && window._
 const pick = targetPool[Math.floor(Math.random() * targetPool.length)];
 if (pick) {
 openModelModal(pick.id);
-showToast(`🎲 Случайный топ-монитор: ${pick.brand} ${pick.model} (${pick.tier}, ${pick.hand.toLocaleString("ru-RU")} ₽)!`);
+showToast(`Случайный топ-монитор: ${pick.brand} ${pick.model} (${pick.tier}, ${pick.hand.toLocaleString("ru-RU")} ₽)!`);
 }
 });
 }
@@ -14423,7 +14423,7 @@ if (navigator.clipboard && navigator.clipboard.writeText) {
 navigator.clipboard.writeText(postTxt);
 }
 } catch(e) {}
-showToast(`📋 Карточка ${cur.brand} ${cur.model} (Markdown + BBCode для 4PDA / IXBT / TG) скопирована в буфер обмена!`);
+showToast(`Карточка ${cur.brand} ${cur.model} (Markdown + BBCode для 4PDA / IXBT / TG) скопирована в буфер обмена!`);
 });
 }
 const selVesaMountEl = document.getElementById("fltCatVesaMount");
@@ -14518,7 +14518,7 @@ const cur = DB.catalog.find(x => x.id === currentModalModelId);
 if (!cur) return;
 const peer = findBestCheaperPeerMonitor(cur);
 if (!peer) {
-showToast("ℹ️ Эта модель уже является одной из самых доступных в своём классе разрешения и герцовки!");
+showToast("ℹЭта модель уже является одной из самых доступных в своём классе разрешения и герцовки!");
 return;
 }
 compareIds.add(cur.id);
@@ -14530,7 +14530,7 @@ const _md = document.getElementById("mdlDetail"); if (_md) { _md.classList.add("
 const tabBtn3 = document.querySelector('.tab-btn[data-target="secCompare"]');
 if (tabBtn3) tabBtn3.click();
 const savedRub = Math.max(0, (Number(cur.hand) || 0) - (Number(peer.hand) || 0));
-showToast(`🔄 В сравнение добавлен лучший доступный аналог: ${peer.brand} ${peer.model} (дешевле на ${savedRub.toLocaleString("ru-RU")} ₽)!`);
+showToast(`В сравнение добавлен лучший доступный аналог: ${peer.brand} ${peer.model} (дешевле на ${savedRub.toLocaleString("ru-RU")} ₽)!`);
 });
 }
 const btnAblAutoEl = document.getElementById("btnLabAblAutoCycle");
@@ -14539,9 +14539,9 @@ btnAblAutoEl.addEventListener("click", () => {
 if (ablAutoTimer) {
 clearInterval(ablAutoTimer);
 ablAutoTimer = null;
-btnAblAutoEl.textContent = "▶ Авто-цикл ступеней APL";
+btnAblAutoEl.textContent = "Авто-цикл ступеней APL";
 } else {
-btnAblAutoEl.textContent = "⏹ Остановить авто-цикл";
+btnAblAutoEl.textContent = "Остановить авто-цикл";
 ablAutoTimer = setInterval(() => {
 ablStepIdx = (ablStepIdx + 1) % ABL_STEP_SEQ.length;
 const sel = document.getElementById("selLabAblWindowPct");
@@ -14575,7 +14575,7 @@ if (btnExpCmpTxtEl) {
 btnExpCmpTxtEl.addEventListener("click", () => {
 const txt = buildCompareSummaryCheatSheetText();
 if (!txt) {
-showToast("⚠️ Сначала отметьте 2–4 монитора галочкой «⚖ Сравнить» в каталоге");
+showToast("Сначала отметьте 2–4 монитора галочкой «Сравнить» в каталоге");
 return;
 }
 try {
@@ -14588,7 +14588,7 @@ const a = document.createElement("a");
 a.href = URL.createObjectURL(blob);
 a.download = "compare_monitors_cheatsheet.txt";
 a.click();
-showToast("📥 Шпаргалка сравнения мониторов (.txt) скачана и скопирована в буфер обмена!");
+showToast("Шпаргалка сравнения мониторов (.txt) скачана и скопирована в буфер обмена!");
 });
 }
 const cnvPhotoGrid = document.getElementById("cnvLabPixelGridPhoto");
@@ -14602,7 +14602,7 @@ const cy = Math.round(((e.clientY || 125) - (rect.top || 0)) * scaleY);
 const sector = getSectorCodeFromCoords(cx, cy, cnvPhotoGrid.width, cnvPhotoGrid.height);
 photoGridMarkers.push({ x: cx, y: cy, sector });
 drawLabPixelGridPhotoCanvas();
-showToast(`📸 Поставлен фокус-маркер #${photoGridMarkers.length} в секторе ${sector}`);
+showToast(`Поставлен фокус-маркер #${photoGridMarkers.length} в секторе ${sector}`);
 });
 }
 const btnPhotoFs = document.getElementById("btnLabPhotoFullscreen");
@@ -14629,7 +14629,7 @@ document.getElementById("btnAddModelSubmit").addEventListener("click", () => {
 const brand = document.getElementById("addBrand").value.trim();
 const model = document.getElementById("addModel").value.trim();
 if (!brand || !model) {
-showToast("⚠ Укажите бренд и название модели!");
+showToast("Укажите бренд и название модели!");
 return;
 }
 const diag = Number(document.getElementById("addDiag").value) || 27;
@@ -14730,7 +14730,7 @@ renderCatalog();
 renderReferenceSheets();
 document.getElementById("mdlManageDb").classList.add("hidden");
 document.getElementById("mdlManageDb").classList.remove("flex");
-showToast(`✅ Добавлена модель «${brand} ${model}»! Всего: ${DB.catalog.length} моделей, ${new Set(DB.catalog.map(x => x.brand)).size} брендов`);
+showToast(`Добавлена модель «${brand} ${model}»! Всего: ${DB.catalog.length} моделей, ${new Set(DB.catalog.map(x => x.brand)).size} брендов`);
 });
 const _el_btnModalDeleteModel = document.getElementById("btnModalDeleteModel"); if (_el_btnModalDeleteModel) _el_btnModalDeleteModel.addEventListener("click", () => {
 if (!currentModalModelId) return;
@@ -14745,19 +14745,19 @@ syncAllDynamicStats();
 renderCatalog();
 renderFinder();
 renderReferenceSheets();
-showToast(`🗑 Удалена модель «${removed.model}». Теперь в базе: ${DB.catalog.length} моделей и ${new Set(DB.catalog.map(x => x.brand)).size} брендов`);
+showToast(`Удалена модель «${removed.model}». Теперь в базе: ${DB.catalog.length} моделей и ${new Set(DB.catalog.map(x => x.brand)).size} брендов`);
 });
 document.getElementById("btnDeleteByBrand").addEventListener("click", () => {
 const bName = document.getElementById("addBrand").value.trim();
 if (!bName) {
-showToast("⚠ Введите название бренда в поле «Бренд» сверху для удаления");
+showToast("Введите название бренда в поле «Бренд» сверху для удаления");
 return;
 }
 const before = DB.catalog.length;
 DB.catalog = DB.catalog.filter(r => r.brand.toLowerCase() !== bName.toLowerCase());
 const removedCnt = before - DB.catalog.length;
 if (removedCnt === 0) {
-showToast(`⚠ Бренд «${bName}» не найден в базе`);
+showToast(`Бренд «${bName}» не найден в базе`);
 return;
 }
 catalogMultiState.brand.delete(bName);
@@ -14765,7 +14765,7 @@ syncAllDynamicStats();
 renderCatalog();
 renderFinder();
 renderReferenceSheets();
-showToast(`🗑 Удален бренд «${bName}» (${removedCnt} мод.). Теперь: ${ new Set(DB.catalog.map(x => x.brand)).size } брендов, ${DB.catalog.length} моделей`);
+showToast(`Удален бренд «${bName}» (${removedCnt} мод.). Теперь: ${ new Set(DB.catalog.map(x => x.brand)).size } брендов, ${DB.catalog.length} моделей`);
 });
 document.getElementById("btnResetFactoryDb").addEventListener("click", () => {
 DB.catalog = JSON.parse(FACTORY_CATALOG_JSON);
@@ -14792,9 +14792,9 @@ const hz = Number(hzEl.value) || 240;
 const bpc = Number(bitEl.value) || 10;
 const gbps = (w * h * hz * bpc * 3 * 1.06) / 1e9;
 const fmt = (cap, label) => {
-if (gbps <= cap) return `<span class="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300 font-bold">✅ ${label} (без DSC)</span>`;
-if (gbps <= cap * 2.8) return `<span class="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 font-semibold">⚡ ${label} (через DSC)</span>`;
-return `<span class="px-2 py-0.5 rounded bg-rose-100 dark:bg-rose-950/60 text-rose-900 dark:text-rose-300">❌ ${label} (не хватит)</span>`;
+if (gbps <= cap) return `<span class="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300 font-bold">${label} (без DSC)</span>`;
+if (gbps <= cap * 2.8) return `<span class="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 font-semibold">${label} (через DSC)</span>`;
+return `<span class="px-2 py-0.5 rounded bg-rose-100 dark:bg-rose-950/60 text-rose-900 dark:text-rose-300">${label} (не хватит)</span>`;
 };
 out.innerHTML =
 `<div>Требуемая полоса без сжатия: <strong class="text-blue-700 dark:text-sky-400">${gbps.toFixed(1)} Гбит/с</strong> (${w}×${h} @ ${hz} Гц, ${bpc}-bit RGB 4:4:4)</div>`
@@ -14822,12 +14822,12 @@ const items = ids.map(id => DB.catalog.find(x => x.id === id)).filter(Boolean).s
 if (!items.length) { box.classList.add("hidden"); return; }
 box.classList.remove("hidden");
 box.innerHTML = '<span class="font-bold text-slate-500 dark:text-slate-400 mr-1">Недавние:</span>'
-+ items.map(r => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600"><button type="button" data-rec-open="${r.id}" class="font-semibold text-blue-700 dark:text-sky-400 hover:underline">${r.model}</button><button type="button" data-rec-cmp="${r.id}" class="text-[10px] opacity-75 hover:opacity-100" title="В сравнение">⚖️</button></span>`).join("")
++ items.map(r => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600"><button type="button" data-rec-open="${r.id}" class="font-semibold text-blue-700 dark:text-sky-400 hover:underline">${r.model}</button><button type="button" data-rec-cmp="${r.id}" class="text-[10px] opacity-75 hover:opacity-100" title="В сравнение"></button></span>`).join("")
 + '<button type="button" id="btnClearRecentStrip" class="ml-auto text-[11px] text-slate-500 hover:underline">Очистить</button>';
 box.querySelectorAll("[data-rec-open]").forEach(b => b.addEventListener("click", () => openModelModal(Number(b.dataset.recOpen))));
 box.querySelectorAll("[data-rec-cmp]").forEach(b => b.addEventListener("click", () => {
 const cid = Number(b.dataset.recCmp);
-if (compareIds.size < 4) { compareIds.add(cid); updateCompareBadge(); renderCatalog(); showToast("⚖️ Добавлено в сравнение"); }
+if (compareIds.size < 4) { compareIds.add(cid); updateCompareBadge(); renderCatalog(); showToast("Добавлено в сравнение"); }
 }));
 const clr = document.getElementById("btnClearRecentStrip");
 if (clr) clr.addEventListener("click", () => { try { localStorage.removeItem(REC_KEY); } catch(e) {} renderRecentStrip(); });
@@ -14869,7 +14869,7 @@ _fsOrigCanvas = null;
 }
 });
 }
-const states = ["—", "✅ OK", "⚠️ Нюанс", "❌ Брак"];
+const states = ["—", "OK", "Нюанс", "Брак"];
 document.querySelectorAll(".pvz-verdict-pill").forEach(btn => {
 btn.dataset.stateIdx = "0";
 btn.addEventListener("click", () => {
@@ -14888,7 +14888,7 @@ lines.push("- " + (b.dataset.pvzItem || b.textContent.split(":")[0]) + ": " + st
 });
 const txt = lines.join("\n");
 try { if (navigator.clipboard) navigator.clipboard.writeText(txt); } catch(e) {}
-if (typeof showToast === "function") showToast("📋 Акт проверки ПВЗ скопирован в буфер!");
+if (typeof showToast === "function") showToast("Акт проверки ПВЗ скопирован в буфер!");
 });
 }
 function applyPicksQuickFilter() {

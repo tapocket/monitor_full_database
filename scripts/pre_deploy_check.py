@@ -319,6 +319,85 @@ def main() -> None:
         assert 'aria-label=' in _w97_txt and 'name="theme-color"' in _w97_txt and 'rel="apple-touch-icon"' in _w97_txt, f"{_fp_w97} missing ARIA/theme-color/apple-touch-icon"
     print("OK: Verified Wave 97 (no Top-5 banner, light header fix, opaque secondary modals, minimalist icons & ARIA/a11y)")
 
+    # Wave 98 checks: zero colorful UI emojis in static HTML body & key UI blocks + light-mode select/table contrast
+    _w98_emoji_re = _re_seo.compile(r'[\U0001F300-\U0001FAFF\U0001F1E0-\U0001F1FF]')
+    for _fp_w98 in ("monitor_full_database.html", "index.html"):
+        with open(_fp_w98, "r", encoding="utf-8") as _f_w98:
+            _w98_txt = _f_w98.read()
+        _b_start = _w98_txt.find("<body")
+        _s_start = _w98_txt.find("<script", _b_start)
+        _body_only = _w98_txt[_b_start:_s_start] if _b_start != -1 and _s_start != -1 else ""
+        _found_em = _w98_emoji_re.findall(_body_only)
+        assert len(_found_em) == 0, f"{_fp_w98} static HTML body still contains {len(_found_em)} colorful emojis: {_found_em[:5]}"
+        assert "select option" in _w98_txt, f"{_fp_w98} missing light-mode select option contrast rule"
+    print("OK: Verified Wave 98 (0 colorful emojis in static HTML UI, unified WinUI 3 icons & light-mode select/table contrast)")
+
+    # Wave 99 checks: 0 colorful emojis in data/app.js, data/app_extras.js & database_master.json catalog fields + #mdlDetail SVG toolbar
+    for _js_fp in ("data/app.js", "data/app_extras.js"):
+        with open(_js_fp, "r", encoding="utf-8") as _f_js:
+            _js_em = _w98_emoji_re.findall(_f_js.read())
+        assert len(_js_em) == 0, f"{_js_fp} still contains {len(_js_em)} colorful emojis: {_js_em[:5]}"
+    _db_em_cnt = sum(len(_w98_emoji_re.findall(v)) for m in db["catalog"] for k, v in m.items() if isinstance(v, str) and k not in ("reviews",))
+    assert _db_em_cnt == 0, f"database_master.json catalog still contains {_db_em_cnt} colorful emojis"
+    print("OK: Verified Wave 99 (0 colorful emojis in app.js, app_extras.js & database_master.json + #mdlDetail SVG toolbar)")
+
+    # Wave 100 checks: light-mode secondary tab parity + dropdown SVG icons + api/v1/summary.json RF parity
+    for _fp_w100 in ("monitor_full_database.html", "index.html"):
+        with open(_fp_w100, "r", encoding="utf-8") as _f_w100:
+            _w100_txt = _f_w100.read()
+        assert "#tab-market .bg-slate-900" in _w100_txt, f"{_fp_w100} missing light-mode secondary tab parity rule"
+        assert "#dtlHeaderToolsMenu .hdr-tools-pop" in _w100_txt, f"{_fp_w100} missing light-mode tools popover parity"
+    with open("api/v1/summary.json", "r", encoding="utf-8") as _f_sum100:
+        _sum100 = json.load(_f_sum100)
+    assert int(_sum100.get("total_models", 0)) == len(db["catalog"]), "api/v1/summary.json total_models mismatch"
+    print("OK: Verified Wave 100 (light-mode secondary tabs, dropdown WinUI 3 SVG icons & summary.json parity)")
+
+    # Wave 101 checks: JS bundle budgets + ./favicon.ico in sw.js precache + #mdlDetail A4 @media print
+    _app_js_sz = os.path.getsize("data/app.js")
+    _app_ex_sz = os.path.getsize("data/app_extras.js")
+    assert _app_js_sz < 1_200_000, f"data/app.js exceeded 1.2 MB budget ({_app_js_sz} B)"
+    assert _app_ex_sz < 300_000, f"data/app_extras.js exceeded 300 KB budget ({_app_ex_sz} B)"
+    with open("sw.js", "r", encoding="utf-8") as _f_sw101:
+        _sw101 = _f_sw101.read()
+    assert "./favicon.ico" in _sw101, "sw.js missing ./favicon.ico in PRECACHE_URLS"
+    for _fp_w101 in ("monitor_full_database.html", "index.html"):
+        with open(_fp_w101, "r", encoding="utf-8") as _f_w101:
+            assert "printing-modal-card" in _f_w101.read(), f"{_fp_w101} missing #mdlDetail A4 @media print rules"
+    print(f"OK: Verified Wave 101 (JS budgets app={_app_js_sz}B/extras={_app_ex_sz}B, sw.js favicon.ico & #mdlDetail A4 print)")
+
+    # Wave 102 checks: afterprint A4 modal print hook + WinUI 3 accent/theme tokens across all 10 SEO pages
+    with open("data/app_extras.js", "r", encoding="utf-8") as _f_ae102:
+        _ae102 = _f_ae102.read()
+    assert "afterprint" in _ae102 and "printing-modal-card" in _ae102, "data/app_extras.js missing afterprint A4 modal hook"
+    for _sf_102 in _seo_files:
+        with open(_sf_102, "r", encoding="utf-8") as _f_s102:
+            _s102 = _f_s102.read()
+        assert "#005fb8" in _s102 and "#60cdff" in _s102 and "mon_db_theme" in _s102, f"{_sf_102} missing WinUI 3 accent/theme tokens"
+    print("OK: Verified Wave 102 (afterprint A4 modal print hook & WinUI 3 accent/theme tokens across all 10 SEO pages)")
+
+    # Wave 103 checks: 0 colorful emojis across all 7 api/v1/*.json + Escape focus-restore + WinUI 3 SVG sort chevrons
+    for _api_fp103 in sorted(_glob_seo.glob("api/v1/*.json")):
+        with open(_api_fp103, "r", encoding="utf-8") as _f_a103:
+            _a103_em = _w98_emoji_re.findall(_f_a103.read())
+        assert len(_a103_em) == 0, f"{_api_fp103} still contains {len(_a103_em)} colorful emojis: {_a103_em[:5]}"
+    with open("data/app_extras.js", "r", encoding="utf-8") as _f_ae103:
+        assert "WINUI3_W103_MODAL_ESC_FOCUS" in _f_ae103.read(), "data/app_extras.js missing Escape focus-restore handler"
+    with open("index.html", "r", encoding="utf-8") as _f_ix103:
+        assert "winui-sort-ico" in _f_ix103.read(), "index.html missing WinUI 3 SVG sort chevrons"
+    print("OK: Verified Wave 103 (0 colorful emojis across all 7 api/v1/*.json, Escape focus-restore & SVG sort chevrons)")
+
+    # Wave 104 checks: monitor_full_database.csv row parity + mobile <=640px #mdlDetail + 0 emojis in README.md & telegram_bot.py
+    import csv as _csv104
+    with open("monitor_full_database.csv", "r", encoding="utf-8-sig") as _f_csv104:
+        _csv_rows104 = sum(1 for _ in _csv104.reader(_f_csv104)) - 1
+    assert _csv_rows104 == len(db["catalog"]), f"monitor_full_database.csv row count {_csv_rows104} != {len(db['catalog'])}"
+    with open("index.html", "r", encoding="utf-8") as _f_ix104:
+        assert "#mdlDetail #btnCloseModal" in _f_ix104.read(), "index.html missing mobile <=640px #mdlDetail #btnCloseModal rule"
+    for _doc_fp104 in ("README.md", "bot/telegram_bot.py"):
+        with open(_doc_fp104, "r", encoding="utf-8") as _f_d104:
+            assert len(_w98_emoji_re.findall(_f_d104.read())) == 0, f"{_doc_fp104} still contains colorful emojis"
+    print(f"OK: Verified Wave 104 (CSV parity={_csv_rows104} rows, mobile <=640px #mdlDetail & 0 emojis in README/bot)")
+
     print("\nALL PRE-DEPLOY CHECKS PASSED! Ready for `git add . && git commit && git push`.")
 
 

@@ -1,8 +1,9 @@
-const CACHE_NAME = "monitor-db-cache-2026-11-30x";
+const CACHE_NAME = "monitor-db-cache-2026-11-30z104";
 const PRECACHE_URLS = [
   "./",
   "./manifest.webmanifest",
-  "./favicon.svg"
+  "./favicon.svg",
+  "./favicon.ico"
 ];
 
 self.addEventListener("install", (event) => {

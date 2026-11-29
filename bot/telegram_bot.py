@@ -276,19 +276,19 @@ async def cmd_pro(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     lim = get_free_alerts_limit()
     pro_url = os.environ.get("PRO_CONTACT_URL", "").strip() or PORTAL_URL
     is_pro = is_pro_user(update.effective_chat.id)
-    status_line = "✅ *Ваш статус: Pro активен (безлимит алертов)*" if is_pro else f"🔹 *Ваш статус: Базовый (до {lim} активных алертов)*"
+    status_line = "*Ваш статус: Pro активен (безлимит алертов)*" if is_pro else f"*Ваш статус: Базовый (до {lim} активных алертов)*"
     text = (
-        "💎 *monitor_full_database Pro и персональный подбор*\n\n"
+        "*monitor_full_database Pro и персональный подбор*\n\n"
         f"{status_line}\n\n"
         "Что даёт Pro-подписка / личный подбор:\n"
-        "• 🔔 Безлимит на подписки о снижении цены (`/alert`)\n"
-        "• ⚡ Приоритетные уведомления о появлении дефицитных OLED и Mini-LED в РФ\n"
-        "• 🎯 Личный подбор 3 лучших моделей под ваш ПК, стол и бюджет с проверкой ревизии матрицы\n\n"
-        "💡 Вся база из 2 710 моделей, поиск, сравнение и тест ПВЗ навсегда остаются бесплатными."
+        "• Безлимит на подписки о снижении цены (`/alert`)\n"
+        "• Приоритетные уведомления о появлении дефицитных OLED и Mini-LED в РФ\n"
+        "• Личный подбор 3 лучших моделей под ваш ПК, стол и бюджет с проверкой ревизии матрицы\n\n"
+        "Вся база из 2 710 моделей, поиск, сравнение и тест ПВЗ навсегда остаются бесплатными."
     )
     kb = InlineKeyboardMarkup([
-        [InlineKeyboardButton("💬 Подключить Pro / Заказать подбор", url=pro_url)],
-        [InlineKeyboardButton("🌐 Открыть веб-портал", url=PORTAL_URL)],
+        [InlineKeyboardButton("Подключить Pro / Заказать подбор", url=pro_url)],
+        [InlineKeyboardButton("Открыть веб-портал", url=PORTAL_URL)],
     ])
     await update.message.reply_text(text, parse_mode="Markdown", reply_markup=kb)
 
@@ -379,24 +379,24 @@ def format_model_card(m: dict) -> str:
         diff = retail - mp
         pct = round(diff / mp * 100)
         sign = "+" if diff > 0 else ""
-        diff_line = f"\n• ⚖️ Разница розницы РФ vs МП: *{sign}{fmt_rub(diff)} ₽ ({sign}{pct}%)*"
+        diff_line = f"\n• Разница розницы РФ vs МП: *{sign}{fmt_rub(diff)} ₽ ({sign}{pct}%)*"
     retail_line = f" | Розница РФ: *{fmt_rub(retail)} ₽*" if retail > 0 else ""
     vesa_label = compute_vesa_cts12_label(m)
     stores = [s for s in (m.get("stores") or []) if isinstance(s, dict) and s.get("url")]
     rf_count = sum(1 for s in stores if any(k in str(s.get("name", "")).lower() for k in ("dns", "ситилинк", "регард", "онлайнтрейд")))
     pvz_note = f"Розница РФ ({rf_count} маг., локальная гарантия)" if rf_count > 0 else "Маркетплейс / зарубеж (проверьте матрицу в ПВЗ)"
     ppi_info = compute_ppi_and_distance(m)
-    ppi_line = f"\n• 📐 Плотность и посадка: {ppi_info}" if ppi_info else ""
+    ppi_line = f"\n• Плотность и посадка: {ppi_info}" if ppi_info else ""
     price_line = f"{price_line}{ppi_line}" if mp > 0 else "*уточняется в магазине*"
     return (
-        f"🖥 *{m['model']}*\n"
+        f"*{m['model']}*\n"
         f"• Бренд: {m.get('brand_canonical', m.get('brand'))} | Год: {m.get('year')} | Тир: `{str(m.get('tier',''))[:1]}`\n"
         f"• Экран: {m.get('diag')}″ {m.get('res')} • {m.get('max_hz')} Гц\n"
         f"• Матрица: `{str(m.get('pmodel',''))[:90]}`\n"
         f"• Отклик GtG 80%: {m.get('gtg80')} мс | Контраст: {m.get('cr')}:1 | HDR: {m.get('hdr')} нит\n"
-        f"• 🏅 VESA CTS 1.2: `{vesa_label}`\n"
+        f"• VESA CTS 1.2: `{vesa_label}`\n"
         f"• Цена «на руки» (МП/Ozon): *{fmt_rub(mp)} ₽*{retail_line}{diff_line}\n"
-        f"• 🛡️ ПВЗ и гарантия: {pvz_note}\n"
+        f"• ПВЗ и гарантия: {pvz_note}\n"
         f"• Обзор: {m.get('rev_url') or 'Нет прямой ссылки'}"
     )
 
@@ -412,8 +412,8 @@ def model_card_keyboard(m: dict) -> InlineKeyboardMarkup:
 
     rows = [
         [
-            InlineKeyboardButton("🌐 Карточка на портале", url=model_deep_url),
-            InlineKeyboardButton(f"🔔 Алерт ≤ {fmt_rub(target_10)} ₽", callback_data=f"al:{mid}:{target_10}"),
+            InlineKeyboardButton("Карточка на портале", url=model_deep_url),
+            InlineKeyboardButton(f"Алерт ≤ {fmt_rub(target_10)} ₽", callback_data=f"al:{mid}:{target_10}"),
         ],
     ]
 
@@ -425,12 +425,12 @@ def model_card_keyboard(m: dict) -> InlineKeyboardMarkup:
         rows.append(store_btns[i:i+2])
 
     rows.append([
-        InlineKeyboardButton("🧪 14-шаговый тест ПВЗ", url=pvz_test_url),
-        InlineKeyboardButton("📋 Чек-лист ПВЗ", callback_data="menu:pvz"),
+        InlineKeyboardButton("14-шаговый тест ПВЗ", url=pvz_test_url),
+        InlineKeyboardButton("Чек-лист ПВЗ", callback_data="menu:pvz"),
     ])
     rows.append([
-        InlineKeyboardButton("💰 Сообщить цену РФ", url=issue_url),
-        InlineKeyboardButton("🎯 Новый подбор", callback_data="menu:pick"),
+        InlineKeyboardButton("Сообщить цену РФ", url=issue_url),
+        InlineKeyboardButton("Новый подбор", callback_data="menu:pick"),
     ])
     return InlineKeyboardMarkup(rows)
 
@@ -438,25 +438,25 @@ def model_card_keyboard(m: dict) -> InlineKeyboardMarkup:
 def main_menu_keyboard() -> InlineKeyboardMarkup:
     n_fmt = f"{len(CATALOG):,}".replace(",", " ")
     return InlineKeyboardMarkup([
-        [InlineKeyboardButton("🎯 Подобрать монитор по шагам", callback_data="menu:pick")],
+        [InlineKeyboardButton("Подобрать монитор по шагам", callback_data="menu:pick")],
         [
-            InlineKeyboardButton("🔥 Топ OLED до 70к", callback_data="quick:70000:all:oled"),
-            InlineKeyboardButton("⚡ Топ Mini-LED до 45к", callback_data="quick:45000:all:mini-led"),
+            InlineKeyboardButton("Топ OLED до 70к", callback_data="quick:70000:all:oled"),
+            InlineKeyboardButton("Топ Mini-LED до 45к", callback_data="quick:45000:all:mini-led"),
         ],
         [
-            InlineKeyboardButton("📉 Скидки РФ (/drops)", callback_data="menu:drops"),
-            InlineKeyboardButton("📋 Чек-лист ПВЗ", callback_data="menu:pvz"),
+            InlineKeyboardButton("Скидки РФ (/drops)", callback_data="menu:drops"),
+            InlineKeyboardButton("Чек-лист ПВЗ", callback_data="menu:pvz"),
         ],
         [
-            InlineKeyboardButton("🔔 Мои подписки", callback_data="menu:alerts"),
-            InlineKeyboardButton(f"🌐 Веб-портал ({n_fmt})", url=PORTAL_URL),
+            InlineKeyboardButton("Мои подписки", callback_data="menu:alerts"),
+            InlineKeyboardButton(f"Веб-портал ({n_fmt})", url=PORTAL_URL),
         ],
     ])
 
 
 async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     text = (
-        f"👋 *monitor_full_database* — база мониторов ({len(CATALOG)} моделей).\n\n"
+        f"*monitor_full_database* — база мониторов ({len(CATALOG)} моделей).\n\n"
         "Выберите действие кнопками ниже или используйте команды:\n"
         "• `/find 50000 27 OLED` — быстрый поиск\n"
         "• `/oled [бюджет]` и `/miniled [бюджет]` — быстрые подборки\n"
@@ -466,7 +466,7 @@ async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         "• `/compare PG32UCDM vs 321URX` — сравнение двух моделей\n"
         "• `/pvz ASUS` — чек-лист приёмки и сервисное меню\n"
         "• `/alert TCL 27R83U 45000` — подписка на снижение цены\n\n"
-        "💡 В любом чате работает Inline-поиск: `@monitor_fdb_bot PG32UCDM`"
+        "В любом чате работает Inline-поиск: `@monitor_fdb_bot PG32UCDM`"
     )
     await update.message.reply_text(text, parse_mode="Markdown", reply_markup=main_menu_keyboard())
 
@@ -476,7 +476,7 @@ async def cmd_find(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not results:
         await update.message.reply_text("Ничего не найдено по этим фильтрам. Попробуйте изменить бюджет или запрос.", reply_markup=main_menu_keyboard())
         return
-    await send_search_results(update.message.reply_text, results, "🎯 *Подборка по вашему запросу:*")
+    await send_search_results(update.message.reply_text, results, "*Подборка по вашему запросу:*")
 
 
 
@@ -532,7 +532,7 @@ async def cmd_dualmode(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     if not res:
         await update.message.reply_text("Dual-Mode мониторы по заданному бюджету не найдены.")
         return
-    hdr = "⚡ Топ-5 Dual-Mode мониторов (4K/FHD или QHD/HD)" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
+    hdr = "Топ-5 Dual-Mode мониторов (4K/FHD или QHD/HD)" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
     await send_search_results(update.message.reply_text, res, hdr)
 
 def filter_priced_models(max_rub: int | None = None, limit: int = 5) -> list[dict]:
@@ -552,7 +552,7 @@ async def cmd_priced(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     if not res:
         await update.message.reply_text("Модели с подтверждённой ценой по заданному бюджету не найдены.")
         return
-    hdr = "🏷️ Топ-5 моделей с подтверждённой ценой" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
+    hdr = "Топ-5 моделей с подтверждённой ценой" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
     await send_search_results(update.message.reply_text, res, hdr)
 
 def search_reviewed_models(query_tokens: list[str], limit: int = 5) -> list[dict]:
@@ -578,12 +578,12 @@ async def cmd_review(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     if not res:
         await update.message.reply_text("Модели с подтверждённым обзором по этому запросу не найдены. Пример: `/review oled` или `/review asus`.", parse_mode="Markdown")
         return
-    await send_search_results(update.message.reply_text, res, "🎬 *Модели с проверенным обзором:*")
+    await send_search_results(update.message.reply_text, res, "*Модели с проверенным обзором:*")
 
 def build_help_message() -> str:
     """Return a concise grouped command reference for /help."""
     return (
-        "📖 *Справка по командам monitor_full_database*\n\n"
+        "*Справка по командам monitor_full_database*\n\n"
         "*Поиск и быстрый подбор:*\n"
         "• `/find <запрос>` — поиск по модели/бренду\n"
         "• `/budget <сумма>` — топ-5 в бюджете (напр. `/budget 35000`)\n• `/priced [бюджет]` — только модели с подтверждённой ценой\n"
@@ -613,13 +613,13 @@ def build_stats_message() -> str:
     true_hdr = sum(1 for r in CATALOG if "oled" in str(r.get("ptype") or "").lower() or (isinstance(r.get("zones"), (int, float)) and r["zones"] >= 300))
     direct_rf = sum(1 for r in CATALOG if any(isinstance(s, dict) and any(k in str(s.get("url") or "") for k in ("/product/", "/card/", "/detail")) for s in (r.get("stores") or [])))
     return (
-        f"📊 *Сводка базы monitor_full_database*\n"
+        f"*Сводка базы monitor_full_database*\n"
         f"• Моделей в базе: *{total:,}* ({brands} брендов)\n"
         f"• OLED / QD-OLED / Tandem: *{oled}*\n"
         f"• Mini-LED FALD: *{miniled}*\n"
         f"• Настоящий HDR (OLED + Mini-LED ≥300 зон): *{true_hdr}*\n"
         f"• Прямых карточек магазинов РФ: *{direct_rf}*\n"
-        f"🌐 Портал: {PORTAL_URL}"
+        f"Портал: {PORTAL_URL}"
     ).replace(",", " ")
 
 
@@ -667,7 +667,7 @@ async def cmd_hz(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not res:
         await update.message.reply_text(f"Мониторы от {min_hz} Гц по заданному бюджету не найдены.")
         return
-    hdr = f"⚡ Топ-5 мониторов от {min_hz} Гц" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
+    hdr = f"Топ-5 мониторов от {min_hz} Гц" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
     await send_search_results(update.message.reply_text, res, hdr)
 
 def filter_by_kvm(max_rub: int | None = None, limit: int = 5) -> list[dict]:
@@ -695,7 +695,7 @@ async def cmd_kvm(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not res:
         await update.message.reply_text("Мониторы с KVM-переключателем по заданному бюджету не найдены.")
         return
-    hdr = "🔌 Топ-5 мониторов с KVM и USB-C" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
+    hdr = "Топ-5 мониторов с KVM и USB-C" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
     await send_search_results(update.message.reply_text, res, hdr)
 
 def filter_by_4k(max_rub: int | None = None, limit: int = 5) -> list[dict]:
@@ -743,7 +743,7 @@ async def cmd_4k(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not res:
         await update.message.reply_text("4K-мониторы по заданному бюджету не найдены.")
         return
-    hdr = "🖥️ Топ-5 4K-мониторов" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
+    hdr = "Топ-5 4K-мониторов" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
     await send_search_results(update.message.reply_text, res, hdr)
 
 
@@ -754,7 +754,7 @@ async def cmd_ultrawide(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     if not res:
         await update.message.reply_text("UltraWide-мониторы по заданному бюджету не найдены.")
         return
-    hdr = "🎬 Топ-5 UltraWide-мониторов (21:9 / 32:9)" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
+    hdr = "Топ-5 UltraWide-мониторов (21:9 / 32:9)" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
     await send_search_results(update.message.reply_text, res, hdr)
 
 def filter_by_brand(brand_query: str, max_rub: int | None = None, limit: int = 5) -> list[dict]:
@@ -793,7 +793,7 @@ async def cmd_brand(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not res:
         await update.message.reply_text(f"Модели бренда «{brand_q}» не найдены.")
         return
-    hdr = f"🏷️ Топ-5 мониторов {brand_q.upper()}" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
+    hdr = f"Топ-5 мониторов {brand_q.upper()}" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
     await send_search_results(update.message.reply_text, res, hdr)
 
 def filter_by_size(diag: float, max_rub: int | None = None, limit: int = 5) -> list[dict]:
@@ -836,7 +836,7 @@ async def cmd_size(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not res:
         await update.message.reply_text(f"Мониторы с диагональю ~{diag:g}″ не найдены.")
         return
-    hdr = f"📐 Топ-5 мониторов ~{diag:g}″" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
+    hdr = f"Топ-5 мониторов ~{diag:g}″" + (f" до {fmt_rub(max_rub)} ₽:" if max_rub else ":")
     await send_search_results(update.message.reply_text, res, hdr)
 
 def filter_by_budget(max_rub: int, limit: int = 5) -> list[dict]:
@@ -864,7 +864,7 @@ async def cmd_budget(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     if not res:
         await update.message.reply_text(f"Мониторы в бюджете до {fmt_rub(max_rub)} ₽ не найдены.")
         return
-    await send_search_results(update.message.reply_text, res, f"💰 Топ-5 мониторов в бюджете до {fmt_rub(max_rub)} ₽:")
+    await send_search_results(update.message.reply_text, res, f"Топ-5 мониторов в бюджете до {fmt_rub(max_rub)} ₽:")
 
 def filter_true_hdr(max_rub: int | None = None, limit: int = 5) -> list[dict]:
     """Return top True HDR models (OLED or Mini-LED >= 300 zones)."""
@@ -904,24 +904,24 @@ def pick_monitor_of_the_day() -> dict | None:
 
 def build_channel_post_digest() -> str:
     """Build a ready-to-publish Telegram channel post (Top-3 RF drops + Pick of the Day)."""
-    lines = ["🔥 *Дайджест мониторов — лучшие цены и выбор дня*\n"]
+    lines = ["*Дайджест мониторов — лучшие цены и выбор дня*\n"]
     drops = find_top_rf_drops(limit=3) if "find_top_rf_drops" in globals() else []
     if drops:
-        lines.append("📉 *Топ-3 выгодных цены в РФ:*")
+        lines.append("*Топ-3 выгодных цены в РФ:*")
         for i, d in enumerate(drops[:3], 1):
             lines.append(f"{i}. *{d['model']}* — *{fmt_rub(d['cur'])} ₽* (−{d['pct']}%, {d['store']})")
         lines.append("")
     pick = pick_monitor_of_the_day()
     if pick:
         hand = fmt_rub(int(pick.get("hand") or 0))
-        lines.append(f"🏆 *Выбор дня:* *{pick.get('brand', '')} {pick.get('model', '')}*")
+        lines.append(f"*Выбор дня:* *{pick.get('brand', '')} {pick.get('model', '')}*")
         lines.append(f"• {pick.get('diag', '')}″ {pick.get('res', '')} • {pick.get('hz', '')} Гц • {pick.get('ptype', '')}")
         lines.append(f"• Итого на руки: *{hand} ₽*")
         ppi = compute_ppi_and_distance(pick)
         if ppi:
             lines.append(f"• {ppi}")
         lines.append("")
-    lines.append(f"🌐 Полная база ({len(CATALOG)} моделей) и 26 тестов: {PORTAL_URL}")
+    lines.append(f"Полная база ({len(CATALOG)} моделей) и 26 тестов: {PORTAL_URL}")
     return "\n".join(lines)
 
 
@@ -935,7 +935,7 @@ async def cmd_pick(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         await update.message.reply_text("Сегодня подборка недоступна.")
         return
     await update.message.reply_text(
-        "🔥 *Подбор дня (S-Tier с прямой карточкой РФ):*\n\n" + format_model_card(m),
+        "*Подбор дня (S-Tier с прямой карточкой РФ):*\n\n" + format_model_card(m),
         parse_mode="Markdown",
         reply_markup=model_card_keyboard(m),
     )
@@ -951,7 +951,7 @@ async def cmd_truehdr(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     if not results:
         await update.message.reply_text("Настоящие HDR-мониторы (OLED / Mini-LED ≥300 зон) по этому бюджету не найдены. Пример: `/truehdr 60000`.", parse_mode="Markdown", reply_markup=main_menu_keyboard())
         return
-    title = f"☀️ *Топ настоящих HDR-мониторов" + (f" до {max_rub:,} ₽".replace(",", " ") if max_rub else "") + ":*"
+    title = f"*Топ настоящих HDR-мониторов" + (f" до {max_rub:,} ₽".replace(",", " ") if max_rub else "") + ":*"
     await send_search_results(update.message.reply_text, results, title)
 
 
@@ -1009,7 +1009,7 @@ async def cmd_oled(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not results:
         await update.message.reply_text("OLED-модели по этим параметрам не найдены. Пример: `/oled 32 100000` или `/oled 27`.", parse_mode="Markdown", reply_markup=main_menu_keyboard())
         return
-    parts = ["🔥 *Топ OLED-мониторов"]
+    parts = ["*Топ OLED-мониторов"]
     if diag:
         parts.append(f" ~{diag:g}″")
     if max_rub:
@@ -1024,7 +1024,7 @@ async def cmd_miniled(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     if not results:
         await update.message.reply_text("Mini-LED модели по этим параметрам не найдены. Пример: `/miniled 27 40000` или `/miniled 32`.", parse_mode="Markdown", reply_markup=main_menu_keyboard())
         return
-    parts = ["⚡ *Топ Mini-LED мониторов (FALD)"]
+    parts = ["*Топ Mini-LED мониторов (FALD)"]
     if diag:
         parts.append(f" ~{diag:g}″")
     if max_rub:
@@ -1035,8 +1035,8 @@ async def cmd_miniled(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
 def format_drops_message(drops: list[dict]) -> tuple[str, InlineKeyboardMarkup]:
     if not drops:
-        return "📉 Данных по снижениям цен пока нет.", main_menu_keyboard()
-    lines = ["📉 *Выгодные цены и снижения в РФ (по базе истории цен):*"]
+        return "Данных по снижениям цен пока нет.", main_menu_keyboard()
+    lines = ["*Выгодные цены и снижения в РФ (по базе истории цен):*"]
     kb = []
     for i, d in enumerate(drops, 1):
         tag = "снижение" if d["kind"] == "history" else "дешевле розницы"
@@ -1045,8 +1045,8 @@ def format_drops_message(drops: list[dict]) -> tuple[str, InlineKeyboardMarkup]:
             f"   *{fmt_rub(d['cur'])} ₽* вместо `{fmt_rub(d['base'])} ₽` (−{fmt_rub(d['diff'])} ₽ / −{d['pct']}%, {tag} • {d['store']})"
         )
         if d.get("id"):
-            kb.append([InlineKeyboardButton(f"🖥 {i}. {str(d['model'])[:38]}", callback_data=f"card:{d['id']}")])
-    kb.append([InlineKeyboardButton("🌐 Открыть фильтр скидок на портале", url=PORTAL_URL)])
+            kb.append([InlineKeyboardButton(f"{i}. {str(d['model'])[:38]}", callback_data=f"card:{d['id']}")])
+    kb.append([InlineKeyboardButton("Открыть фильтр скидок на портале", url=PORTAL_URL)])
     return "\n".join(lines), InlineKeyboardMarkup(kb)
 
 
@@ -1063,8 +1063,8 @@ def build_weekly_digest_text() -> tuple[str, InlineKeyboardMarkup]:
     drops = load_price_drops(limit=5)
 
     lines = [
-        f"📰 *Еженедельный дайджест monitor_full_database ({today})*",
-        f"📊 В базе: *{total}* моделей ({oled_cnt} OLED • {mini_cnt} Mini-LED • {dns_cnt} прямых карточек DNS)",
+        f"*Еженедельный дайджест monitor_full_database ({today})*",
+        f"В базе: *{total}* моделей ({oled_cnt} OLED • {mini_cnt} Mini-LED • {dns_cnt} прямых карточек DNS)",
         "",
         "🆕 *Свежие новинки в каталоге:*",
     ]
@@ -1074,22 +1074,22 @@ def build_weekly_digest_text() -> tuple[str, InlineKeyboardMarkup]:
 
     if drops:
         lines.append("")
-        lines.append("📉 *Топ-5 выгодных цен и скидок РФ на этой неделе:*")
+        lines.append("*Топ-5 выгодных цен и скидок РФ на этой неделе:*")
         for d in drops:
             lines.append(
                 f"• *{d['model']}* — *{fmt_rub(d['cur'])} ₽* вместо `{fmt_rub(d['base'])} ₽` (−{d['pct']}% • {d['store']})"
             )
 
     lines.append("")
-    lines.append(f"🌐 Полный интерактивный каталог и тест ПВЗ: {PORTAL_URL}")
+    lines.append(f"Полный интерактивный каталог и тест ПВЗ: {PORTAL_URL}")
     kb = InlineKeyboardMarkup([
         [
-            InlineKeyboardButton("🌐 Открыть портал", url=PORTAL_URL),
-            InlineKeyboardButton("📱 Режим ПВЗ", url=f"{PORTAL_URL.rstrip('/')}/#tab=tests"),
+            InlineKeyboardButton("Открыть портал", url=PORTAL_URL),
+            InlineKeyboardButton("Режим ПВЗ", url=f"{PORTAL_URL.rstrip('/')}/#tab=tests"),
         ],
         [
-            InlineKeyboardButton("📉 Все скидки (/drops)", callback_data="menu:drops"),
-            InlineKeyboardButton("🎯 Подобрать монитор", callback_data="menu:pick"),
+            InlineKeyboardButton("Все скидки (/drops)", callback_data="menu:drops"),
+            InlineKeyboardButton("Подобрать монитор", callback_data="menu:pick"),
         ],
     ])
     return "\n".join(lines), kb
@@ -1134,8 +1134,8 @@ async def send_search_results(reply_fn, results: list[dict], header: str) -> Non
             f"{i}. *{m['model']}*\n"
             f"   {m.get('diag')}″ • {m.get('res')} • {m.get('max_hz')} Гц • Тир `{str(m.get('tier',''))[:1]}` | *{mp} ₽*"
         )
-        kb.append([InlineKeyboardButton(f"🖥 {i}. {str(m['model'])[:38]}", callback_data=f"card:{m['id']}")])
-    kb.append([InlineKeyboardButton("🎯 Новый подбор", callback_data="menu:pick")])
+        kb.append([InlineKeyboardButton(f"{i}. {str(m['model'])[:38]}", callback_data=f"card:{m['id']}")])
+    kb.append([InlineKeyboardButton("Новый подбор", callback_data="menu:pick")])
     await reply_fn("\n".join(lines), parse_mode="Markdown", reply_markup=InlineKeyboardMarkup(kb))
 
 
@@ -1195,9 +1195,9 @@ async def cmd_compare(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             await update.message.reply_text("Не удалось подобрать конкурента для этой модели.")
             return
     text = (
-        f"⚔️ *Сравнение в лоб:*\n"
-        f"1️⃣ *{a['model']}*\n"
-        f"2️⃣ *{b['model']}*\n\n"
+        f"*Сравнение в лоб:*\n"
+        f"1⃣ *{a['model']}*\n"
+        f"2⃣ *{b['model']}*\n\n"
         f"• Экран: `{a.get('diag')}″ {a.get('res')}` vs `{b.get('diag')}″ {b.get('res')}`\n"
         f"• Частота: *{a.get('max_hz')} Гц* vs *{b.get('max_hz')} Гц*\n"
         f"• GtG 80%: *{a.get('gtg80')} мс* vs *{b.get('gtg80')} мс*\n"
@@ -1208,12 +1208,12 @@ async def cmd_compare(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     )
     kb = InlineKeyboardMarkup([
         [
-            InlineKeyboardButton(f"1️⃣ {str(a['model'])[:22]}", callback_data=f"m:{a['id']}"),
-            InlineKeyboardButton(f"2️⃣ {str(b['model'])[:22]}", callback_data=f"m:{b['id']}"),
+            InlineKeyboardButton(f"1⃣ {str(a['model'])[:22]}", callback_data=f"m:{a['id']}"),
+            InlineKeyboardButton(f"2⃣ {str(b['model'])[:22]}", callback_data=f"m:{b['id']}"),
         ],
         [
             InlineKeyboardButton(
-                "🔗 Открыть сравнение на портале",
+                "Открыть сравнение на портале",
                 url=f"{PORTAL_URL.rstrip('/')}/#compare={a['id']},{b['id']}",
             )
         ],
@@ -1233,14 +1233,14 @@ async def cmd_alert(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         lim = get_free_alerts_limit()
         if len(cur_alerts) >= lim:
             await update.message.reply_text(
-                f"🔔 В базовом тарифе доступно до *{lim}* активных подписок (у вас уже {len(cur_alerts)}).\n"
+                f"В базовом тарифе доступно до *{lim}* активных подписок (у вас уже {len(cur_alerts)}).\n"
                 "Удалите старую через `/delalert <id>` или откройте безлимит в `/pro`.",
                 parse_mode="Markdown",
             )
             return
     aid = add_alert(update.effective_chat.id, model_q, target)
     await update.message.reply_text(
-        f"🔔 Подписка `#{aid}` создана: уведомлю, когда *{model_q}* станет дешевле *{fmt_rub(target)} ₽*.",
+        f"Подписка `#{aid}` создана: уведомлю, когда *{model_q}* станет дешевле *{fmt_rub(target)} ₽*.",
         parse_mode="Markdown",
     )
 
@@ -1250,9 +1250,9 @@ async def cmd_myalerts(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     if not rows:
         await update.message.reply_text("Активных подписок на цены нет. Добавить: `/alert <модель> <цена>`", parse_mode="Markdown")
         return
-    lines = ["🔔 *Ваши подписки на снижение цены:*"]
+    lines = ["*Ваши подписки на снижение цены:*"]
     for aid, mq, tgt, trig in rows:
-        st = "✅ сработала" if trig else "⏳ отслеживается"
+        st = "сработала" if trig else "отслеживается"
         lines.append(f"• `#{aid}` — *{mq}* ≤ *{fmt_rub(tgt)} ₽* ({st})")
     lines.append("\nУдалить подписку: `/delalert <id>`")
     await update.message.reply_text("\n".join(lines), parse_mode="Markdown")
@@ -1264,26 +1264,26 @@ async def cmd_delalert(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         await update.message.reply_text("Укажите ID подписки, например: `/delalert 1`", parse_mode="Markdown")
         return
     ok = delete_alert(update.effective_chat.id, int(args[0]))
-    await update.message.reply_text("🗑 Подписка удалена." if ok else "Подписка с таким ID не найдена.")
+    await update.message.reply_text("Подписка удалена." if ok else "Подписка с таким ID не найдена.")
 
 
 PVZ_TEXT = (
-    "📋 *Чек-лист приёмки монитора в ПВЗ за 3 минуты:*\n"
+    "*Чек-лист приёмки монитора в ПВЗ за 3 минуты:*\n"
     "1. Заливки R/G/B/Белый/Чёрный — проверка битых и горящих субпикселей.\n"
     "2. Тёмно-серый 5% Grey — проверка засветов (Backlight Bleed) и полосатости OLED.\n"
     "3. Однородный белый — проверка цветового тинта по краям и грязных пятен DSE.\n"
     "4. В параметрах дисплея Windows выставить максимальные Гц и проверить комплект кабелей.\n\n"
-    "💡 Полноэкранный тест-мастер ПВЗ доступен офлайн прямо на веб-портале (Вкладка 11)."
+    "Полноэкранный тест-мастер ПВЗ доступен офлайн прямо на веб-портале (Вкладка 11)."
 )
 
 
 async def cmd_pvz(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     pvz_kb = InlineKeyboardMarkup([
         [
-            InlineKeyboardButton("📱 Открыть Режим ПВЗ", url=f"{PORTAL_URL.rstrip('/')}/#tab=tests"),
-            InlineKeyboardButton("🧪 14-шаговый тест", url=f"{PORTAL_URL.rstrip('/')}/#test=guided"),
+            InlineKeyboardButton("Открыть Режим ПВЗ", url=f"{PORTAL_URL.rstrip('/')}/#tab=tests"),
+            InlineKeyboardButton("14-шаговый тест", url=f"{PORTAL_URL.rstrip('/')}/#test=guided"),
         ],
-        [InlineKeyboardButton("🎯 Новый подбор", callback_data="menu:pick")],
+        [InlineKeyboardButton("Новый подбор", callback_data="menu:pick")],
     ])
     brand_q = " ".join(context.args or []).strip()
     if brand_q:
@@ -1292,9 +1292,9 @@ async def cmd_pvz(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         if hits:
             s = hits[0]
             msg = (
-                f"🛠️ *Сервисное меню — {s.get('brand')}*\n\n"
+                f"*Сервисное меню — {s.get('brand')}*\n\n"
                 f"{s.get('howto', 'Нет данных')}\n\n"
-                f"⚠️ _Не меняйте регистры Gain/Offset и не включайте Burn-In/Aging Mode._"
+                f"_Не меняйте регистры Gain/Offset и не включайте Burn-In/Aging Mode._"
             )
             await update.message.reply_text(msg, parse_mode="Markdown", reply_markup=pvz_kb)
             return
@@ -1306,7 +1306,7 @@ async def cmd_pvz(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         )
         return
     await update.message.reply_text(
-        PVZ_TEXT + "\n\n💡 _Вход в сервисное меню по бренду:_ `/pvz ASUS` (или LG, MSI, TCL, Xiaomi, Samsung...)",
+        PVZ_TEXT + "\n\n_Вход в сервисное меню по бренду:_ `/pvz ASUS` (или LG, MSI, TCL, Xiaomi, Samsung...)",
         parse_mode="Markdown",
         reply_markup=pvz_kb,
     )
@@ -1323,7 +1323,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             [InlineKeyboardButton("До 60 000 ₽", callback_data="pb:60000"), InlineKeyboardButton("До 100 000 ₽", callback_data="pb:100000")],
             [InlineKeyboardButton("Любой бюджет", callback_data="pb:999999")],
         ])
-        await q.edit_message_text("💰 *Шаг 1 / 3:* Выберите бюджет «на руки» (₽):", parse_mode="Markdown", reply_markup=kb)
+        await q.edit_message_text("*Шаг 1 / 3:* Выберите бюджет «на руки» (₽):", parse_mode="Markdown", reply_markup=kb)
 
     elif data.startswith("pb:"):
         b = data.split(":")[1]
@@ -1332,7 +1332,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             [InlineKeyboardButton("32″", callback_data=f"pd:{b}:32"), InlineKeyboardButton("34″+", callback_data=f"pd:{b}:34")],
             [InlineKeyboardButton("Любая диагональ", callback_data=f"pd:{b}:all")],
         ])
-        await q.edit_message_text("📐 *Шаг 2 / 3:* Выберите диагональ экрана:", parse_mode="Markdown", reply_markup=kb)
+        await q.edit_message_text("*Шаг 2 / 3:* Выберите диагональ экрана:", parse_mode="Markdown", reply_markup=kb)
 
     elif data.startswith("pd:"):
         _, b, d = data.split(":")
@@ -1341,7 +1341,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             [InlineKeyboardButton("Fast IPS", callback_data=f"quick:{b}:{d}:ips"), InlineKeyboardButton("VA / HVA", callback_data=f"quick:{b}:{d}:va")],
             [InlineKeyboardButton("Любая матрица", callback_data=f"quick:{b}:{d}:all")],
         ])
-        await q.edit_message_text("🎨 *Шаг 3 / 3:* Выберите тип матрицы:", parse_mode="Markdown", reply_markup=kb)
+        await q.edit_message_text("*Шаг 3 / 3:* Выберите тип матрицы:", parse_mode="Markdown", reply_markup=kb)
 
     elif data.startswith("quick:"):
         _, b, d, mat = data.split(":")
@@ -1354,7 +1354,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         if not results:
             await q.edit_message_text("По выбранным параметрам моделей не нашлось. Попробуйте увеличить бюджет.", reply_markup=main_menu_keyboard())
             return
-        await send_search_results(q.edit_message_text, results, "🎯 *Топ-5 мониторов по вашим параметрам:*")
+        await send_search_results(q.edit_message_text, results, "*Топ-5 мониторов по вашим параметрам:*")
 
     elif data.startswith("card:") or data.startswith("m:"):
         mid = int(data.split(":")[1])
@@ -1370,7 +1370,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         if m:
             aid = add_alert(q.message.chat_id, m["model"], int(tgt_s))
             await q.message.reply_text(
-                f"🔔 Подписка `#{aid}` оформлена: напишу, когда *{m['model']}* станет дешевле *{fmt_rub(int(tgt_s))} ₽*.",
+                f"Подписка `#{aid}` оформлена: напишу, когда *{m['model']}* станет дешевле *{fmt_rub(int(tgt_s))} ₽*.",
                 parse_mode="Markdown",
             )
 
@@ -1385,10 +1385,10 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     elif data == "menu:alerts":
         rows = list_alerts(q.message.chat_id)
         if not rows:
-            await q.edit_message_text("Активных подписок пока нет. Откройте любую модель и нажмите «🔔 Алерт».", reply_markup=main_menu_keyboard())
+            await q.edit_message_text("Активных подписок пока нет. Откройте любую модель и нажмите «Алерт».", reply_markup=main_menu_keyboard())
         else:
-            lines = ["🔔 *Ваши подписки:*"] + [
-                f"• `#{aid}` — *{mq}* ≤ *{fmt_rub(tgt)} ₽* ({'✅' if trig else '⏳'})"
+            lines = ["*Ваши подписки:*"] + [
+                f"• `#{aid}` — *{mq}* ≤ *{fmt_rub(tgt)} ₽* ({'' if trig else ''})"
                 for aid, mq, tgt, trig in rows
             ]
             await q.edit_message_text("\n".join(lines), parse_mode="Markdown", reply_markup=main_menu_keyboard())
@@ -1404,8 +1404,8 @@ async def inline_query(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         rid = hashlib.md5(f"{m['id']}:{m['model']}".encode("utf-8")).hexdigest()[:16]
         deep_url = f"{PORTAL_URL.rstrip('/')}/#model={m['id']}"
         inline_kb_rows = [[
-            InlineKeyboardButton("🌐 Открыть на портале", url=deep_url),
-            InlineKeyboardButton("🧪 Тест ПВЗ", url=f"{PORTAL_URL.rstrip('/')}/#test=guided"),
+            InlineKeyboardButton("Открыть на портале", url=deep_url),
+            InlineKeyboardButton("Тест ПВЗ", url=f"{PORTAL_URL.rstrip('/')}/#test=guided"),
         ]]
         store_btns = []
         for st in (m.get("stores") or [])[:2]:
@@ -1432,7 +1432,7 @@ async def alert_loop(app: Application) -> None:
                 await app.bot.send_message(
                     chat_id=msg["chat_id"],
                     text=(
-                        f"🔥 *Цена снизилась!* {msg['model']}\n"
+                        f"*Цена снизилась!* {msg['model']}\n"
                         f"Текущая цена: *{fmt_rub(msg['price'])} ₽* (ваш порог: {fmt_rub(msg['target'])} ₽)\n"
                         f"Площадка: {msg['store']}\n{msg['url']}"
                     ),

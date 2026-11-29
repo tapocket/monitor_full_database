@@ -70,7 +70,7 @@ function renderWizardStep() {
 stopAnim();
 stepBadge.textContent = `Шаг ${stepIdx + 1} / 5`;
 btnSub.classList.add('hidden');
-btnNext.textContent = stepIdx === 4 ? '✓ Завершить' : 'Далее →';
+btnNext.textContent = stepIdx === 4 ? 'Завершить' : 'Далее →';
 if (stepIdx === 0) {
 const c = pixelColors[subIdx % pixelColors.length];
 stepTitle.textContent = `Битые пиксели — ${c.name}`;
@@ -91,7 +91,7 @@ stage.innerHTML = `
 <button type="button" data-gbg="#1a1a1a" class="pvz-gbtn bg-slate-700 text-white text-xs font-bold px-2.5 py-1 rounded">10% Grey</button>
 <button type="button" data-gbg="#404040" class="pvz-gbtn bg-slate-700 text-white text-xs font-bold px-2.5 py-1 rounded">25% Grey</button>
 <button type="button" data-gbg="#808080" class="pvz-gbtn bg-slate-700 text-white text-xs font-bold px-2.5 py-1 rounded">50% Grey</button>
-<button type="button" id="btnTogglePvzGrid" class="bg-amber-600 text-white text-xs font-bold px-2.5 py-1 rounded">📐 Сетка A1–H6</button>
+<button type="button" id="btnTogglePvzGrid" class="bg-amber-600 text-white text-xs font-bold px-2.5 py-1 rounded">Сетка A1–H6</button>
 </div>
 <div style="color:#cbd5e1;font-size:12px;">Переключайте яркость серого для проверки Vertical Banding, DSE и засветов. Включите сетку A1–H6, чтобы зафиксировать точную координату дефекта на фото для ПВЗ.</div>
 </div>`;
@@ -123,14 +123,14 @@ if (ctx) animId = requestAnimationFrame(loop);
 stepTitle.textContent = 'Итоговый чек-лист приёмки в ПВЗ';
 mdl.style.background = '#0f172a';
 stage.innerHTML = `<div class="bg-slate-800 border border-slate-600 rounded-2xl p-5 max-w-xl text-left space-y-2.5 text-sm text-slate-100">
-<div class="text-base font-extrabold text-emerald-400">📋 Финальная проверка перед выкупом</div>
+<div class="text-base font-extrabold text-emerald-400">Финальная проверка перед выкупом</div>
 <label class="flex items-center gap-2"><input type="checkbox" /> Нет ярких горящих пикселей в центре экрана</label>
 <label class="flex items-center gap-2"><input type="checkbox" /> Нет резких засветов, пятен давления или обрыва шлейфа</label>
 <label class="flex items-center gap-2"><input type="checkbox" /> Частота в Windows выставлена на максимум (сейчас браузер видит ~${measuredHz} Гц)</label>
 <label class="flex items-center gap-2"><input type="checkbox" /> Проверен комплект: блок питания, кабели DP/HDMI, отсутствие сколов корпуса</label>
 <div class="pt-2 space-y-2 border-t border-slate-700">
 <input id="inpPvzReportModel" type="text" placeholder="Модель монитора (например: Innocn GA27T1M)" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-1.5 text-xs text-white" />
-<button type="button" id="btnPrintPvzReport" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs px-3 py-2 rounded-lg">🖨 Сохранить PDF-отчёт осмотра ПВЗ</button>
+<button type="button" id="btnPrintPvzReport" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs px-3 py-2 rounded-lg">Сохранить PDF-отчёт осмотра ПВЗ</button>
 </div>
 <div class="text-xs text-amber-300 pt-1">Если обнаружен дефект — оформляйте отказ сразу в ПВЗ до закрытия заказа (ст. 26.1 ЗоЗПП).</div>
 </div>`;
@@ -139,7 +139,7 @@ if (pBtn) pBtn.addEventListener("click", () => {
 const mTxt = (document.getElementById("inpPvzReportModel")?.value || "Монитор (без названия)");
 const checks = [...stage.querySelectorAll("label")].map(l => {
 const cb = l.querySelector("input[type=checkbox]");
-return `<li>${cb && cb.checked ? "✅" : "❌"} ${l.textContent.trim()}</li>`;
+return `<li>${cb && cb.checked ? "" : ""} ${l.textContent.trim()}</li>`;
 }).join("");
 const w = window.open("", "_blank");
 if (!w) return;
@@ -182,7 +182,7 @@ const isHdr = window.matchMedia && window.matchMedia('(dynamic-range: high)').ma
 const isP3 = window.matchMedia && window.matchMedia('(color-gamut: p3)').matches;
 const is2020 = window.matchMedia && window.matchMedia('(color-gamut: rec2020)').matches;
 const depth = (window.screen && window.screen.colorDepth) ? window.screen.colorDepth : 24;
-capsEl.textContent = `${isHdr ? '✅ HDR Активен (dynamic-range: high)' : 'ℹ SDR режим (включите HDR в ОС)'} • Охват: ${is2020 ? 'Rec.2020' : (isP3 ? 'Display-P3' : 'sRGB')} • ${depth}-bit`;
+capsEl.textContent = `${isHdr ? 'HDR Активен (dynamic-range: high)' : 'ℹ SDR режим (включите HDR в ОС)'} • Охват: ${is2020 ? 'Rec.2020' : (isP3 ? 'Display-P3' : 'sRGB')} • ${depth}-bit`;
 }
 const aplBox = document.getElementById('divHdrAplBox');
 document.querySelectorAll('.hdr-apl-btn').forEach(btn => {
@@ -214,7 +214,7 @@ updated++;
 });
 });
 if (updated > 0 && typeof showToast === 'function') {
-showToast(`🔄 Загружены актуальные цены РФ (${snap.updated_at})`);
+showToast(`Загружены актуальные цены РФ (${snap.updated_at})`);
 }
 }).catch(() => {});
 if ('serviceWorker' in navigator) {
@@ -279,7 +279,7 @@ wrap.id = "divModalRfSparklineAndIcc";
 wrap.className = "mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs";
 wrap.innerHTML = `
 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
-<div class="font-extrabold text-slate-800">📈 Цены РФ (Розница vs Маркетплейсы) и 90-дневный тренд</div>
+<div class="font-extrabold text-slate-800">Цены РФ (Розница vs Маркетплейсы) и 90-дневный тренд</div>
 <div class="flex flex-wrap gap-2 text-[11px]">
 <span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded">МП / Ozon на руки: ${mp ? mp.toLocaleString("ru-RU") + " ₽" : "Н/Д"}</span>
 <span class="bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded">Розница РФ (DNS/Ситилинк): ${retail > 0 ? retail.toLocaleString("ru-RU") + " ₽" : "Под заказ / CN"}</span>
@@ -288,18 +288,18 @@ wrap.innerHTML = `
 ${buildSparklineSvg(histPts)}
 <div id="divRfWarrantyDiff" class="text-[11px] font-semibold text-slate-700 pt-1">
 ${retail > 0 && mp > 0 && retail !== mp
-? `⚖️ Разница розницы РФ vs МП: <b class="${retail > mp ? "text-amber-700" : "text-emerald-700"}">${retail > mp ? "+" : ""}${(retail - mp).toLocaleString("ru-RU")} ₽ (${retail > mp ? "+" : ""}${Math.round((retail - mp) / mp * 100)}%)</b>`
-: "⚖️ Цена едина по каналу поставки"}
+? `Разница розницы РФ vs МП: <b class="${retail > mp ? "text-amber-700" : "text-emerald-700"}">${retail > mp ? "+" : ""}${(retail - mp).toLocaleString("ru-RU")} ₽ (${retail > mp ? "+" : ""}${Math.round((retail - mp) / mp * 100)}%)</b>`
+: "Цена едина по каналу поставки"}
 </div>
 <div class="flex flex-wrap gap-1.5 pt-1">
-<a target="_blank" rel="noopener" href="https://github.com/tapocket/monitor_full_database/issues/new?template=new-panel-revision.yml&title=${encodeURIComponent("[Ревизия] " + (modelObj.model || ""))}" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-[10px] font-bold px-2 py-0.5 rounded">🔍 Сообщить ревизию [CELL]</a>
-<a target="_blank" rel="noopener" href="https://github.com/tapocket/monitor_full_database/issues/new?template=price-update-rf.yml&title=${encodeURIComponent("[Цена РФ] " + (modelObj.model || ""))}" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-[10px] font-bold px-2 py-0.5 rounded">💰 Обновить цену РФ</a>
+<a target="_blank" rel="noopener" href="https://github.com/tapocket/monitor_full_database/issues/new?template=new-panel-revision.yml&title=${encodeURIComponent("[Ревизия] " + (modelObj.model || ""))}" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-[10px] font-bold px-2 py-0.5 rounded">Сообщить ревизию [CELL]</a>
+<a target="_blank" rel="noopener" href="https://github.com/tapocket/monitor_full_database/issues/new?template=price-update-rf.yml&title=${encodeURIComponent("[Цена РФ] " + (modelObj.model || ""))}" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-[10px] font-bold px-2 py-0.5 rounded">Обновить цену РФ</a>
 </div>
 </div>
 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
 <div class="flex items-center justify-between gap-2">
-<div class="font-extrabold text-slate-800">🎨 Эталонный пресет OSD / ICC по матрице</div>
-${icc ? `<div class="flex gap-1"><button type="button" id="btnCopyIccPreset" class="bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold px-2 py-0.5 rounded">📋 Копировать</button><button type="button" id="btnDownloadIccTxt" class="bg-teal-600 hover:bg-teal-500 text-white text-[11px] font-bold px-2 py-0.5 rounded">💾 .txt</button></div>` : ""}
+<div class="font-extrabold text-slate-800">Эталонный пресет OSD / ICC по матрице</div>
+${icc ? `<div class="flex gap-1"><button type="button" id="btnCopyIccPreset" class="bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold px-2 py-0.5 rounded">Копировать</button><button type="button" id="btnDownloadIccTxt" class="bg-teal-600 hover:bg-teal-500 text-white text-[11px] font-bold px-2 py-0.5 rounded">.txt</button></div>` : ""}
 </div>
 ${icc ? `
 <div class="text-[11px] text-slate-700 space-y-1">
@@ -322,13 +322,13 @@ const a = document.createElement("a");
 a.href = URL.createObjectURL(blob);
 a.download = `${String(modelObj.model || "monitor").replace(/[^a-zA-Z0-9_-]+/g, "_")}_OSD_ICC.txt`;
 a.click();
-if (typeof showToast === "function") showToast("💾 Файл пресета OSD/ICC сохранён!");
+if (typeof showToast === "function") showToast("Файл пресета OSD/ICC сохранён!");
 });
 }
 if (cbtn && icc) {
 cbtn.addEventListener("click", () => {
 const txt = `${modelObj.model} (${icc.panel_cell})\nOverdrive: ${icc.recommended_overdrive}\nOSD: ${icc.osd_preset}\nsRGB: ${icc.srgb_clamp_tip}\nWin11 HDR: Min ${icc.win11_hdr_calib.min_nits} / Max ${icc.win11_hdr_calib.max_nits} / Full ${icc.win11_hdr_calib.max_full_nits}`;
-if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => { if (typeof showToast === "function") showToast("🎨 Пресет OSD / ICC скопирован!"); });
+if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => { if (typeof showToast === "function") showToast("Пресет OSD / ICC скопирован!"); });
 });
 }
 }
@@ -352,7 +352,7 @@ if (searchEl) {
 searchEl.value = "OLED";
 searchEl.dispatchEvent(new Event("input", { bubbles: true }));
 }
-if (typeof showToast === "function") showToast("🔥 Показаны актуальные OLED-модели со сверкой цен РФ (DNS / Ситилинк / Ozon)");
+if (typeof showToast === "function") showToast("Показаны актуальные OLED-модели со сверкой цен РФ (DNS / Ситилинк / Ozon)");
 });
 })();
 (() => {
@@ -381,7 +381,7 @@ const hit = _cachedRfSnap.items.find(it =>
 );
 if (hit && (hit.mp_rf_rub || hit.retail_rf_rub)) {
 const p = hit.mp_rf_rub || hit.retail_rf_rub;
-if (typeof showToast === "function") showToast(`✅ Цена обновлена из серверного снимка РФ (${hit.store}): ${p.toLocaleString("ru-RU")} ₽`);
+if (typeof showToast === "function") showToast(`Цена обновлена из серверного снимка РФ (${hit.store}): ${p.toLocaleString("ru-RU")} ₽`);
 return String(p);
 }
 }
@@ -404,7 +404,7 @@ document.getElementById("btnCancelSmartPrice").onclick = close;
 document.getElementById("btnSaveSmartPrice").onclick = () => {
 const val = Number(inp.value);
 if (val > 0 && typeof showToast === "function") {
-showToast(`💾 Цена ${val.toLocaleString("ru-RU")} ₽ сохранена локально`);
+showToast(`Цена ${val.toLocaleString("ru-RU")} ₽ сохранена локально`);
 }
 close();
 };
@@ -525,7 +525,7 @@ const toggleBtn = document.createElement("button");
 toggleBtn.id = "btnHeaderToolsMenu";
 toggleBtn.type = "button";
 toggleBtn.className = "bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5";
-toggleBtn.innerHTML = "🛠️ Инструменты <span class='text-[10px] opacity-75'>▾</span>";
+toggleBtn.innerHTML = "Инструменты <span class='text-[10px] opacity-75'></span>";
 toggleBtn.title = "Дополнительные инструменты: калькулятор пошлины, GPU/кабель, 2–3 экрана, бэкап, управление базой";
 const menu = document.createElement("div");
 menu.id = "divHeaderToolsDropdown";
@@ -563,7 +563,7 @@ const LAB_CURATED_ORDER = [
 { id: "strobe_crosstalk", label: "9. Строб BFI / DyAc / Pulsar (Strobe Crosstalk 5 зон)" },
 { id: "pixel_walk_inversion", label: "10. Инверсия пикселей (Pixel Walk / Vcom Flicker)" },
 { id: "reaction_lag", label: "11. Время реакции и задержка кадра (60–540 Гц)" },
-{ id: "dsc_handshake_timer", label: "12. ⏱ Секундомер Alt+Tab и задержки DSC 1.2a" },
+{ id: "dsc_handshake_timer", label: "12. Секундомер Alt+Tab и задержки DSC 1.2a" },
 { id: "mouse_polling_sync", label: "13. Частота опроса мыши (125–8000 Гц) и синхронизация" },
 { id: "cinema_judder", label: "14. Детектор рывков кино 24p (3:2 Pulldown Judder)" },
 { id: "fald", label: "15. Ореолы зон Mini-LED (FALD Blooming) и OLED ABL" },
@@ -712,11 +712,11 @@ guideCard.innerHTML = '<div class="space-y-1 flex-1">'
 + '</div>'
 + '<div id="lblLabGuideCheck" class="text-slate-300"></div>'
 + '<div class="flex flex-wrap gap-x-4 gap-y-1 pt-0.5">'
-+ '<span class="text-emerald-300"><b>✅ Норма:</b> <span id="lblLabGuideOk" class="text-slate-200"></span></span>'
-+ '<span class="text-rose-300"><b>❌ Брак / внимание:</b> <span id="lblLabGuideBad" class="text-slate-200"></span></span>'
++ '<span class="text-emerald-300"><b>Норма:</b> <span id="lblLabGuideOk" class="text-slate-200"></span></span>'
++ '<span class="text-rose-300"><b>Брак / внимание:</b> <span id="lblLabGuideBad" class="text-slate-200"></span></span>'
 + '</div></div>'
 + '<div class="flex items-center gap-2 shrink-0">'
-+ '<button type="button" id="btnLabActiveFullscreen" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-3.5 py-2 rounded-xl shadow text-xs transition">⛶ Активный стенд на весь экран</button>'
++ '<button type="button" id="btnLabActiveFullscreen" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-3.5 py-2 rounded-xl shadow text-xs transition">Активный стенд на весь экран</button>'
 + '</div>';
 btnWrap.parentElement.insertBefore(catBar, btnWrap);
 btnWrap.parentElement.insertBefore(guideCard, btnWrap.nextSibling);
@@ -930,7 +930,7 @@ const btn = document.createElement("button");
 btn.type = "button";
 btn.id = "btnLaunchFullGuidedPass";
 btn.className = "px-4 py-2 rounded-md text-xs transition flex items-center gap-1.5";
-btn.textContent = "🚀 Полный прогон всех тестов (14 шагов)";
+btn.textContent = "Полный прогон всех тестов (14 шагов)";
 btn.title = "Единый пошаговый мастер проверки монитора во весь экран (WinUI 3 HUD, осциллограф Frame-Time, интерактивный FALD и итоговый протокол)";
 fsBtn.parentElement.insertBefore(btn, fsBtn);
 }
@@ -941,17 +941,17 @@ modal.innerHTML = ''
 + '  <canvas id="cnvGuidedMain"></canvas>'
 + '  <div id="divGuidedSummaryOverlay" style="display:none;position:absolute;inset:0;overflow:auto;padding:32px 20px 170px;background:#202020;"></div>'
 + '</div>'
-+ '<button type="button" id="btnGuidedRestoreHud">👁 Показать панель (H)</button>'
++ '<button type="button" id="btnGuidedRestoreHud">Показать панель (H)</button>'
 + '<div id="divGuidedHud" style="background:rgba(32,32,32,0.88);border:1px solid rgba(255,255,255,0.12);border-radius:12px;">'
 + '  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">'
 + '    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">'
 + '      <span id="lblGuidedStepNum" style="background:#60cdff;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px;">Шаг 1 / 14</span>'
 + '      <span id="lblGuidedTitle" style="font-size:14.5px;font-weight:700;color:#fff;"></span>'
-+ '      <span id="lblGuidedLiveHz" style="background:rgba(96,205,255,0.14);border:1px solid rgba(96,205,255,0.35);color:#60cdff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;">⚡ ... Гц</span>'
++ '      <span id="lblGuidedLiveHz" style="background:rgba(96,205,255,0.14);border:1px solid rgba(96,205,255,0.35);color:#60cdff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;">... Гц</span>'
 + '    </div>'
 + '    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">'
-+ '      <button type="button" id="btnGuidedHideHud" class="guided-pill" title="Скрыть панель (H)">👁 Скрыть (H)</button>'
-+ '      <button type="button" id="btnGuidedFullscreen" class="guided-pill" title="Полный экран (F)">⛶ Полный экран (F)</button>'
++ '      <button type="button" id="btnGuidedHideHud" class="guided-pill" title="Скрыть панель (H)">Скрыть (H)</button>'
++ '      <button type="button" id="btnGuidedFullscreen" class="guided-pill" title="Полный экран (F)">Полный экран (F)</button>'
 + '      <button type="button" id="btnGuidedClose" class="guided-pill" style="border-color:rgba(248,113,113,0.4);color:#fca5a5;">✕ Выход (Esc)</button>'
 + '    </div>'
 + '  </div>'
@@ -962,12 +962,12 @@ modal.innerHTML = ''
 + '  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">'
 + '    <div id="divGuidedSubModes" style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;"></div>'
 + '    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">'
-+ '      <button type="button" id="btnGuidedMarkOk" class="guided-pill" title="Клавиша 1">✅ Норма (1)</button>'
-+ '      <button type="button" id="btnGuidedMarkWarn" class="guided-pill" title="Клавиша 2">⚠ Нюанс (2)</button>'
-+ '      <button type="button" id="btnGuidedMarkFail" class="guided-pill" title="Клавиша 3">❌ Брак (3)</button>'
++ '      <button type="button" id="btnGuidedMarkOk" class="guided-pill" title="Клавиша 1">Норма (1)</button>'
++ '      <button type="button" id="btnGuidedMarkWarn" class="guided-pill" title="Клавиша 2">Нюанс (2)</button>'
++ '      <button type="button" id="btnGuidedMarkFail" class="guided-pill" title="Клавиша 3">Брак (3)</button>'
 + '      <span style="width:1px;height:18px;background:rgba(255,255,255,0.18);margin:0 2px;"></span>'
-+ '      <button type="button" id="btnGuidedPrev" class="guided-pill">◀ Назад</button>'
-+ '      <button type="button" id="btnGuidedNext" class="guided-pill" style="background:#60cdff;border-color:#60cdff;color:#000;font-weight:700;">Далее ▶</button>'
++ '      <button type="button" id="btnGuidedPrev" class="guided-pill">Назад</button>'
++ '      <button type="button" id="btnGuidedNext" class="guided-pill" style="background:#60cdff;border-color:#60cdff;color:#000;font-weight:700;">Далее </button>'
 + '    </div>'
 + '  </div>'
 + '</div>';
@@ -1071,29 +1071,29 @@ const okCnt = STEPS.slice(0, totalChecks).filter(s => verdicts[s.id] === "ok").l
 const warnCnt = STEPS.slice(0, totalChecks).filter(s => verdicts[s.id] === "warn").length;
 const failCnt = STEPS.slice(0, totalChecks).filter(s => verdicts[s.id] === "fail").length;
 const overall = failCnt > 0
-? "❌ Обнаружены критичные дефекты (" + failCnt + ") — стоит запросить замену экземпляра"
+? "Обнаружены критичные дефекты (" + failCnt + ") — стоит запросить замену экземпляра"
 : (warnCnt > 0
-? "⚠ Монитор в целом исправен, но есть нюансы (" + warnCnt + ") — проверьте настройки OSD/кабеля"
-: (okCnt > 0 ? "✅ Отличный экземпляр! Все отмеченные проверки (" + okCnt + "/" + totalChecks + ") пройдены чисто" : "Отметьте шаги кнопками «Норма / Нюанс / Брак» для расчёта итогового вердикта"));
+? "Монитор в целом исправен, но есть нюансы (" + warnCnt + ") — проверьте настройки OSD/кабеля"
+: (okCnt > 0 ? "Отличный экземпляр! Все отмеченные проверки (" + okCnt + "/" + totalChecks + ") пройдены чисто" : "Отметьте шаги кнопками «Норма / Нюанс / Брак» для расчёта итогового вердикта"));
 let rowsHtml = "";
 STEPS.slice(0, totalChecks).forEach(s => {
 const v = verdicts[s.id];
-const badge = v === "ok" ? '<span style="color:#6ccb5f;font-weight:700;">✅ Норма</span>'
-: (v === "warn" ? '<span style="color:#fce100;font-weight:700;">⚠ Нюанс</span>'
-: (v === "fail" ? '<span style="color:#ff99a4;font-weight:700;">❌ Брак</span>'
+const badge = v === "ok" ? '<span style="color:#6ccb5f;font-weight:700;">Норма</span>'
+: (v === "warn" ? '<span style="color:#fce100;font-weight:700;">Нюанс</span>'
+: (v === "fail" ? '<span style="color:#ff99a4;font-weight:700;">Брак</span>'
 : '<span style="color:#8a8a8a;">— Не отмечено</span>'));
 rowsHtml += '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:1px solid rgba(255,255,255,0.07);font-size:13px;">'
 + '<span>' + s.title + '</span><span>' + badge + '</span></div>';
 });
 summaryEl.innerHTML = '<div style="max-width:860px;margin:0 auto;">'
-+ '<h2 style="font-size:22px;font-weight:700;margin-bottom:6px;color:#fff;">📋 Итоговый протокол проверки монитора (14 шагов)</h2>'
++ '<h2 style="font-size:22px;font-weight:700;margin-bottom:6px;color:#fff;">Итоговый протокол проверки монитора (14 шагов)</h2>'
 + '<p style="font-size:13px;color:#b9b9b9;margin-bottom:16px;">Замеренная частота: <b style="color:#60cdff;">' + measuredHz + ' Гц</b> • Экран: <b>' + window.innerWidth + '×' + window.innerHeight + '</b> (DPR ' + (window.devicePixelRatio || 1) + '×)</p>'
 + '<div style="background:#2b2b2b;border:1px solid rgba(255,255,255,0.1);border-left:3px solid #60cdff;border-radius:8px;padding:14px 16px;margin-bottom:16px;font-size:14px;font-weight:600;color:#fff;">' + overall + '</div>'
 + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">'
-+ '  <button type="button" id="btnGuidedToneL" class="guided-pill">🔊 Левый канал (L)</button>'
-+ '  <button type="button" id="btnGuidedToneR" class="guided-pill">🔊 Правый канал (R)</button>'
-+ '  <button type="button" id="btnGuidedToneC" class="guided-pill">🔊 Оба канала (Стерео)</button>'
-+ '  <button type="button" id="btnGuidedCopyReport" class="guided-pill" style="background:#60cdff;border-color:#60cdff;color:#000;font-weight:700;">📋 Скопировать протокол</button>'
++ '  <button type="button" id="btnGuidedToneL" class="guided-pill">Левый канал (L)</button>'
++ '  <button type="button" id="btnGuidedToneR" class="guided-pill">Правый канал (R)</button>'
++ '  <button type="button" id="btnGuidedToneC" class="guided-pill">Оба канала (Стерео)</button>'
++ '  <button type="button" id="btnGuidedCopyReport" class="guided-pill" style="background:#60cdff;border-color:#60cdff;color:#000;font-weight:700;">Скопировать протокол</button>'
 + '</div>'
 + '<div style="background:#2b2b2b;border:1px solid rgba(255,255,255,0.08);border-radius:10px;overflow:hidden;">' + rowsHtml + '</div>'
 + '</div>';
@@ -1111,11 +1111,11 @@ const lines = [
 "Итог: " + overall, ""
 ];
 STEPS.slice(0, totalChecks).forEach(s => {
-const v = verdicts[s.id] === "ok" ? "✅ Норма" : (verdicts[s.id] === "warn" ? "⚠ Нюанс" : (verdicts[s.id] === "fail" ? "❌ Брак" : "—"));
+const v = verdicts[s.id] === "ok" ? "Норма" : (verdicts[s.id] === "warn" ? "Нюанс" : (verdicts[s.id] === "fail" ? "Брак" : "—"));
 lines.push(s.title + ": " + v);
 });
 try { if (navigator.clipboard) navigator.clipboard.writeText(lines.join("\n")); } catch (e) {}
-if (typeof showToast === "function") showToast("📋 Протокол проверки монитора скопирован!");
+if (typeof showToast === "function") showToast("Протокол проверки монитора скопирован!");
 };
 }
 function drawFrame(ts) {
@@ -1134,7 +1134,7 @@ measuredHz = Number(((fpsFrames * 1000) / (ts - fpsStart)).toFixed(1));
 fpsFrames = 0;
 fpsStart = ts;
 const hzEl = document.getElementById("lblGuidedLiveHz");
-if (hzEl) hzEl.textContent = "⚡ " + measuredHz + " Гц (" + (1000 / Math.max(1, measuredHz)).toFixed(2) + " мс)";
+if (hzEl) hzEl.textContent = "" + measuredHz + " Гц (" + (1000 / Math.max(1, measuredHz)).toFixed(2) + " мс)";
 }
 const step = STEPS[stepIdx];
 if (step.id === "audio_summary") {
@@ -1416,8 +1416,8 @@ document.getElementById("lblGuidedStepNum").textContent = "Шаг " + (stepIdx +
 document.getElementById("lblGuidedTitle").textContent = step.title;
 document.getElementById("barGuidedProgress").style.width = Math.round(((stepIdx + 1) / STEPS.length) * 100) + "%";
 document.getElementById("lblGuidedHint").innerHTML = '<span>' + step.check + '</span> '
-+ '<span style="color:#6ccb5f;margin-left:8px;"><b>✅ Норма:</b> ' + step.ok + '</span> '
-+ '<span style="color:#ff99a4;margin-left:8px;"><b>❌ Брак:</b> ' + step.bad + '</span>';
++ '<span style="color:#6ccb5f;margin-left:8px;"><b>Норма:</b> ' + step.ok + '</span> '
++ '<span style="color:#ff99a4;margin-left:8px;"><b>Брак:</b> ' + step.bad + '</span>';
 const subWrap = document.getElementById("divGuidedSubModes");
 subWrap.innerHTML = "";
 step.modes.forEach(m => {
@@ -1436,7 +1436,7 @@ const v = verdicts[step.id];
 document.getElementById("btnGuidedMarkOk").className = "guided-pill" + (v === "ok" ? " active-ok" : "");
 document.getElementById("btnGuidedMarkWarn").className = "guided-pill" + (v === "warn" ? " active-warn" : "");
 document.getElementById("btnGuidedMarkFail").className = "guided-pill" + (v === "fail" ? " active-fail" : "");
-document.getElementById("btnGuidedNext").textContent = stepIdx === STEPS.length - 1 ? "Готово ✓" : "Далее ▶";
+document.getElementById("btnGuidedNext").textContent = stepIdx === STEPS.length - 1 ? "Готово " : "Далее ";
 if (step.id === "audio_summary") {
 summaryEl.style.display = "block";
 renderSummary();
@@ -1562,7 +1562,7 @@ function copyTextWithFeedback(text, btn, defaultLabel) {
 const done = () => {
 if (!btn) return;
 const orig = defaultLabel || btn.textContent;
-btn.textContent = "✓ Ссылка скопирована";
+btn.textContent = "Ссылка скопирована";
 setTimeout(() => { btn.textContent = orig; }, 1800);
 };
 if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1638,12 +1638,12 @@ if (btnCmpLink) {
 btnCmpLink.addEventListener("click", () => {
 const ids = (typeof compareIds !== "undefined") ? Array.from(compareIds) : [];
 if (!ids.length) {
-copyTextWithFeedback(makeDeepUrl("tab=compare"), btnCmpLink, "🔗 Ссылка на сравнение");
+copyTextWithFeedback(makeDeepUrl("tab=compare"), btnCmpLink, "Ссылка на сравнение");
 return;
 }
 const h = "compare=" + ids.join(",");
 setHashSilent(h);
-copyTextWithFeedback(makeDeepUrl(h), btnCmpLink, "🔗 Ссылка на сравнение");
+copyTextWithFeedback(makeDeepUrl(h), btnCmpLink, "Ссылка на сравнение");
 });
 }
 if (typeof openModelModal === "function" && !window.__deepLinkModalHooked) {
@@ -1657,11 +1657,11 @@ const body = document.getElementById("mdlDetailBody") || document.getElementById
 if (body && !body.querySelector("#btnCopyModelDeepLink")) {
 const bar = document.createElement("div");
 bar.className = "flex flex-wrap items-center justify-end gap-2 mb-2";
-bar.innerHTML = `<button type="button" id="btnCopyModelDeepLink" class="px-2.5 py-1 rounded text-xs font-semibold transition" style="background:rgba(0,95,184,0.1);color:#005fb8;border:1px solid rgba(0,95,184,0.35);">🔗 Ссылка на эту модель (#model=${id})</button>`;
+bar.innerHTML = `<button type="button" id="btnCopyModelDeepLink" class="px-2.5 py-1 rounded text-xs font-semibold transition" style="background:rgba(0,95,184,0.1);color:#005fb8;border:1px solid rgba(0,95,184,0.35);">Ссылка на эту модель (#model=${id})</button>`;
 if (body.firstChild) body.insertBefore(bar, body.firstChild);
 else body.appendChild(bar);
 const b = bar.querySelector("#btnCopyModelDeepLink");
-if (b) b.addEventListener("click", () => copyTextWithFeedback(makeDeepUrl("model=" + id), b, `🔗 Ссылка на эту модель (#model=${id})`));
+if (b) b.addEventListener("click", () => copyTextWithFeedback(makeDeepUrl("model=" + id), b, `Ссылка на эту модель (#model=${id})`));
 }
 } catch (_) {}
 };
@@ -1688,9 +1688,9 @@ b.type = "button";
 b.id = "btnCopyGuidedTestLink";
 b.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition";
 b.style.cssText = "background:rgba(0,95,184,0.1);color:#005fb8;border:1px solid rgba(0,95,184,0.35);margin-left:8px;";
-b.textContent = "🔗 Ссылка на тест ПВЗ";
+b.textContent = "Ссылка на тест ПВЗ";
 b.title = "Скопировать прямую ссылку (#test=guided) для мгновенного запуска 14-шаговой проверки в ПВЗ";
-b.addEventListener("click", () => copyTextWithFeedback(makeDeepUrl("test=guided"), b, "🔗 Ссылка на тест ПВЗ"));
+b.addEventListener("click", () => copyTextWithFeedback(makeDeepUrl("test=guided"), b, "Ссылка на тест ПВЗ"));
 if (launchBtn.parentNode) launchBtn.parentNode.insertBefore(b, launchBtn.nextSibling);
 }
 let _vObserver = null;
@@ -1744,7 +1744,7 @@ requestAnimationFrame(flushNextCatalogChunk);
 }
 const sent = document.createElement("tr");
 sent.id = "trCatalogVirtualSentinel";
-sent.innerHTML = `<td colspan="12" class="text-center py-3 text-xs text-slate-500">⚡ Быстрый режим: показано 80 из ${rows.length} строк (прокрутите вниз для плавной подгрузки)</td>`;
+sent.innerHTML = `<td colspan="12" class="text-center py-3 text-xs text-slate-500">Быстрый режим: показано 80 из ${rows.length} строк (прокрутите вниз для плавной подгрузки)</td>`;
 sent.style.cursor = "pointer";
 sent.addEventListener("click", flushNextCatalogChunk);
 tbody.appendChild(sent);
@@ -1803,7 +1803,7 @@ const badgeColor = info.riskLevel === "low"
 const fmt = v => v > 0 ? v.toLocaleString("ru-RU") + " ₽" : "—";
 return `<div id="divPvzPriceRiskCard" class="my-2.5 p-3 rounded-lg border text-xs" style="border-color:rgba(128,128,128,0.22);background:rgba(128,128,128,0.04);">
 <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-<span class="font-bold">💰 Итоговая цена «на руки» и риски ПВЗ / гарантии</span>
+<span class="font-bold">Итоговая цена «на руки» и риски ПВЗ / гарантии</span>
 <span class="px-2 py-0.5 rounded font-semibold border" style="${badgeColor}">${info.riskTitle}</span>
 </div>
 <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
@@ -1824,8 +1824,8 @@ return `<div id="divPvzPriceRiskCard" class="my-2.5 p-3 rounded-lg border text-x
 <div class="font-bold text-sm">${fmt(info.retailRub)}</div>
 </div>
 </div>
-${info.deltaText ? `<div class="mb-1.5 font-medium">⚖️ Переплата розницы РФ vs «на руки»: <strong>${info.deltaText}</strong></div>` : ""}
-<div class="opacity-85 leading-relaxed">🛡️ ${info.riskDesc}</div>
+${info.deltaText ? `<div class="mb-1.5 font-medium">Переплата розницы РФ vs «на руки»: <strong>${info.deltaText}</strong></div>` : ""}
+<div class="opacity-85 leading-relaxed">${info.riskDesc}</div>
 </div>`;
 }
 if (typeof openModelModal === "function" && !window.__pvzRiskModalHooked) {
@@ -1866,7 +1866,7 @@ const analyzed = items.map(m => ({ m, info: analyzePriceAndPvzRisk(m) }));
 const priced = analyzed.filter(x => x.info.handRub > 0).sort((a, b) => a.info.handRub - b.info.handRub);
 const winner = priced.length ? priced[0] : null;
 const rowsHtml = analyzed.map(({ m, info }) => {
-const rfMark = info.rfRetailStores.length > 0 ? `✅ РФ (${info.rfRetailStores.length})` : "⚠️ Зарубеж/МП";
+const rfMark = info.rfRetailStores.length > 0 ? `РФ (${info.rfRetailStores.length})` : "Зарубеж/МП";
 const handStr = info.handRub > 0 ? info.handRub.toLocaleString("ru-RU") + " ₽" : "—";
 const dutyStr = info.dutyRub > 0 ? ` (вкл. пошлину ${info.dutyRub.toLocaleString("ru-RU")} ₽)` : "";
 return `<div class="p-2 rounded border" style="border-color:rgba(128,128,128,0.18);">
@@ -1879,7 +1879,7 @@ summaryEl.id = "divComparePvzSummary";
 summaryEl.className = "mb-3 p-3 rounded-lg border text-xs";
 summaryEl.style.cssText = "border-color:rgba(128,128,128,0.22);background:rgba(128,128,128,0.04);";
 summaryEl.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-<span class="font-bold">⚖️ Сводка «На руки» + гарантия РФ / риски ПВЗ</span>
+<span class="font-bold">Сводка «На руки» + гарантия РФ / риски ПВЗ</span>
 ${winner ? `<span class="font-semibold" style="color:#005fb8;">Выгоднее по цене «на руки»: ${winner.m.model} (${winner.info.handRub.toLocaleString("ru-RU")} ₽)</span>` : ""}
 </div>
 <div class="grid grid-cols-1 md:grid-cols-${Math.min(4, items.length)} gap-2">${rowsHtml}</div>`;
@@ -1926,7 +1926,7 @@ const polyline = coords.length > 1
 const dots = coords.map((c, i) => `<circle cx="${c[0]}" cy="${c[1]}" r="${i === coords.length - 1 ? 3.5 : 2.5}" fill="${i === coords.length - 1 ? "#005fb8" : strokeCol}" />`).join("");
 return `<div id="divPriceHistorySparkline" class="my-2 p-2.5 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-3" style="border-color:rgba(128,128,128,0.22);background:rgba(128,128,128,0.03);">
 <div>
-<div class="font-bold">📈 История цены (${series.length} ${series.length === 1 ? "снимок" : "точек"})</div>
+<div class="font-bold">История цены (${series.length} ${series.length === 1 ? "снимок" : "точек"})</div>
 <div class="opacity-80 mt-0.5">Мин: <strong>${minV.toLocaleString("ru-RU")} ₽</strong> • Текущая: <strong>${last.v.toLocaleString("ru-RU")} ₽</strong> • ${trendTxt}</div>
 </div>
 <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="flex-shrink:0;" aria-label="График цены">${polyline}${dots}</svg>
@@ -2046,8 +2046,8 @@ const url = (location.origin && location.origin !== "null" ? location.origin : "
 if (navigator.clipboard && navigator.clipboard.writeText) {
 navigator.clipboard.writeText(url).catch(() => {});
 }
-btnPvzCopy.textContent = "✓ Скопировано";
-setTimeout(() => { btnPvzCopy.textContent = "🔗 Ссылка на Режим ПВЗ"; }, 1600);
+btnPvzCopy.textContent = "Скопировано";
+setTimeout(() => { btnPvzCopy.textContent = "Ссылка на Режим ПВЗ"; }, 1600);
 });
 function injectPvzHeaderButton() {
 if (document.getElementById("btnHeaderPvzMode")) return;
@@ -2058,7 +2058,7 @@ btn.type = "button";
 btn.id = "btnHeaderPvzMode";
 btn.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold transition";
 btn.style.cssText = "background:rgba(0,95,184,0.12);color:#005fb8;border:1px solid rgba(0,95,184,0.35);";
-btn.textContent = "📱 Режим ПВЗ";
+btn.textContent = "Режим ПВЗ";
 btn.title = "Автономный экран приёмки монитора в ПВЗ: чек-лист, сервисное меню и 14-шаговый тест";
 btn.addEventListener("click", openPvzExpressMode);
 anchor.parentNode.insertBefore(btn, anchor);
@@ -2521,43 +2521,43 @@ html.dark .qspec-pill.gl { background: rgba(245,158,11,.18); border-color: rgba(
 </style>
 </head><body>
 <div class="noprint" style="margin-bottom:10px;text-align:right;">
-<button onclick="window.print()" style="padding:6px 14px;background:#005fb8;color:#fff;border:none;border-radius:5px;cursor:pointer;font-weight:600;">🖨️ Печать / Сохранить в PDF</button>
+<button onclick="window.print()" style="padding:6px 14px;background:#005fb8;color:#fff;border:none;border-radius:5px;cursor:pointer;font-weight:600;">Печать / Сохранить в PDF</button>
 </div>
 <h1>Шпаргалка приёмки в ПВЗ: ${escHtml(m.model)}</h1>
 <div class="sub">Бренд: ${escHtml(m.brand_canonical || m.brand)} • Тир: ${escHtml(m.tier)} • ${escHtml(m.diag)}″ ${escHtml(m.res)} • ${escHtml(m.max_hz)} Гц • Год: ${escHtml(m.year)}</div>
 <div class="grid">
 <div class="box">
-<h2>🎯 Ожидаемое железо и матрица</h2>
+<h2>Ожидаемое железо и матрица</h2>
 <div><strong>Матрица:</strong> ${escHtml(m.pmodel || "Не указана")}</div>
 <div><strong>Тип / Покрытие:</strong> ${escHtml(m.ptype || "—")} / ${escHtml(m.coat || "—")}</div>
 <div><strong>OEM-сборщик:</strong> ${escHtml(m.oem || "—")}</div>
 <div><strong>Отклик / Контраст / HDR:</strong> ${escHtml(m.gtg80 || "—")} мс / ${escHtml(m.cr || "—")}:1 / ${escHtml(m.hdr || "—")} нит</div>
 </div>
 <div class="box">
-<h2>💰 Ориентир цен и магазины</h2>
+<h2>Ориентир цен и магазины</h2>
 <div><strong>Цена «на руки»:</strong> ${m.hand ? Number(m.hand).toLocaleString("ru-RU") + " ₽" : "—"}</div>
 <div><strong>Розница РФ:</strong> ${m.price_retail_rf ? Number(m.price_retail_rf).toLocaleString("ru-RU") + " ₽" : "—"}</div>
 ${stores ? `<ul>${stores}</ul>` : "<div>Прямые карточки магазинов РФ не привязаны</div>"}
 </div>
 </div>
 <div class="box ${flags.length ? "warn" : ""}" style="margin-bottom:10px;">
-<h2>${flags.length ? "⚠️ Внимание: известные ревизии / «лотерея панелей»" : "✅ Проверка по базе «Красных флагов»"}</h2>
+<h2>${flags.length ? "Внимание: известные ревизии / «лотерея панелей»" : "Проверка по базе «Красных флагов»"}</h2>
 <div>${flags.length ? flags.map(escHtml).join("<br/>") : "По данной модели критических записей о скрытой подмене матриц в базе не зафиксировано — всё равно сверьте код панели в сервисном меню."}</div>
 </div>
 <div class="box" style="margin-bottom:10px;">
-<h2>🛠️ Сервисное меню (${escHtml(m.brand_canonical || m.brand)}) — часы наработки и код панели</h2>
+<h2>Сервисное меню (${escHtml(m.brand_canonical || m.brand)}) — часы наработки и код панели</h2>
 <div>${escHtml(srvCombo)}</div>
 </div>
 <div class="box">
-<h2>📋 Чек-лист осмотра монитора в ПВЗ</h2>
+<h2>Чек-лист осмотра монитора в ПВЗ</h2>
 <ul class="chk">
-<li>☐ 1. Коробка без пробоин, заводские пломбы не вскрыты (видео распаковки).</li>
-<li>☐ 2. Серийный номер (S/N) на коробке совпадает с наклейкой на корпусе.</li>
-<li>☐ 3. Комплект: кабели DP/HDMI, блок питания, подставка, винты VESA.</li>
-<li>☐ 4. Экран под фонариком: нет царапин, сколов и отслоения плёнки.</li>
-<li>☐ 5. Заливки (чёрный, белый, R/G/B, 5% серый): нет битых пикселей и полос.</li>
-<li>☐ 6. Равномерность: допустимый IPS Glow / отсутствие жёстких жёлтых засветов.</li>
-<li>☐ 7. Сервисное меню: часы наработки близки к 0 ч, матрица соответствует ожидаемой.</li>
+<li>1. Коробка без пробоин, заводские пломбы не вскрыты (видео распаковки).</li>
+<li>2. Серийный номер (S/N) на коробке совпадает с наклейкой на корпусе.</li>
+<li>3. Комплект: кабели DP/HDMI, блок питания, подставка, винты VESA.</li>
+<li>4. Экран под фонариком: нет царапин, сколов и отслоения плёнки.</li>
+<li>5. Заливки (чёрный, белый, R/G/B, 5% серый): нет битых пикселей и полос.</li>
+<li>6. Равномерность: допустимый IPS Glow / отсутствие жёстких жёлтых засветов.</li>
+<li>7. Сервисное меню: часы наработки близки к 0 ч, матрица соответствует ожидаемой.</li>
 </ul>
 </div>
 <div class="foot">
@@ -2588,7 +2588,7 @@ printBtn.type = "button";
 printBtn.id = "btnPrintPvzSheet";
 printBtn.className = "px-2.5 py-1 rounded text-xs font-semibold transition";
 printBtn.style.cssText = "background:rgba(128,128,128,0.1);border:1px solid rgba(128,128,128,0.3);";
-printBtn.textContent = "🖨️ Шпаргалка ПВЗ (Печать / PDF)";
+printBtn.textContent = "Шпаргалка ПВЗ (Печать / PDF)";
 printBtn.title = "Открыть печатную одностраничную шпаргалку приёмки для этой модели";
 printBtn.addEventListener("click", () => openPrintablePvzSheet(m));
 if (linkBtn && linkBtn.parentNode) {
@@ -2658,7 +2658,7 @@ const hdrLine = (hdr.max_nits != null)
 ? `Win 11 HDR Calibration: Min <strong>${hdr.min_nits ?? 0}</strong> • Max <strong>${hdr.max_nits}</strong> • Full-Frame <strong>${hdr.max_full_nits ?? hdr.max_nits} нит</strong>`
 : "";
 return `<div id="divIccCalibCard" class="my-2 p-2.5 rounded-lg border text-xs space-y-1" style="border-color:rgba(128,128,128,0.22);background:rgba(128,128,128,0.03);">
-<div class="font-bold">🎨 Калибровка OSD / ICC / Windows 11 HDR (${p.panel_cell})</div>
+<div class="font-bold">Калибровка OSD / ICC / Windows 11 HDR (${p.panel_cell})</div>
 <div><strong>Overdrive:</strong> ${p.recommended_overdrive || "—"}</div>
 <div><strong>Пресет OSD:</strong> ${p.osd_preset || "—"}</div>
 <div><strong>sRGB / ACM:</strong> ${p.srgb_clamp_tip || "—"}</div>
@@ -2745,8 +2745,8 @@ a.download = "monitor_db_backup_" + new Date().toISOString().slice(0, 10) + ".js
 document.body.appendChild(a);
 a.click();
 a.remove();
-btnExp.textContent = "✓ Бэкап сохранён";
-setTimeout(() => { btnExp.textContent = "💾 Экспорт бэкапа (.json)"; }, 1800);
+btnExp.textContent = "Бэкап сохранён";
+setTimeout(() => { btnExp.textContent = "Экспорт бэкапа (.json)"; }, 1800);
 });
 }
 const inpImp = document.getElementById("inpImportUnifiedBackup");
@@ -2820,7 +2820,7 @@ function buildDistanceWidgetHtml(m, distCm) {
 const mt = calcEyeMetrics(m.diag, m.res, distCm);
 return `<div id="divEyeDistanceWidget" class="my-2 p-2.5 rounded-lg border text-xs space-y-2" style="border-color:rgba(128,128,128,0.22);background:rgba(128,128,128,0.03);">
 <div class="flex flex-wrap items-center justify-between gap-2">
-<span class="font-bold">📏 Расстояние до глаз, PPI и масштаб Windows</span>
+<span class="font-bold">Расстояние до глаз, PPI и масштаб Windows</span>
 <span id="lblEyeVerdict" class="px-2 py-0.5 rounded font-semibold border" style="${mt.badgeStyle}">${mt.verdict}</span>
 </div>
 <div class="flex flex-wrap items-center gap-3">
@@ -2934,7 +2934,7 @@ if (!m || !body || body.querySelector("#divCableBwCard")) return;
 const wrap = document.createElement("div");
 wrap.innerHTML = `<div id="divCableBwCard" class="my-2 p-2.5 rounded-lg border text-xs space-y-1.5" style="border-color:rgba(128,128,128,0.22);background:rgba(128,128,128,0.03);">
 <div class="flex flex-wrap items-center justify-between gap-2">
-<span class="font-bold">🔌 Пропускная способность кабеля (DP / HDMI / DSC)</span>
+<span class="font-bold">Пропускная способность кабеля (DP / HDMI / DSC)</span>
 <div class="inline-flex rounded border overflow-hidden text-[11px]" style="border-color:rgba(128,128,128,0.3);">
 <button type="button" data-bw-bpc="8" class="px-2 py-0.5 font-semibold">8-бит</button>
 <button type="button" data-bw-bpc="10" class="px-2 py-0.5 font-semibold" style="background:rgba(0,95,184,0.16);color:#005fb8;">10-бит (HDR)</button>
@@ -2989,7 +2989,7 @@ lbl.title = dropCount > 0
 ? "Показать модели, которые подешевели относительно прошлых снимков истории цен"
 : "Показать модели с отслеживаемой историей цен РФ (по мере накопления снимков покажет скидки)";
 lbl.innerHTML = `<input type="checkbox" id="chkCatPriceHistory" class="w-3.5 h-3.5" style="accent-color:#005fb8;" />` +
-`<span>📉 ${dropCount > 0 ? `Снижение цены (${dropCount})` : `История цен РФ (${histCount})`}</span>`;
+`<span>${dropCount > 0 ? `Снижение цены (${dropCount})` : `История цен РФ (${histCount})`}</span>`;
 host.appendChild(lbl);
 const chk = lbl.querySelector("#chkCatPriceHistory");
 if (chk && typeof renderCatalog === "function") {
@@ -3050,7 +3050,7 @@ group.id = "dtlModalToolsGroup";
 const lite = (typeof isLiteMode !== "undefined" && isLiteMode) || document.body.classList.contains("lite-mode");
 group.open = false;
 const sum = document.createElement("summary");
-sum.innerHTML = `<span>🛠️ Инженерные инструменты (${found.length}): совместимость PS5/Mac/GPU, история цен, ICC/HDR, PPI и кабель</span><span class="opacity-70 text-[11px]">${lite ? "Упрощённый режим — нажмите, чтобы раскрыть ▾" : "Раскрыть ▾"}</span>`;
+sum.innerHTML = `<span>Инженерные инструменты (${found.length}): совместимость PS5/Mac/GPU, история цен, ICC/HDR, PPI и кабель</span><span class="opacity-70 text-[11px]">${lite ? "Упрощённый режим — нажмите, чтобы раскрыть " : "Раскрыть "}</span>`;
 group.appendChild(sum);
 const riskCard = body.querySelector("#divPvzPriceRiskCard");
 if (riskCard && riskCard.nextSibling) body.insertBefore(group, riskCard.nextSibling);
@@ -3187,22 +3187,22 @@ const wrap = document.createElement("div");
 wrap.id = "divCompatMatrixCard";
 wrap.className = "rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-3 mt-2";
 wrap.innerHTML = `
-<div class="text-xs font-bold text-slate-900 dark:text-slate-100">🎮 Совместимость с консолями, ноутбуком и видеокартами</div>
+<div class="text-xs font-bold text-slate-900 dark:text-slate-100">Совместимость с консолями, ноутбуком и видеокартами</div>
 <div class="compat-grid">
 <div class="compat-item">
-<div class="compat-item-title"><span>🎮 PS5 / Xbox Series X</span><span class="compat-pill ${consPill}">${consBadge}</span></div>
+<div class="compat-item-title"><span>PS5 / Xbox Series X</span><span class="compat-pill ${consPill}">${consBadge}</span></div>
 <div class="text-slate-600 dark:text-slate-300">${consDesc}</div>
 </div>
 <div class="compat-item">
-<div class="compat-item-title"><span>💻 MacBook / Ноутбук</span><span class="compat-pill ${macPill}">${macBadge}</span></div>
+<div class="compat-item-title"><span>MacBook / Ноутбук</span><span class="compat-pill ${macPill}">${macBadge}</span></div>
 <div class="text-slate-600 dark:text-slate-300">${macDesc}</div>
 </div>
 <div class="compat-item">
-<div class="compat-item-title"><span>🖥️ Видеокарта ПК (GPU)</span><span class="compat-pill ${gpuPill}">${gpuBadge}</span></div>
+<div class="compat-item-title"><span>Видеокарта ПК (GPU)</span><span class="compat-pill ${gpuPill}">${gpuBadge}</span></div>
 <div class="text-slate-600 dark:text-slate-300">${gpuDesc}</div>
 </div>
 <div class="compat-item">
-<div class="compat-item-title"><span>⌨️ 2 ПК / KVM-переключатель</span><span class="compat-pill ${kvmPill}">${kvmBadge}</span></div>
+<div class="compat-item-title"><span>⌨2 ПК / KVM-переключатель</span><span class="compat-pill ${kvmPill}">${kvmBadge}</span></div>
 <div class="text-slate-600 dark:text-slate-300">${kvmDesc}</div>
 </div>
 </div>
@@ -3314,13 +3314,13 @@ const wrap = document.createElement("div");
 wrap.id = "divSimilarModelsCard";
 wrap.className = "rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-3 my-2";
 wrap.innerHTML = `
-<div class="text-xs font-bold text-slate-900 dark:text-slate-100">💡 Похожие аналоги (дешевле или с гарантией РФ)</div>
+<div class="text-xs font-bold text-slate-900 dark:text-slate-100">Похожие аналоги (дешевле или с гарантией РФ)</div>
 <div class="sim-alt-grid">
 ${alts.map(a => {
 const save = (p0 > 0 && a.hand > 0 && a.hand < p0) ? (p0 - a.hand) : 0;
 const badge = save >= 1000
 ? `<span class="compat-pill ok">−${save.toLocaleString("ru-RU")} ₽</span>`
-: (a.is_ru ? `<span class="compat-pill ok">🏠 Розница РФ</span>` : `<span class="compat-pill no">Тир ${String(a.tier||"").slice(0,1)}</span>`);
+: (a.is_ru ? `<span class="compat-pill ok">Розница РФ</span>` : `<span class="compat-pill no">Тир ${String(a.tier||"").slice(0,1)}</span>`);
 const priceStr = a.hand > 0 ? `${Number(a.hand).toLocaleString("ru-RU")} ₽` : "цена уточн.";
 return `
 <div class="sim-alt-card">
@@ -3333,7 +3333,7 @@ ${badge}
 </div>
 <div class="sim-alt-actions">
 <span class="text-xs font-extrabold text-slate-900 dark:text-white">${priceStr}</span>
-<button type="button" class="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 sim-cmp-btn" data-sim-cmp="${a.id}" title="Сравнить с текущей моделью">⚖️ Сравнить</button>
+<button type="button" class="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 sim-cmp-btn" data-sim-cmp="${a.id}" title="Сравнить с текущей моделью">Сравнить</button>
 </div>
 </div>`;
 }).join("")}
@@ -3373,14 +3373,14 @@ const bestP = priced.reduce((a, b) => (a.hand <= b.hand ? a : b));
 const worstP = priced.reduce((a, b) => (a.hand >= b.hand ? a : b));
 if (bestP.hand < worstP.hand) {
 scores.set(bestP.id, scores.get(bestP.id) + 1);
-winners.push(`💰 <strong>Цена:</strong> ${bestP.model} (${Number(bestP.hand).toLocaleString("ru-RU")} ₽)`);
+winners.push(`<strong>Цена:</strong> ${bestP.model} (${Number(bestP.hand).toLocaleString("ru-RU")} ₽)`);
 }
 }
 const bestHz = items.reduce((a, b) => (Number(a.max_hz||0) >= Number(b.max_hz||0) ? a : b));
 const minHz = Math.min(...items.map(x => Number(x.max_hz||0)));
 if (Number(bestHz.max_hz||0) > minHz) {
 scores.set(bestHz.id, scores.get(bestHz.id) + 1);
-winners.push(`⚡ <strong>Частота:</strong> ${bestHz.model} (${bestHz.max_hz} Гц)`);
+winners.push(`<strong>Частота:</strong> ${bestHz.model} (${bestHz.max_hz} Гц)`);
 }
 const gtgs = items.map(x => ({ x, v: parseNumFirst(x.gtg80) })).filter(o => o.v > 0);
 if (gtgs.length >= 2) {
@@ -3388,7 +3388,7 @@ const bestG = gtgs.reduce((a, b) => (a.v <= b.v ? a : b));
 const worstG = gtgs.reduce((a, b) => (a.v >= b.v ? a : b));
 if (bestG.v < worstG.v) {
 scores.set(bestG.x.id, scores.get(bestG.x.id) + 1);
-winners.push(`🎯 <strong>Отклик GtG:</strong> ${bestG.x.model} (${bestG.v} мс)`);
+winners.push(`<strong>Отклик GtG:</strong> ${bestG.x.model} (${bestG.v} мс)`);
 }
 }
 const crs = items.map(x => {
@@ -3400,7 +3400,7 @@ const bestC = crs.reduce((a, b) => (a.v >= b.v ? a : b));
 const worstC = crs.reduce((a, b) => (a.v <= b.v ? a : b));
 if (bestC.v > worstC.v) {
 scores.set(bestC.x.id, scores.get(bestC.x.id) + 1);
-winners.push(`🌗 <strong>Контраст:</strong> ${bestC.x.model} (${bestC.isO ? "∞:1 OLED" : bestC.v + ":1"})`);
+winners.push(`<strong>Контраст:</strong> ${bestC.x.model} (${bestC.isO ? "∞:1 OLED" : bestC.v + ":1"})`);
 }
 }
 const hdrs = items.map(x => ({ x, v: parseNumFirst(x.hdr) })).filter(o => o.v >= 200);
@@ -3409,7 +3409,7 @@ const bestH = hdrs.reduce((a, b) => (a.v >= b.v ? a : b));
 const worstH = hdrs.reduce((a, b) => (a.v <= b.v ? a : b));
 if (bestH.v > worstH.v) {
 scores.set(bestH.x.id, scores.get(bestH.x.id) + 1);
-winners.push(`☀️ <strong>Пик HDR:</strong> ${bestH.x.model} (${bestH.v} нит)`);
+winners.push(`<strong>Пик HDR:</strong> ${bestH.x.model} (${bestH.v} нит)`);
 }
 }
 if (!winners.length) return "";
@@ -3418,7 +3418,7 @@ const topScore = scores.get(sortedLeaders[0].id) || 0;
 const leaders = sortedLeaders.filter(x => (scores.get(x.id) || 0) === topScore).map(x => x.model).join(" / ");
 return `
 <div id="divCompareVerdict" class="cmp-verdict-box text-xs">
-<div class="font-bold">🏆 Инженерный вердикт сравнения — лидер по метрикам: <span class="underline">${leaders}</span> (${topScore} из ${winners.length})</div>
+<div class="font-bold">Инженерный вердикт сравнения — лидер по метрикам: <span class="underline">${leaders}</span> (${topScore} из ${winners.length})</div>
 <div class="cmp-verdict-chips">${winners.map(w => `<span class="cmp-verdict-chip">${w}</span>`).join("")}</div>
 </div>
 `;
@@ -3600,8 +3600,8 @@ wrap.id = "divPersonalWatchBox";
 wrap.className = "rounded-xl border border-amber-200 dark:border-amber-700/50 bg-amber-50/70 dark:bg-amber-950/25 p-3 my-2 text-xs";
 wrap.innerHTML = `
 <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-<span class="font-bold text-slate-900 dark:text-amber-100">⭐ Личный список покупок (целевая цена и заметка)</span>
-<span id="lblWatchBudgetStatus" class="compat-pill ${inBudget ? "ok" : "no"}">${inBudget ? "🎯 В вашем бюджете!" : (cur.target > 0 ? "⏳ Ждём снижения" : "Не задано")}</span>
+<span class="font-bold text-slate-900 dark:text-amber-100">Личный список покупок (целевая цена и заметка)</span>
+<span id="lblWatchBudgetStatus" class="compat-pill ${inBudget ? "ok" : "no"}">${inBudget ? "В вашем бюджете!" : (cur.target > 0 ? "Ждём снижения" : "Не задано")}</span>
 </div>
 <div class="flex flex-wrap items-center gap-2">
 <input type="number" id="inpWatchTarget" value="${cur.target || ""}" placeholder="Желаемая цена ₽" min="0" step="500" class="border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1 bg-white dark:bg-slate-900 text-slate-900 dark:text-white w-36 font-semibold" />
@@ -3617,7 +3617,7 @@ const stEl = wrap.querySelector("#lblWatchBudgetStatus");
 if (stEl) {
 const hit = saved && saved.target > 0 && hand > 0 && hand <= saved.target;
 stEl.className = "compat-pill " + (hit ? "ok" : "no");
-stEl.textContent = hit ? "🎯 В вашем бюджете!" : (saved && saved.target > 0 ? "⏳ Ждём снижения" : "Сохранено");
+stEl.textContent = hit ? "В вашем бюджете!" : (saved && saved.target > 0 ? "Ждём снижения" : "Сохранено");
 }
 if (typeof showToast === "function") showToast(saved ? "Сохранено в личном списке покупок (Избранное)" : "Заметка очищена");
 });
@@ -3645,17 +3645,17 @@ return { m, target, note: info.note || "", inBudget };
 if (cntEl) cntEl.textContent = String(entries.length);
 const visible = onlyHit ? entries.filter(e => e.inBudget) : entries;
 if (!visible.length) {
-box.innerHTML = `<div class="col-span-full text-[11px] opacity-75 py-1">${entries.length ? "Пока ни одна из сохранённых моделей не опустилась до заданной целевой цены." : "Список пока пуст — откройте любую модель и укажите целевую цену или заметку в блоке «⭐ Личный список покупок»."}</div>`;
+box.innerHTML = `<div class="col-span-full text-[11px] opacity-75 py-1">${entries.length ? "Пока ни одна из сохранённых моделей не опустилась до заданной целевой цены." : "Список пока пуст — откройте любую модель и укажите целевую цену или заметку в блоке «Личный список покупок»."}</div>`;
 return;
 }
 box.innerHTML = visible.map(e => `
 <button type="button" class="drop-chip" data-wl-id="${e.m.id}">
 <div class="flex items-center justify-between gap-1">
 <span class="font-bold text-slate-900 dark:text-white truncate">${e.m.model}</span>
-<span class="compat-pill ${e.inBudget ? "ok" : "no"}">${e.inBudget ? "🎯 В бюджете" : (e.target > 0 ? "⏳ Ждём" : "📝 Заметка")}</span>
+<span class="compat-pill ${e.inBudget ? "ok" : "no"}">${e.inBudget ? "В бюджете" : (e.target > 0 ? "Ждём" : "Заметка")}</span>
 </div>
 <div class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">Сейчас: <strong>${e.m.hand > 0 ? Number(e.m.hand).toLocaleString("ru-RU") + " ₽" : "—"}</strong>${e.target > 0 ? " • Цель: " + e.target.toLocaleString("ru-RU") + " ₽" : ""}</div>
-${e.note ? `<div class="text-[10.5px] opacity-80 truncate mt-0.5">📝 ${e.note}</div>` : ""}
+${e.note ? `<div class="text-[10.5px] opacity-80 truncate mt-0.5">${e.note}</div>` : ""}
 </button>
 `).join("");
 box.querySelectorAll("[data-wl-id]").forEach(btn => {
@@ -3697,14 +3697,14 @@ if (!m) return "";
 const price = Number(m.hand || 0) > 0 ? `${Number(m.hand).toLocaleString("ru-RU")} ₽ (на руки)` : "цена уточняется";
 const url = `https://tapocket.github.io/monitor_full_database/#model=${m.id}`;
 const lines = [
-`🖥️ **${m.model}** (Тир ${String(m.tier || "").slice(0, 1)})`,
+`**${m.model}** (Тир ${String(m.tier || "").slice(0, 1)})`,
 `• Экран: ${m.diag}″ ${m.res} • ${m.hz || m.max_hz} Гц`,
 `• Матрица: ${m.ptype}${m.coat ? " | Покрытие: " + m.coat : ""}`,
 `• Контраст / HDR: ${m.cr || "—"} | ${m.hdr || "—"}`,
 `• Цена: ${price}`,
-`🔗 Карточка в базе: ${url}`
+`Карточка в базе: ${url}`
 ];
-if (m.rev_url) lines.push(`🎬 Обзор: ${m.rev_url}`);
+if (m.rev_url) lines.push(`Обзор: ${m.rev_url}`);
 return lines.join("\n");
 }
 window.buildModelShareMarkdown = buildModelShareMarkdown;
@@ -3716,7 +3716,7 @@ const btn = document.createElement("button");
 btn.type = "button";
 btn.id = "btnCopyModelForumCard";
 btn.className = "px-2.5 py-1 rounded-lg border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-200 font-bold text-xs hover:bg-indigo-100 transition";
-btn.textContent = "📋 Для чата / форума";
+btn.textContent = "Для чата / форума";
 btn.title = "Скопировать готовую мини-карточку монитора для Telegram, Discord, 4PDA или форума";
 btn.addEventListener("click", () => {
 const txt = buildModelShareMarkdown(m);
@@ -3736,7 +3736,7 @@ const issueTitle = encodeURIComponent(`[Правка] ${m.model} (#${m.id})`);
 const issueModel = encodeURIComponent(`${m.model} (#${m.id})`);
 repA.href = `https://github.com/tapocket/monitor_full_database/issues/new?template=fix-error.yml&title=${issueTitle}&model=${issueModel}`;
 repA.className = "px-2.5 py-1 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 font-bold text-xs hover:bg-amber-100 transition inline-flex items-center";
-repA.textContent = "⚠️ Сообщить об ошибке";
+repA.textContent = "Сообщить об ошибке";
 repA.title = "Открыть предзаполненную форму GitHub Issue для этой модели";
 if (printBtn && printBtn.parentNode) {
 printBtn.parentNode.appendChild(btn);
@@ -3808,7 +3808,7 @@ var dark = ev.newValue === 'dark';
 document.body.classList.toggle('dark', dark);
 var ico = document.getElementById('lblThemeIcon');
 var txt = document.getElementById('lblThemeText');
-if(ico) ico.textContent = dark ? '☀️' : '🌙';
+if(ico) ico.textContent = dark ? '' : '';
 if(txt) txt.textContent = dark ? 'Светлая' : 'Тёмная';
 }
 });
@@ -3849,7 +3849,7 @@ if (t.id === "btnToggleCompareDiffOnly") {
 var on = t.getAttribute("data-diff-on") === "1";
 on = !on;
 t.setAttribute("data-diff-on", on ? "1" : "0");
-t.textContent = on ? "✅ Все строки" : "🔍 Только отличия";
+t.textContent = on ? "Все строки" : "Только отличия";
 var tbl = box ? box.querySelector("table") : null;
 if (!tbl) return;
 Array.from(tbl.querySelectorAll("tbody tr")).forEach(function(tr){
@@ -3868,8 +3868,52 @@ var cells = Array.from(tr.querySelectorAll("td")).map(function(td){ return (td.t
 if (cells.length > 1) lines.push("• " + cells[0] + ": " + cells.slice(1).join(" | "));
 });
 try { if (navigator.clipboard) navigator.clipboard.writeText(lines.join("\n")); } catch(e) {}
-if (typeof showToast === "function") showToast("📋 Сравнение скопировано для чата!");
+if (typeof showToast === "function") showToast("Сравнение скопировано для чата!");
 }
 });
 })();
 (function(){if(typeof window!=="undefined"&&window.addEventListener){window.addEventListener("storage",function(ev){if(ev&&ev.key==="mon_db_theme"){var isDark=ev.newValue==="dark";if(document&&document.body)document.body.classList.toggle("dark",isDark);var mt=document.querySelector&&document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",isDark?"#202020":"#f3f3f3");}});}})();
+/* WINUI3_W102_PRINT_AND_ICONS */
+(function initWinui3PrintAndEmptyIcons() {
+if (typeof window === "undefined" || typeof document === "undefined") return;
+window.addEventListener("beforeprint", function () {
+var mdl = document.getElementById("mdlDetail");
+if (mdl && !mdl.classList.contains("hidden")) {
+document.body.classList.add("printing-modal-card");
+}
+});
+window.addEventListener("afterprint", function () {
+document.body.classList.remove("printing-modal-card");
+});
+var emptySvg = '<svg class="winui-mini-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
+var starSvg = '<svg class="winui-mini-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+document.querySelectorAll("#tab-market h2, #tab-market h3").forEach(function (el) {
+if (!el.querySelector("svg")) el.insertAdjacentHTML("afterbegin", starSvg);
+});
+window.__WINUI3_EMPTY_ICO = emptySvg;
+})();
+/* WINUI3_W103_MODAL_ESC_FOCUS */
+(function initWinui3ModalEscFocus() {
+if (typeof window === "undefined" || typeof document === "undefined") return;
+var modalIds = ["mdlDetail","mdlCommandPalette","mdlPvzCard","mdlShareSelection","mdlManageDb","mdlLivePrices","mdlPwaGuide","mdlQuickNav","mdlSecPassport"];
+var lastTrigger = null;
+document.addEventListener("click", function (ev) {
+var t = ev.target && ev.target.closest ? ev.target.closest("button, a, [role='button']") : null;
+if (t && !t.closest("#mdlDetail, #mdlCommandPalette, #mdlPvzCard, #mdlShareSelection, #mdlManageDb")) {
+lastTrigger = t;
+}
+}, true);
+document.addEventListener("keydown", function (ev) {
+if (ev.key !== "Escape") return;
+for (var i = 0; i < modalIds.length; i++) {
+var m = document.getElementById(modalIds[i]);
+if (m && !m.classList.contains("hidden")) {
+m.classList.add("hidden");
+if (lastTrigger && typeof lastTrigger.focus === "function") {
+try { lastTrigger.focus(); } catch (e) {}
+}
+break;
+}
+}
+});
+})();
