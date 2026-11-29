@@ -1051,7 +1051,13 @@ def build_html(master: dict, template_html: str, out_html: str) -> None:
         payload_js_path = os.path.join(data_dir, "db_payload.js")
         with open(payload_js_path, "w", encoding="utf-8") as fp_js:
             fp_js.write("window.__DB_PAYLOAD=" + payload_rhs + ";\n")
-        split_html = html[:p_start] + "  const _P = window.__DB_PAYLOAD;" + html[p_end:]
+        _boot_guard_js = (
+            "\n  if (!_P || !_P.k) {"
+            " var _tbErr = document.getElementById(\"tblCatalogBody\");"
+            " if (_tbErr) _tbErr.innerHTML = '<tr><td colspan=\"9\" class=\"p-6 text-center text-sm\"><div class=\"font-semibold mb-2\">Не удалось загрузить базу мониторов (устаревший кэш браузера или неполная загрузка data/db_payload.js).</div><button type=\"button\" onclick=\"location.reload(true)\" class=\"winui-store-btn px-4 py-2 rounded-lg font-semibold\">Перезагрузить страницу</button></td></tr>';"
+            " return; }"
+        )
+        split_html = html[:p_start] + "  const _P = window.__DB_PAYLOAD;" + _boot_guard_js + html[p_end:]
         sc_pos = split_html.rfind("<script>", 0, p_start)
         sc_end = split_html.find("</script>", sc_pos) if sc_pos != -1 else -1
         if sc_pos != -1 and sc_end != -1:
@@ -1086,7 +1092,12 @@ def build_html(master: dict, template_html: str, out_html: str) -> None:
                 split_html[:sc_pos],
                 flags=re.I,
             )
-            split_html = split_prefix + tags + split_html[sc_end + len("</script>"):]
+            split_tail = split_html[sc_end + len("</script>"):]
+            body_close_idx = split_tail.rfind("</body>")
+            if body_close_idx != -1:
+                split_html = split_prefix + split_tail[:body_close_idx] + "\n" + tags + "\n" + split_tail[body_close_idx:]
+            else:
+                split_html = split_prefix + split_tail + "\n" + tags
             index_html_path = os.path.join(out_dir, "index.html")
             with open(index_html_path, "w", encoding="utf-8") as fp_idx:
                 fp_idx.write(split_html)
@@ -1228,6 +1239,8 @@ def build_static_api(master: dict, outdir: str) -> None:
             "flagships": "api/v1/flagships.json",
             "brands": "api/v1/brands.json",
             "monitors": "api/v1/monitors.json",
+            "5k_ultrawide": "api/v1/5k_ultrawide.json",
+            "esports_360hz": "api/v1/esports_360hz.json",
         },
     }
 
@@ -1242,6 +1255,10 @@ def build_static_api(master: dict, outdir: str) -> None:
     dump_j("market_rf.json", master.get("market_rf", []))
     dump_j("flagships.json", master.get("flagships", []))
     dump_j("brands.json", {"count": len(brands), "brands": brands})
+    fivek_uw_rows = [m for m in (master.get("catalog") or []) if any(k in str(m.get("res","")).lower() for k in ("5k", "6k", "8k", "5120", "6016", "3440"))]
+    esports_360_rows = [m for m in (master.get("catalog") or []) if int(m.get("max_hz") or m.get("hz") or 0) >= 360]
+    dump_j("5k_ultrawide.json", fivek_uw_rows)
+    dump_j("esports_360hz.json", esports_360_rows)
     print(f"[API]  Built static JSON API in {api_dir} (summary, oled={len(oled_rows)}, miniled={len(miniled_rows)}, market_rf, flagships, brands)")
 
 
@@ -1466,6 +1483,41 @@ def build_seo_landing_pages(master: dict, out_dir: str) -> None:
                 ],
                 key=sort_key,
             )[:25],
+        ),
+        (
+            "5k-5k2k",
+            "Лучшие 5K, 5K2K и 6K мониторы 2026 — цены РФ и PPI",
+            "Топ-25 мониторов сверхвысокого разрешения 5K (5120×2880), 5K2K (5120×2160) и 6K для macOS, дизайна и ультраширокого гейминга с ценами РФ.",
+            f"{base_url}/#res=5K",
+            sorted([r for r in cat if ("5120" in str(r.get("res") or "") or "6016" in str(r.get("res") or "") or "6144" in str(r.get("res") or "")) and int(r.get("hand") or 0) > 0], key=sort_key)[:25],
+        ),
+        (
+            "rgb-stripe-oled",
+            "Лучшие RGB-Stripe OLED мониторы 2026 — чёткий текст без ореолов",
+            "Мониторы Tandem OLED и QD-OLED нового поколения 2025–2026 с субпиксельной структурой RGB-Stripe / высокой плотностью PPI для чистых шрифтов и HDR.",
+            f"{base_url}/#oled=1",
+            sorted([r for r in cat if "oled" in str(r.get("ptype") or "").lower() and ("rgb-stripe" in str(r.get("ptype") or "").lower() or "rgb stripe" in str(r.get("ptype") or "").lower() or "tandem" in str(r.get("ptype") or "").lower() or "3840" in str(r.get("res") or "")) and int(r.get("hand") or 0) > 0], key=sort_key)[:25],
+        ),
+        (
+            "esports-360hz",
+            "Лучшие киберспортивные мониторы 360–540 Гц (2026) — цены РФ",
+            "Топ-25 сверхбыстрых киберспортивных мониторов 360 Гц, 480 Гц, 500 Гц и 540 Гц (QD-OLED, WOLED, Fast TN) с минимальным откликом GtG и ценами РФ.",
+            f"{base_url}/#hz=360",
+            sorted([r for r in cat if int(r.get("max_hz") or 0) >= 360 and int(r.get("hand") or 0) > 0], key=sort_key)[:25],
+        ),
+        (
+            "dual-mode",
+            "Лучшие Dual-Mode мониторы (4K + FHD 320–480 Гц) 2026",
+            "Универсальные двухрежимные мониторы Dual-Mode: чёткий 4K 160–240 Гц для работы и сюжетных игр + мгновенное переключение в FHD 320–480 Гц для шутеров.",
+            f"{base_url}/#res=4K",
+            sorted([r for r in cat if ("/" in str(r.get("hz") or "") or "dual" in str(r.get("model") or "").lower() or "dual-mode" in str(r.get("comm") or "").lower()) and int(r.get("hand") or 0) > 0], key=sort_key)[:25],
+        ),
+        (
+            "usbc-90w-macbook",
+            "Лучшие мониторы с USB-C Power Delivery 90–100W для ноутбука и MacBook",
+            "Подборка мониторов с зарядкой ноутбука по одному кабелю USB-C PD 90–100W / Thunderbolt 4 и встроенным KVM-переключателем, цены РФ.",
+            f"{base_url}/#rf=1",
+            sorted([r for r in cat if re.search(r"(90\s*w|96\s*w|98\s*w|100\s*w|140\s*w|thunderbolt\s*4|pd\s*9|pd\s*100)", str(r.get("ports") or ""), re.I) and int(r.get("hand") or 0) > 0], key=sort_key)[:25],
         ),
         (
             "tests",

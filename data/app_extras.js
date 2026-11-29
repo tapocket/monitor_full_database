@@ -1896,7 +1896,8 @@ const rawPts = (typeof DB !== "undefined" && DB.price_history && DB.price_histor
 ? DB.price_history[String(m.id)].slice()
 : [];
 const curPrice = Number(m.price_retail_rf || m.hand || m.rub || 0);
-if (!rawPts.length) return "";
+const _hasDir = typeof hasDirectStoreCard === "function" ? hasDirectStoreCard(m) : false;
+if (!_hasDir || curPrice <= 0 || rawPts.length < 2) return "";
 const series = rawPts
 .map(p => ({ d: p.d, v: Number(p.r || p.m || 0), s: p.s || "" }))
 .filter(p => p.v > 0);
@@ -3679,13 +3680,13 @@ return res;
 renderMyWatchlistPanel();
 })();
 (function() {
-["chkCatOnly2026", "chkCatOnlyReviewed"].forEach(id => {
+["chkCatOnly2026", "chkCatOnlyReviewed","chkCat2025Plus","chkCatRgbStripe","chkCat5kPlus","chkCatDualMode","chkCatDp21"].forEach(id => {
 document.getElementById(id)?.addEventListener("change", () => {
 if (typeof renderCatalog === "function") renderCatalog();
 });
 });
 document.getElementById("btnResetFilters")?.addEventListener("click", () => {
-["chkCatOnly2026", "chkCatOnlyReviewed"].forEach(id => {
+["chkCatOnly2026", "chkCatOnlyReviewed","chkCat2025Plus","chkCatRgbStripe","chkCat5kPlus","chkCatDualMode","chkCatDp21"].forEach(id => {
 const el = document.getElementById(id);
 if (el) el.checked = false;
 });
@@ -3916,4 +3917,133 @@ break;
 }
 }
 });
+})();
+/* WINUI3_W108_SEARCH_CLEAR_BTN */
+(function initW108SearchClearBtn() {
+try {
+const inp = document.getElementById("fltSearch");
+const btn = document.getElementById("btnClearFltSearch");
+if (!inp || !btn || btn.dataset.w108Bound) return;
+btn.dataset.w108Bound = "1";
+const syncVis = () => btn.classList.toggle("hidden", !String(inp.value || "").trim());
+inp.addEventListener("input", syncVis);
+btn.addEventListener("click", () => {
+inp.value = "";
+syncVis();
+inp.focus();
+if (typeof renderCatalog === "function") renderCatalog();
+});
+syncVis();
+} catch (e) {}
+})();
+/* WINUI3_W109_SCROLL_TO_TOP */
+(function initW109ScrollToTop() {
+try {
+const btn = document.getElementById("btnScrollToTopWinUI");
+if (!btn || btn.dataset.w109Bound) return;
+btn.dataset.w109Bound = "1";
+const onScroll = () => {
+const y = window.scrollY || document.documentElement.scrollTop || 0;
+btn.classList.toggle("is-visible", y > 600);
+};
+window.addEventListener("scroll", onScroll, { passive: true });
+btn.addEventListener("click", () => {
+const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+});
+onScroll();
+} catch (e) {}
+})();
+function computeBandwidthAndDscInfo(r) {
+const resStr = String(r.res || "");
+const mRes = resStr.match(/(\d{3,4})\s*[xх×]\s*(\d{3,4})/i);
+const w = mRes ? Number(mRes[1]) : 0;
+const h = mRes ? Number(mRes[2]) : 0;
+const hz = Number(r.max_hz || 0) || Number(String(r.hz || "").replace(/[^0-9].*$/, "")) || 60;
+if (!w || !h || !hz) {
+return { gbps8: 0, gbps10: 0, verdict: "Нет данных по разрешению/частоте", badge: "Нет данных", portsNote: String(r.ports || "—") };
+}
+const gbps8 = Number(((w * h * hz * 24 * 1.06) / 1e9).toFixed(1));
+const gbps10 = Number(((w * h * hz * 30 * 1.06) / 1e9).toFixed(1));
+const p = String(r.ports || "").toLowerCase();
+const hasUhbr20 = /uhbr\s*20|80\s*гбит|80\s*gbps/.test(p);
+const hasDp21 = /dp\s*2\.1|displayport\s*2\.1/.test(p);
+const hasHdmi21 = /hdmi\s*2\.1/.test(p);
+let cap = 25.92;
+let iface = "DisplayPort 1.4 (25.9 Гбит/с)";
+if (hasUhbr20) { cap = 77.37; iface = "DisplayPort 2.1 UHBR20 (77.4 Гбит/с)"; }
+else if (hasDp21) { cap = 52.22; iface = "DisplayPort 2.1 UHBR13.5 (52.2 Гбит/с)"; }
+else if (hasHdmi21) { cap = 42.67; iface = "HDMI 2.1 FRL6 (42.7 Гбит/с)"; }
+const native10 = gbps10 <= cap;
+const native8 = gbps8 <= cap;
+const badge = native10 ? "Без DSC (10-бит нативно)" : (native8 ? "8-бит без DSC / 10-бит с DSC" : "Требуется DSC (без потерь)");
+const verdict = native10
+? `Нативно по ${iface} без сжатия DSC (запас ${(cap - gbps10).toFixed(1)} Гбит/с).`
+: `Для ${w}×${h} @ ${hz} Гц (10-бит RGB 4:4:4) требуется ~${gbps10} Гбит/с — на ${iface} включается сжатие DSC 1.2a (визуально без потерь).`;
+return { gbps8, gbps10, iface, cap, native10, badge, verdict };
+}
+function buildBandwidthDscCardHtml(r) {
+try {
+const bw = computeBandwidthAndDscInfo(r);
+if (!bw.gbps10) return "";
+return `<div id="cardBandwidthDsc" class="mt-2.5 p-3 rounded-lg winui-info-callout text-xs space-y-1">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<strong class="font-semibold">Калькулятор пропускной способности (DP 2.1 / HDMI 2.1 и DSC)</strong>
+<span class="font-semibold">${bw.gbps8} Гбит/с (8-бит) • ${bw.gbps10} Гбит/с (10-бит)</span>
+</div>
+<div><span class="opacity-75">Статус канала:</span> <strong>${bw.badge}</strong></div>
+<div class="opacity-85">${bw.verdict}</div>
+</div>`;
+} catch (e) { return ""; }
+}
+function buildSubpixelAndPpiCardHtml(r) {
+try {
+const diag = Number(r.diag || 0);
+const resStr = String(r.res || "");
+const mRes = resStr.match(/(\d{3,4})\s*[xх×]\s*(\d{3,4})/i);
+const w = mRes ? Number(mRes[1]) : 0;
+const h = mRes ? Number(mRes[2]) : 0;
+const ppi = (diag > 0 && w > 0 && h > 0) ? Math.round(Math.hypot(w, h) / diag) : 0;
+const scale = ppi >= 195 ? "200%" : (ppi >= 155 ? "150–175%" : (ppi >= 125 ? "125–150%" : (ppi >= 105 ? "100–125%" : "100%")));
+const pt = String(r.ptype || "").toLowerCase();
+let subpLabel = "Стандартный RGB-Stripe (IPS / VA / TN)";
+let clarity = "Высокая чёткость шрифтов в Windows/macOS без цветных каёмок";
+if (pt.includes("rgb-stripe") || pt.includes("rgb stripe")) {
+subpLabel = "Tandem OLED RGB-Stripe (2026)";
+clarity = "Чистый текст без цветных ореолов, сопоставим с LCD RGB";
+} else if (pt.includes("qd-oled") || pt.includes("qd oled")) {
+subpLabel = "Треугольный QD-OLED (Samsung Display)";
+clarity = ppi >= 140 ? "Хорошая чёткость за счёт высокого PPI (лёгкий тинт почти незаметен)" : "Возможны лёгкие розово-зелёные ореолы на мелком тексте (рекомендуется ClearType / MacType)";
+} else if (pt.includes("woled") || pt.includes("oled")) {
+subpLabel = "RGWB / RWBG WOLED (LG Display)";
+clarity = ppi >= 135 ? "Хорошая чёткость шрифтов благодаря высокому PPI" : "Умеренная чёткость мелкого текста на QHD; комфортнее в играх и видео";
+}
+return `<div class="mt-2.5 p-3 rounded-lg winui-info-callout text-xs space-y-1">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<strong class="font-semibold">Субпиксельная чёткость текста и PPI</strong>
+<span class="font-semibold">${ppi ? ppi + " PPI • Масштаб Windows: " + scale : "PPI: Нет данных"}</span>
+</div>
+<div><span class="opacity-75">Структура субпикселей:</span> <strong>${subpLabel}</strong></div>
+<div class="opacity-85">${clarity}</div>
+</div>`;
+} catch (e) { return ""; }
+}
+(function initWave115Filters() {
+try {
+["chkCat2025Plus","chkCatRgbStripe","chkCat5kPlus","chkCatDualMode","chkCatDp21"].forEach(function(id) {
+var el = document.getElementById(id);
+if (el) el.addEventListener("change", function() { if (typeof renderCatalog === "function") renderCatalog(); });
+});
+var rst = document.getElementById("btnResetFilters") || document.getElementById("btnCatReset");
+if (rst) {
+rst.addEventListener("click", function() {
+["chkCat2025Plus","chkCatRgbStripe","chkCat5kPlus","chkCatDualMode","chkCatDp21"].forEach(function(id) {
+var el = document.getElementById(id);
+if (el) el.checked = false;
+});
+});
+}
+var fPr = document.getElementById("chkFinderPricedOnly");
+if (fPr) fPr.addEventListener("change", function() { if (typeof runFinder === "function") runFinder(); });
+} catch (e) {}
 })();

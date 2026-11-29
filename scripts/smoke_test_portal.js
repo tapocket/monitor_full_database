@@ -335,6 +335,24 @@ if (!js.includes('WINUI3_COMPARE_ACTIONS_DELEGATED') || !js.includes('btnToggleC
   console.error('CI_SMOKE_FAIL: Wave 85 compare handlers missing');
   process.exit(1);
 }
+// 25. Verify Wave 106 honest zero-price rendering, no synthetic sparkline & priced-only filter
+if (!html.includes('id="chkCatPricedOnly"') || !js.includes('winui-store-btn')) {
+  console.error('CI_SMOKE_FAIL: Wave 106 chkCatPricedOnly or winui-store-btn missing');
+  process.exit(1);
+}
+try {
+  const zeroSample = DB.catalog.find(m => !(Number(m.hand) > 0) && !(Number(m.rub) > 0));
+  if (zeroSample && typeof computeDealStatusAndSparkline === 'function') {
+    const dZero = computeDealStatusAndSparkline(zeroSample);
+    if (dZero.badgeHtml !== '' || dZero.sparkSvg !== '') {
+      console.error('CI_SMOKE_FAIL: Wave 106 synthetic sparkline/badge leaked on zero-price model');
+      process.exit(1);
+    }
+  }
+} catch (e) {
+  console.error('CI_SMOKE_FAIL: Wave 106 zero-price check error:', e.message);
+  process.exit(1);
+}
 console.log(
   `CI_SMOKE_PASS! EXIT: 0 | zeroCDN=true | catalog=${DB.catalog.length} | openModal_ms=${t1 - t0} | finderCnt=${finderCnt} | compareSize=${compareIds.size} | priceHistoryModels=${phCount} | pvzMode=${pvzOk}`
 );

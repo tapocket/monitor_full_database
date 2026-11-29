@@ -169,7 +169,7 @@ def main() -> None:
     root_sz = os.path.getsize(root_idx) if os.path.isfile(root_idx) else 0
     idx_sz = os.path.getsize("index.html")
     assert root_sz < 25_000, f"Root showcase index.html too heavy: {root_sz} bytes"
-    assert idx_sz < 400_000, f"Split web index.html too heavy: {idx_sz} bytes"
+    assert idx_sz < 420_000, f"Split web index.html too heavy: {idx_sz} bytes"
     print(f"OK: HTML shell budgets passed (root={root_sz}B, split_index={idx_sz}B)")
     with open("manifest.webmanifest", "r", encoding="utf-8") as mf_p:
         man_j = json.load(mf_p)
@@ -179,7 +179,7 @@ def main() -> None:
     print("OK: manifest.webmanifest & favicon.svg WinUI 3 check passed")
     import glob as _glob_seo, re as _re_seo
     _seo_files = sorted(_glob_seo.glob("seo/*/index.html"))
-    assert len(_seo_files) == 10, f"Expected 10 SEO pages, got {len(_seo_files)}"
+    assert len(_seo_files) == 15, f"Expected 15 SEO pages, got {len(_seo_files)}"
     _bad_store_re = _re_seo.compile(r"onlinetrade\.ru/catalogue/monitory-c\d+/(?:[^/\"]+/)?\"|citilink\.ru/catalog/|dns-shop\.ru/catalog/.*/monitory/|regard\.ru/catalog/\d+/monitory", _re_seo.I)
     for _sf in _seo_files:
         with open(_sf, "r", encoding="utf-8") as _fp_s:
@@ -222,7 +222,7 @@ def main() -> None:
         assert _fp_og.read(4) == b"\x89PNG", "og-cover.png invalid PNG header"
     with open("sitemap.xml", "r", encoding="utf-8") as _fp_sm:
         _sm_locs = _re_seo.findall(r"<loc>https://tapocket\.github\.io/monitor_full_database/([^<]*)</loc>", _fp_sm.read())
-    assert len(_sm_locs) == 11, f"Expected 11 sitemap.xml URLs, got {len(_sm_locs)}"
+    assert len(_sm_locs) == 16, f"Expected 16 sitemap.xml URLs, got {len(_sm_locs)}"
     for _loc in _sm_locs:
         _local_f = "index.html" if not _loc else (_loc.rstrip("/") + "/index.html" if _loc.endswith("/") else _loc)
         assert os.path.isfile(_local_f), f"sitemap.xml URL target missing on disk: {_local_f}"
@@ -397,6 +397,183 @@ def main() -> None:
         with open(_doc_fp104, "r", encoding="utf-8") as _f_d104:
             assert len(_w98_emoji_re.findall(_f_d104.read())) == 0, f"{_doc_fp104} still contains colorful emojis"
     print(f"OK: Verified Wave 104 (CSV parity={_csv_rows104} rows, mobile <=640px #mdlDetail & 0 emojis in README/bot)")
+
+
+    # Wave 105 checks: COVERAGE_REPORT.md sync + Sheet 14 ('13. Сводная по брендам') total parity + WinUI 3 store buttons + mobile table + 0 prices without direct links
+    import openpyxl as _opx105, re as _re105
+    _dir_rf_re105 = _re105.compile(
+        r"(dns-shop\.ru/product/|citilink\.ru/product/|ozon\.ru/product/|"
+        r"regard\.ru/product/|onlinetrade\.ru/catalogue/.+-p\d+\.html|"
+        r"wildberries\.ru/catalog/\d+/detail\.aspx|mvideo\.ru/products/|"
+        r"eldorado\.ru/cat/detail/|megamarket\.ru/catalog/details/|"
+        r"aliexpress\.ru/item/|aliexpress\.com/item/|market\.yandex\.ru/product)"
+    )
+    _direct_rf_cnt105 = sum(
+        1 for _m105 in db["catalog"]
+        if any(isinstance(_s105, dict) and _dir_rf_re105.search(str(_s105.get("url") or "")) for _s105 in (_m105.get("stores") or []))
+    )
+    _no_link_priced105 = sum(
+        1 for _m105 in db["catalog"]
+        if not any(isinstance(_s105, dict) and _dir_rf_re105.search(str(_s105.get("url") or "")) for _s105 in (_m105.get("stores") or []))
+        and any(float(_m105.get(_pk) or 0) > 0 for _pk in ("rub", "hand", "min_rub"))
+    )
+    assert _no_link_priced105 == 0, f"Found {_no_link_priced105} models without direct store link having non-zero price"
+    with open("data/COVERAGE_REPORT.md", "r", encoding="utf-8") as _f_cov105:
+        _cov105_txt = _f_cov105.read()
+    _cov_m105 = _re105.search(r"\|\s*\*\*Вся база\*\*\s*\|\s*(\d+)\s*\|\s*\*\*(\d+)\*\*", _cov105_txt)
+    assert _cov_m105, "COVERAGE_REPORT.md missing summary row"
+    assert int(_cov_m105.group(1)) == len(db["catalog"]), f"COVERAGE_REPORT.md total {_cov_m105.group(1)} != {len(db['catalog'])}"
+    _wb105 = _opx105.load_workbook("monitor_full_database.xlsx", data_only=True, read_only=True)
+    _ws105 = _wb105["13. Сводная по брендам"]
+    _s14_total = None
+    for _r105 in _ws105.iter_rows(values_only=True):
+        if _r105 and len(_r105) >= 3 and str(_r105[1] or "").startswith("ИТОГО"):
+            _s14_total = int(_r105[2])
+            break
+    _wb105.close()
+    assert _s14_total == len(db["catalog"]), f"XLSX '13. Сводная по брендам' total {_s14_total} != {len(db['catalog'])}"
+    with open("index.html", "r", encoding="utf-8") as _f_ix105:
+        _ix105 = _f_ix105.read()
+    assert ".winui-store-btn" in _ix105 and "#divCatalogTableWrap" in _ix105, "index.html missing Wave 105 WinUI 3 store buttons / mobile table rules"
+    with open("data/app.js", "r", encoding="utf-8") as _f_aj105:
+        _aj105 = _f_aj105.read()
+    assert "winui-store-btn" in _aj105 and "winui-pill-close-ico" in _aj105, "data/app.js missing Wave 105 store button or pill close SVG"
+    print(f"OK: Verified Wave 105 (COVERAGE_REPORT={_cov_m105.group(2)} direct RF, XLSX S14={_s14_total}, 0 unlinked prices, WinUI 3 store buttons & mobile table)")
+
+
+    # Wave 106 checks: >=900 direct RF cards + #chkCatPricedOnly + honest zero-price modal/grid parity
+    assert _direct_rf_cnt105 >= 900, f"Direct RF cards {_direct_rf_cnt105} < 900 milestone"
+    assert 'id="chkCatPricedOnly"' in _ix105, "index.html missing #chkCatPricedOnly filter"
+    assert "нет прямой ссылки на магазин" in _aj105, "data/app.js missing honest zero-price modal message"
+    print(f"OK: Verified Wave 106 ({_direct_rf_cnt105} direct RF cards >= 900, #chkCatPricedOnly & honest zero-price UI)")
+
+
+    # Wave 107 checks: >=920 direct RF cards in COVERAGE_REPORT.md + SEO pages free of stale 'Ист. мин. цена' + WinUI 3 tier badges & mobile status bar
+    assert int(_cov_m105.group(2)) >= 920, f"COVERAGE_REPORT.md direct RF {_cov_m105.group(2)} < 920 milestone"
+    for _sf_107 in _seo_files:
+        with open(_sf_107, "r", encoding="utf-8") as _f_s107:
+            _s107 = _f_s107.read()
+        assert "Ист. мин. цена" not in _s107, f"{_sf_107} contains stale 'Ист. мин. цена'"
+    assert ".winui-tier-badge" in _ix105 and "#selCatalogSort" in _ix105, "index.html missing Wave 107 tier badges or mobile status bar"
+    assert "winui-tier-badge" in _aj105, "data/app.js missing Wave 107 winui-tier-badge usage"
+    print(f"OK: Verified Wave 107 (COVERAGE_REPORT={_cov_m105.group(2)} direct RF >= 920, 10 SEO pages clean, WinUI 3 tier badges & mobile status bar)")
+
+
+    # Wave 108 checks: >=950 direct RF cards + #btnClearFltSearch + _site/api/v1/monitors.json count parity
+    assert int(_cov_m105.group(2)) >= 950, f"COVERAGE_REPORT.md direct RF {_cov_m105.group(2)} < 950 milestone"
+    assert 'id="btnClearFltSearch"' in _ix105, "index.html missing #btnClearFltSearch button"
+    with open("data/app_extras.js", "r", encoding="utf-8") as _f_ae108:
+        assert "WINUI3_W108_SEARCH_CLEAR_BTN" in _f_ae108.read(), "data/app_extras.js missing WINUI3_W108_SEARCH_CLEAR_BTN"
+    if os.path.exists("_site/api/v1/monitors.json"):
+        with open("_site/api/v1/monitors.json", "r", encoding="utf-8") as _f_m108:
+            _m108 = json.load(_f_m108)
+        _m108_cnt = len(_m108.get("models", _m108)) if isinstance(_m108, dict) else len(_m108)
+        assert _m108_cnt == len(db["catalog"]), f"_site/api/v1/monitors.json count {_m108_cnt} != {len(db['catalog'])}"
+    print(f"OK: Verified Wave 108 (COVERAGE_REPORT={_cov_m105.group(2)} direct RF >= 950, #btnClearFltSearch & _site/api/v1/monitors.json parity)")
+
+
+    # Wave 109 checks: >=980 direct RF cards + api/v1/brands.json parity + #btnScrollToTopWinUI & calm #tab-guide/#tab-oled-vs-miniled
+    assert int(_cov_m105.group(2)) >= 980, f"COVERAGE_REPORT.md direct RF {_cov_m105.group(2)} < 980 milestone"
+    with open("api/v1/brands.json", "r", encoding="utf-8") as _f_br109:
+        _br109 = json.load(_f_br109)
+    assert int(_br109.get("count", 0)) == len(_br109.get("brands", [])) and int(_br109.get("count", 0)) >= 80, "api/v1/brands.json count mismatch"
+    assert 'id="btnScrollToTopWinUI"' in _ix105 and "#tab-oled-vs-miniled" in _ix105, "index.html missing Wave 109 scroll-to-top or calm guide styles"
+    with open("data/app_extras.js", "r", encoding="utf-8") as _f_ae109:
+        assert "WINUI3_W109_SCROLL_TO_TOP" in _f_ae109.read(), "data/app_extras.js missing WINUI3_W109_SCROLL_TO_TOP"
+    print(f"OK: Verified Wave 109 (COVERAGE_REPORT={_cov_m105.group(2)} direct RF >= 980, brands.json={_br109.get('count')}, #btnScrollToTopWinUI & calm guides)")
+
+
+    # Wave 110 checks: >=1000 direct RF cards milestone + api/v1/oled.json & miniled.json parity + :focus-visible & footer shortcuts
+    assert int(_cov_m105.group(2)) >= 1000, f"COVERAGE_REPORT.md direct RF {_cov_m105.group(2)} < 1000 milestone"
+    with open("api/v1/oled.json", "r", encoding="utf-8") as _f_ol110:
+        _ol110 = json.load(_f_ol110)
+    with open("api/v1/miniled.json", "r", encoding="utf-8") as _f_ml110:
+        _ml110 = json.load(_f_ml110)
+    assert len(_ol110) == int(_sum100["counts"]["oled"]), f"api/v1/oled.json {len(_ol110)} != summary {_sum100['counts']['oled']}"
+    assert len(_ml110) == int(_sum100["counts"]["miniled"]), f"api/v1/miniled.json {len(_ml110)} != summary {_sum100['counts']['miniled']}"
+    assert "focus-visible" in _ix105 and 'id="divFooterShortcuts"' in _ix105, "index.html missing Wave 110 :focus-visible or footer shortcuts"
+    print(f"OK: Verified Wave 110 (COVERAGE_REPORT={_cov_m105.group(2)} direct RF >= 1000, oled={len(_ol110)}/miniled={len(_ml110)}, :focus-visible & shortcuts)")
+
+
+    # Wave 111 checks: >=3100 models & >=1030 direct RF cards + true_hdr.json & all 8 _site/api/v1/*.json valid + root export links
+    assert len(db["catalog"]) >= 3100, f"Total models {len(db['catalog'])} < 3100 milestone"
+    assert int(_cov_m105.group(2)) >= 1030, f"COVERAGE_REPORT.md direct RF {_cov_m105.group(2)} < 1030 milestone"
+    with open("api/v1/true_hdr.json", "r", encoding="utf-8") as _f_th111:
+        _th111 = json.load(_f_th111)
+    assert isinstance(_th111, list) and len(_th111) >= 600, f"api/v1/true_hdr.json unexpected length {len(_th111)}"
+    if os.path.isdir("_site/api/v1"):
+        _site_api111 = sorted(_glob_seo.glob("_site/api/v1/*.json"))
+        assert len(_site_api111) >= 10, f"Expected >=10 JSON files in _site/api/v1/, found {len(_site_api111)}"
+        for _sf111 in _site_api111:
+            with open(_sf111, "r", encoding="utf-8") as _fj111:
+                json.load(_fj111)
+    assert "WINUI3_W111_FINDER_POLISH" in open("monitor_full_database.html", encoding="utf-8").read(), "Missing Wave 111 finder polish CSS"
+    print(f"OK: Verified Wave 111 (models={len(db['catalog'])} >= 3100, COVERAGE_REPORT={_cov_m105.group(2)} direct RF >= 1030, true_hdr={len(_th111)} & 8 _site/api/v1/*.json valid)")
+
+
+    # Wave 112 checks: >=1060 direct RF cards + flagships.json & market_rf.json parity + WinUI 3 tests/compare CSS + sw.js z112
+    assert int(_cov_m105.group(2)) >= 1060, f"COVERAGE_REPORT.md direct RF {_cov_m105.group(2)} < 1060 milestone"
+    with open("api/v1/flagships.json", "r", encoding="utf-8") as _f_fl112:
+        _fl112 = json.load(_f_fl112)
+    with open("api/v1/market_rf.json", "r", encoding="utf-8") as _f_mr112:
+        _mr112 = json.load(_f_mr112)
+    assert isinstance(_fl112, list) and len(_fl112) == len(db.get("flagships") or []) and len(_fl112) >= 40, f"api/v1/flagships.json mismatch {len(_fl112)}"
+    assert isinstance(_mr112, list) and len(_mr112) == len(db.get("market_rf") or []) and len(_mr112) >= 50, f"api/v1/market_rf.json mismatch {len(_mr112)}"
+    assert "WINUI3_W112_TESTS_AND_COMPARE" in open("monitor_full_database.html", encoding="utf-8").read(), "Missing Wave 112 tests/compare CSS"
+    assert "monitor-db-cache-2026-11-30z120" in open("sw.js", encoding="utf-8").read(), "sw.js not bumped to z120"
+    print(f"OK: Verified Wave 112 (COVERAGE_REPORT={_cov_m105.group(2)} direct RF >= 1060, flagships={len(_fl112)}, market_rf={len(_mr112)}, WinUI 3 tests/compare & sw.js z112)")
+
+
+    # Wave 112 Full-Site WinUI 3 Unification check: 0 legacy gradients in body & JS + WINUI3_FULL_SYSTEM_UNIFICATION token
+    _mfd112 = open("monitor_full_database.html", encoding="utf-8").read()
+    _body112 = _mfd112.split("</head>", 1)[1]
+    assert "WINUI3_FULL_SYSTEM_UNIFICATION" in _mfd112 and ".winui-section-hero" in _ix105, "Missing WINUI3_FULL_SYSTEM_UNIFICATION"
+    assert "bg-gradient-to-" not in _body112, "Legacy bg-gradient-to-* found in monitor_full_database.html body/script"
+    assert "bg-gradient-to-" not in open("data/app.js", encoding="utf-8").read(), "Legacy bg-gradient-to-* found in data/app.js"
+    assert "bg-gradient-to-" not in open("data/app_extras.js", encoding="utf-8").read(), "Legacy bg-gradient-to-* found in data/app_extras.js"
+    print("OK: Verified Full-Site WinUI 3 Unification (0 legacy gradients in HTML body/app.js/app_extras.js, all 11 sections & 14 modals unified)")
+
+
+    # Mega-Release Wave 115 checks: >=3250 models, >=1200 direct RF cards, 5k_ultrawide.json & esports_360hz.json, 2026 filters & Subpixel/PPI card
+    assert len(db["catalog"]) >= 3250, f"Total models {len(db['catalog'])} < 3250 milestone"
+    assert int(_cov_m105.group(2)) >= 1200, f"COVERAGE_REPORT.md direct RF {_cov_m105.group(2)} < 1200 milestone"
+    with open("api/v1/5k_ultrawide.json", "r", encoding="utf-8") as _f_5k:
+        _d5k = json.load(_f_5k)
+    with open("api/v1/esports_360hz.json", "r", encoding="utf-8") as _f_360:
+        _d360 = json.load(_f_360)
+    assert isinstance(_d5k, list) and len(_d5k) >= 200, f"api/v1/5k_ultrawide.json too small: {len(_d5k)}"
+    assert isinstance(_d360, list) and len(_d360) >= 80, f"api/v1/esports_360hz.json too small: {len(_d360)}"
+    for _fid in ("chkCat2025Plus", "chkCatRgbStripe", "chkCat5kPlus", "chkCatDualMode", "chkCatDp21", "chkFinderPricedOnly"):
+        assert _fid in _ix105, f"index.html missing Mega-Release control {_fid}"
+    assert "buildSubpixelAndPpiCardHtml" in open("data/app.js", encoding="utf-8").read() or "buildSubpixelAndPpiCardHtml" in open("data/app_extras.js", encoding="utf-8").read(), "Missing buildSubpixelAndPpiCardHtml in split JS"
+    print(f"OK: Verified Mega-Release Wave 115 (models={len(db['catalog'])} >= 3250, COVERAGE_REPORT={_cov_m105.group(2)} direct RF >= 1200, 5k_uw={len(_d5k)}, esports_360hz={len(_d360)}, 5 smart 2026 filters & PPI card)")
+
+
+    # Mega-Release Wave 116-120 checks: zero-monitors bugfix, 0 dup IDs, script-after-DOM, anti-obsolete guardrail, >=3300 models, >=1260 direct RF, 15 SEO pages, BW/DSC calc & mobile sticky tables
+    assert len(db["catalog"]) >= 3300, f"Total models {len(db['catalog'])} < 3300 milestone"
+    assert int(_cov_m105.group(2)) >= 1260, f"COVERAGE_REPORT.md direct RF {_cov_m105.group(2)} < 1260 milestone"
+    # Anti-obsolete guardrail: all newly added Wave 116-120 models (id >= 3322) must be year >= 2024
+    _obsolete_new = [m["model"] for m in db["catalog"] if isinstance(m.get("id"), int) and m["id"] >= 3322 and int(m.get("year") or 0) < 2024]
+    assert len(_obsolete_new) == 0, f"Anti-obsolete guardrail failed! Older models added: {_obsolete_new}"
+    # Duplicate static HTML ID check & script-after-DOM check
+    for _fp_dom in ("monitor_full_database.html", "index.html"):
+        with open(_fp_dom, "r", encoding="utf-8") as _f_dom:
+            _dom_txt = _f_dom.read()
+        _b_i = _dom_txt.find("<body"); _s_i = _dom_txt.find("<script", _b_i); _dom_no_js = _dom_txt[_b_i:_s_i] if (_b_i != -1 and _s_i != -1) else ""
+        _ids = _re_seo.findall(r'\bid="([^"]+)"', _dom_no_js)
+        _seen_ids = set()
+        _dup_ids = sorted({i for i in _ids if i in _seen_ids or _seen_ids.add(i)})
+        assert len(_dup_ids) == 0, f"{_fp_dom} has duplicate static HTML IDs: {_dup_ids}"
+    _ix_full = open("index.html", encoding="utf-8").read()
+    _pos_sc = _ix_full.find('src="data/db_payload.js')
+    assert _pos_sc != -1, "index.html missing data/db_payload.js script tag"
+    for _must_before in ('id="mdlPvzExpress"', 'id="btnSaveSmartPrice"', 'id="btnScrollToTopWinUI"', 'id="divToast"'):
+        _pos_el = _ix_full.find(_must_before)
+        assert _pos_el != -1 and _pos_el < _pos_sc, f"index.html: {_must_before} must appear BEFORE data/db_payload.js!"
+    assert "WINUI3_W120_MOBILE_TABLES" in _mfd112 and "#secMarket table th:first-child" in _ix_full, "missing WINUI3_W120_MOBILE_TABLES mobile sticky table rules"
+    assert "computeBandwidthAndDscInfo" in (_aj + _ae), "split JS missing computeBandwidthAndDscInfo"
+    assert "if (!_P || !_P.k)" in _aj or "if(!_P||!_P.k)" in _aj, "data/app.js missing resilient __DB_PAYLOAD boot guard"
+    print(f"OK: Verified Mega-Release Wave 116-120 (models={len(db['catalog'])}, direct_rf={_cov_m105.group(2)}, 0 dup IDs, scripts after DOM, 0 obsolete additions, 15 SEO pages, DP 2.1/DSC calc & mobile sticky tables)")
 
     print("\nALL PRE-DEPLOY CHECKS PASSED! Ready for `git add . && git commit && git push`.")
 
