@@ -307,6 +307,18 @@ def main() -> None:
             json.loads(_ld_m)
     print("OK: Verified opaque #mdlDetail, readable active tab, collapsed #dtlExpressWizard, favicon.ico & valid JSON-LD")
 
+    # Wave 97 checks: Top-5 removed, root 'Источники и благодарности:', light header fix, opaque secondary modals, ARIA/a11y
+    if os.path.isfile(root_idx):
+        assert "Источники и благодарности:" in rhtml, "Root showcase missing renamed 'Источники и благодарности:'"
+    for _fp_w97 in ("monitor_full_database.html", "index.html"):
+        with open(_fp_w97, "r", encoding="utf-8") as _f_w97:
+            _w97_txt = _f_w97.read()
+        assert 'id="dtlTopDropsBanner"' not in _w97_txt, f"{_fp_w97} still contains removed dtlTopDropsBanner"
+        assert any(k in _w97_txt for k in ("rgba(243, 243, 243, 0.94)", "rgba(243,243,243,0.94)")), f"{_fp_w97} missing light-mode header.sticky fix"
+        assert "#mdlCommandPalette" in _w97_txt, f"{_fp_w97} missing opaque secondary modal rules"
+        assert 'aria-label=' in _w97_txt and 'name="theme-color"' in _w97_txt and 'rel="apple-touch-icon"' in _w97_txt, f"{_fp_w97} missing ARIA/theme-color/apple-touch-icon"
+    print("OK: Verified Wave 97 (no Top-5 banner, light header fix, opaque secondary modals, minimalist icons & ARIA/a11y)")
+
     print("\nALL PRE-DEPLOY CHECKS PASSED! Ready for `git add . && git commit && git push`.")
 
 

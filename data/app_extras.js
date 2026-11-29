@@ -552,40 +552,40 @@ toolbar.insertBefore(wrap, btnCompare);
 } catch (e) {}
 }
 const LAB_CURATED_ORDER = [
-{ id: "pixels", label: "1. 🔲 Битые пиксели, заливки и 5% серый (OLED)" },
-{ id: "glow_bleed_detector", label: "2. 🔦 IPS Glow vs Backlight Bleed и углы обзора" },
-{ id: "nine_zone_tint", label: "3. ⚖️ 9-зонный тинт и равномерность белого 6500K" },
-{ id: "pixel_grid_photo", label: "4. 📸 Сетка секторов (A1–H6) для фото дефектов в ПВЗ" },
-{ id: "audio_stereo_dac", label: "5. 🔊 Динамики L/R, фаза и 3.5 мм ЦАП монитора" },
-{ id: "ufo", label: "6. 🛸 UFO: отклик, шлейфы, Overdrive и пропуск кадров" },
-{ id: "hz_divider", label: "7. 🏁 Сравнение 60 vs 120 vs 240 vs Макс. Гц" },
-{ id: "vrr_coil", label: "8. 📉 VRR Flicker (G-Sync / FreeSync) и писк БП" },
-{ id: "strobe_crosstalk", label: "9. ⚡ Строб BFI / DyAc / Pulsar (Strobe Crosstalk 5 зон)" },
-{ id: "pixel_walk_inversion", label: "10. 🏁 Инверсия пикселей (Pixel Walk / Vcom Flicker)" },
-{ id: "reaction_lag", label: "11. 🎯 Время реакции и задержка кадра (60–540 Гц)" },
+{ id: "pixels", label: "1. Битые пиксели, заливки и 5% серый (OLED)" },
+{ id: "glow_bleed_detector", label: "2. IPS Glow vs Backlight Bleed и углы обзора" },
+{ id: "nine_zone_tint", label: "3. 9-зонный тинт и равномерность белого 6500K" },
+{ id: "pixel_grid_photo", label: "4. Сетка секторов (A1–H6) для фото дефектов в ПВЗ" },
+{ id: "audio_stereo_dac", label: "5. Динамики L/R, фаза и 3.5 мм ЦАП монитора" },
+{ id: "ufo", label: "6. UFO: отклик, шлейфы, Overdrive и пропуск кадров" },
+{ id: "hz_divider", label: "7. Сравнение 60 vs 120 vs 240 vs Макс. Гц" },
+{ id: "vrr_coil", label: "8. VRR Flicker (G-Sync / FreeSync) и писк БП" },
+{ id: "strobe_crosstalk", label: "9. Строб BFI / DyAc / Pulsar (Strobe Crosstalk 5 зон)" },
+{ id: "pixel_walk_inversion", label: "10. Инверсия пикселей (Pixel Walk / Vcom Flicker)" },
+{ id: "reaction_lag", label: "11. Время реакции и задержка кадра (60–540 Гц)" },
 { id: "dsc_handshake_timer", label: "12. ⏱ Секундомер Alt+Tab и задержки DSC 1.2a" },
-{ id: "mouse_polling_sync", label: "13. 🖱 Частота опроса мыши (125–8000 Гц) и синхронизация" },
-{ id: "cinema_judder", label: "14. 🎬 Детектор рывков кино 24p (3:2 Pulldown Judder)" },
-{ id: "fald", label: "15. 🌑 Ореолы зон Mini-LED (FALD Blooming) и OLED ABL" },
-{ id: "near_black_banding", label: "16. 🌫 Однородность 1%–15% серого (OLED Banding и Black Crush)" },
-{ id: "real_hdr", label: "17. 🌞 Реальный HDR (окна APL 2%–100% и клиппинг PQ)" },
-{ id: "gradients", label: "18. 🌈 Градиенты 8/10-бит, тени (RGB 1–24) и света (235–254)" },
-{ id: "srgb_p3_clamp", label: "19. 🎨 Перенасыщение Wide-Gamut P3, sRGB Clamp и Windows ACM" },
-{ id: "color_blind_hue", label: "20. 👁 Различимость оттенков (Hue Step 1°–5°) и цветовое зрение" },
-{ id: "sharpness_geo", label: "21. 🎯 Резкость (Sharpness), сетка 1:1 и Звезда Сименса" },
-{ id: "subpixel_fringing", label: "22. 🔬 Микроскоп субпикселей и цветной каймы OLED (1px)" },
-{ id: "chroma_444", label: "23. 🔤 Chroma 4:4:4 vs 4:2:0 и микротекст 6–14px" },
-{ id: "code_excel_themes", label: "24. ⌨️ Чтение кода (IDE), Excel и масштабирование шрифтов" },
-{ id: "real_size_ruler", label: "25. 📐 Экранная линейка (см / дюймы) и сравнение 24″–34″" },
-{ id: "aspect_crop_sim", label: "26. 🖥 Режимы скейлинга, Dual-Mode и кроп 24.5″ / 21:9" }
+{ id: "mouse_polling_sync", label: "13. Частота опроса мыши (125–8000 Гц) и синхронизация" },
+{ id: "cinema_judder", label: "14. Детектор рывков кино 24p (3:2 Pulldown Judder)" },
+{ id: "fald", label: "15. Ореолы зон Mini-LED (FALD Blooming) и OLED ABL" },
+{ id: "near_black_banding", label: "16. Однородность 1%–15% серого (OLED Banding и Black Crush)" },
+{ id: "real_hdr", label: "17. Реальный HDR (окна APL 2%–100% и клиппинг PQ)" },
+{ id: "gradients", label: "18. Градиенты 8/10-бит, тени (RGB 1–24) и света (235–254)" },
+{ id: "srgb_p3_clamp", label: "19. Перенасыщение Wide-Gamut P3, sRGB Clamp и Windows ACM" },
+{ id: "color_blind_hue", label: "20. Различимость оттенков (Hue Step 1°–5°) и цветовое зрение" },
+{ id: "sharpness_geo", label: "21. Резкость (Sharpness), сетка 1:1 и Звезда Сименса" },
+{ id: "subpixel_fringing", label: "22. Микроскоп субпикселей и цветной каймы OLED (1px)" },
+{ id: "chroma_444", label: "23. Chroma 4:4:4 vs 4:2:0 и микротекст 6–14px" },
+{ id: "code_excel_themes", label: "24. ⌨Чтение кода (IDE), Excel и масштабирование шрифтов" },
+{ id: "real_size_ruler", label: "25. Экранная линейка (см / дюймы) и сравнение 24″–34″" },
+{ id: "aspect_crop_sim", label: "26. Режимы скейлинга, Dual-Mode и кроп 24.5″ / 21:9" }
 ];
 const LAB_CURATED_MAP = new Map(LAB_CURATED_ORDER.map((x, idx) => [x.id, { ...x, num: idx + 1 }]));
 const LAB_CATEGORIES = [
-{ id: "pvz", label: "🔍 1. Приёмка ПВЗ (1–5)", tools: ["pixels", "glow_bleed_detector", "nine_zone_tint", "pixel_grid_photo", "audio_stereo_dac"] },
-{ id: "motion", label: "⚡ 2. Отклик, Гц и VRR (6–14)", tools: ["ufo", "hz_divider", "vrr_coil", "strobe_crosstalk", "pixel_walk_inversion", "reaction_lag", "dsc_handshake_timer", "mouse_polling_sync", "cinema_judder"] },
-{ id: "oled_color", label: "🌑 3. OLED, HDR и Цвет (15–20)", tools: ["fald", "near_black_banding", "real_hdr", "gradients", "srgb_p3_clamp", "color_blind_hue"] },
-{ id: "text", label: "🔤 4. Резкость и Шрифты (21–26)", tools: ["sharpness_geo", "subpixel_fringing", "chroma_444", "code_excel_themes", "real_size_ruler", "aspect_crop_sim"] },
-{ id: "all", label: "📦 Все 26 тестов (1–26)", tools: LAB_CURATED_ORDER.map(x => x.id) }
+{ id: "pvz", label: "1. Приёмка ПВЗ (1–5)", tools: ["pixels", "glow_bleed_detector", "nine_zone_tint", "pixel_grid_photo", "audio_stereo_dac"] },
+{ id: "motion", label: "2. Отклик, Гц и VRR (6–14)", tools: ["ufo", "hz_divider", "vrr_coil", "strobe_crosstalk", "pixel_walk_inversion", "reaction_lag", "dsc_handshake_timer", "mouse_polling_sync", "cinema_judder"] },
+{ id: "oled_color", label: "3. OLED, HDR и Цвет (15–20)", tools: ["fald", "near_black_banding", "real_hdr", "gradients", "srgb_p3_clamp", "color_blind_hue"] },
+{ id: "text", label: "4. Резкость и Шрифты (21–26)", tools: ["sharpness_geo", "subpixel_fringing", "chroma_444", "code_excel_themes", "real_size_ruler", "aspect_crop_sim"] },
+{ id: "all", label: "Все 26 тестов (1–26)", tools: LAB_CURATED_ORDER.map(x => x.id) }
 ];
 const LAB_GUIDES = {
 pixels: {
