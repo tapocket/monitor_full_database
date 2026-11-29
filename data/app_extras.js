@@ -515,6 +515,7 @@ const secondaryIds = [
 "btnOpenPwaModal",
 "btnOpenManageDb"
 ];
+if (document.getElementById("dtlHeaderToolsMenu")) return;
 const btnCompare = document.getElementById("btnGoCompare");
 const toolbar = btnCompare && btnCompare.parentElement;
 if (!toolbar) return;
@@ -3837,3 +3838,38 @@ else mdl.classList.add('hidden');
 }
 });
 })();
+(function(){
+/* WINUI3_COMPARE_ACTIONS_DELEGATED */
+if (typeof document === "undefined") return;
+document.addEventListener("click", function(ev){
+var t = ev.target && ev.target.closest ? ev.target.closest("#btnToggleCompareDiffOnly, #btnCopyCompareChat") : null;
+if (!t) return;
+var box = document.getElementById("compareBox") || document.getElementById("tab-compare");
+if (t.id === "btnToggleCompareDiffOnly") {
+var on = t.getAttribute("data-diff-on") === "1";
+on = !on;
+t.setAttribute("data-diff-on", on ? "1" : "0");
+t.textContent = on ? "✅ Все строки" : "🔍 Только отличия";
+var tbl = box ? box.querySelector("table") : null;
+if (!tbl) return;
+Array.from(tbl.querySelectorAll("tbody tr")).forEach(function(tr){
+var tds = Array.from(tr.querySelectorAll("td")).slice(1).map(function(td){ return (td.textContent || "").trim(); });
+var same = tds.length > 1 && tds.every(function(v){ return v === tds[0]; });
+tr.style.display = (on && same) ? "none" : "";
+});
+} else if (t.id === "btnCopyCompareChat") {
+var tbl2 = box ? box.querySelector("table") : null;
+if (!tbl2) return;
+var headers = Array.from(tbl2.querySelectorAll("thead th")).slice(1).map(function(th){ return (th.textContent || "").trim().replace(/\s+/g, " "); });
+var lines = ["Сравнение мониторов (monitor_full_database): " + headers.join(" vs ")];
+Array.from(tbl2.querySelectorAll("tbody tr")).slice(0, 12).forEach(function(tr){
+if (tr.style.display === "none") return;
+var cells = Array.from(tr.querySelectorAll("td")).map(function(td){ return (td.textContent || "").trim().replace(/\s+/g, " "); });
+if (cells.length > 1) lines.push("• " + cells[0] + ": " + cells.slice(1).join(" | "));
+});
+try { if (navigator.clipboard) navigator.clipboard.writeText(lines.join("\n")); } catch(e) {}
+if (typeof showToast === "function") showToast("📋 Сравнение скопировано для чата!");
+}
+});
+})();
+(function(){if(typeof window!=="undefined"&&window.addEventListener){window.addEventListener("storage",function(ev){if(ev&&ev.key==="mon_db_theme"){var isDark=ev.newValue==="dark";if(document&&document.body)document.body.classList.toggle("dark",isDark);var mt=document.querySelector&&document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",isDark?"#202020":"#f3f3f3");}});}})();

@@ -3,6 +3,9 @@
 import argparse
 import json
 import re
+from urllib.parse import urlparse
+
+GENERIC_STORE_RE = re.compile(r"(citilink\.ru/catalog/|regard\.ru/catalog/|onlinetrade\.ru/catalogue/(?!.+-p\d+\.html)|dns-shop\.ru/search/|ozon\.ru/search/|wildberries\.ru/catalog/0/search|mvideo\.ru/product-list-page|eldorado\.ru/search/|market\.yandex\.ru/search)", re.I)
 import sys
 
 JUNK_RE = re.compile(r"\b(undefined|NaN|\[object Object\])\b")
@@ -104,6 +107,41 @@ def audit_master(master_path: str) -> list[str]:
     for bl, variants in brands_by_low.items():
         if len(variants) > 1:
             errors.append(f"case-duplicate brand '{bl}': {sorted(variants)}")
+
+    # Audit secondary sections (flagships & market_rf) for generic catalog store URLs
+    SEC_GENERIC_RE = re.compile(
+        r"(citilink\.ru/catalog/|regard\.ru/catalog/|dns-shop\.ru/catalog/.*/monitory/|onlinetrade\.ru/catalogue/monitory-c\d+/(?:[^/]+/)?(?:\?.*)?$)",
+        re.I,
+    )
+    for sec_name in ("flagships", "market_rf"):
+        for r in (db.get(sec_name) or []):
+            for st in (r.get("stores") or []):
+                if isinstance(st, dict):
+                    u = str(st.get("url") or "").strip()
+                    if SEC_GENERIC_RE.search(u):
+                        errors.append(f"{sec_name} ({r.get('model')}): generic catalog store URL ({u})")
+
+    # Verify catalog brand names match canonical Sheet 13 brands (when template XLSX is present)
+    import os as _os_aud
+    xlsx_p = _os_aud.path.join(_os_aud.path.dirname(_os_aud.path.abspath(master_path)), "monitor_full_database.xlsx")
+    if _os_aud.path.isfile(xlsx_p):
+        try:
+            import openpyxl as _opx
+            _wb = _opx.load_workbook(xlsx_p, read_only=True, data_only=True)
+            if len(_wb.sheetnames) >= 13:
+                _ws = _wb[_wb.sheetnames[12]]
+                _known_brands = set()
+                for _row in _ws.iter_rows(min_row=4, max_col=1, values_only=True):
+                    _v = str(_row[0] or "").strip()
+                    if _v and not _v.startswith("ИТОГО") and not _v.startswith("Всего"):
+                        _known_brands.add(_v)
+                if len(_known_brands) >= 50:
+                    _unknown = sorted({str(m.get("brand") or "").strip() for m in cat if str(m.get("brand") or "").strip() not in _known_brands})
+                    if _unknown:
+                        errors.append(f"Non-canonical brand names not in Sheet 13: {_unknown}")
+            _wb.close()
+        except Exception:
+            pass
 
     return errors
 

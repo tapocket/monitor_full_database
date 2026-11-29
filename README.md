@@ -1,13 +1,13 @@
 # 🖥️ monitor_full_database
 
-![Модели](https://img.shields.io/badge/Моделей-2%20814-005fb8?style=for-the-badge)
+![Модели](https://img.shields.io/badge/Моделей-2%20876-005fb8?style=for-the-badge)
 ![Бренды](https://img.shields.io/badge/Брендов-80-0f7b0f?style=for-the-badge)
 ![Excel](https://img.shields.io/badge/Excel-18%20вкладок%20%7C%200%20ошибок-1d4ed8?style=for-the-badge)
 ![HTML Portal](https://img.shields.io/badge/HTML%20Портал-Zero--CDN%20WinUI%203%20PWA-334155?style=for-the-badge)
 ![Static API](https://img.shields.io/badge/JSON%20API-api%2Fv1%2F-7c3aed?style=for-the-badge)
 ![CI](https://img.shields.io/badge/CI%20%2B%20Smoke%20Test-Passing-16a34a?style=for-the-badge)
 
-Открытая инженерная база мониторов (**2 814 моделей**, **80 брендов**, 377 OLED, 239 Mini-LED) с единым источником истины (`database_master.json`), книгой Excel на **18 вкладок** (0 ошибок формул), плоской выгрузкой CSV (**30 столбцов**), полностью автономным веб-порталом в стиле **WinUI 3 / Fluent Design 2** (Zero-CDN), статическим **JSON API (`api/v1/`)**, **Тест-Лабораторией и Режимом ПВЗ**, CI/CD на GitHub Actions и **Telegram-ботом** подбора.
+Открытая инженерная база мониторов (**2 876 моделей**, **80 брендов**, 379 OLED, 240 Mini-LED) с единым источником истины (`database_master.json`), книгой Excel на **18 вкладок** (0 ошибок формул), плоской выгрузкой CSV (**30 столбцов**), полностью автономным веб-порталом в стиле **WinUI 3 / Fluent Design 2** (Zero-CDN), статическим **JSON API (`api/v1/`)**, **Тест-Лабораторией и Режимом ПВЗ**, CI/CD на GitHub Actions и **Telegram-ботом** подбора.
 
 🌐 **Живой портал (GitHub Pages):** https://tapocket.github.io/monitor_full_database/
 

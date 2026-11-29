@@ -330,6 +330,11 @@ if (!html.includes('id="divCableBandwidthCalc"') || !html.includes('id="divRecen
   console.error('CI_SMOKE_FAIL: Wave 40 feature check failed');
   process.exit(1);
 }
+// 24. Verify Wave 85 Compare Diff/Copy delegated handlers
+if (!js.includes('WINUI3_COMPARE_ACTIONS_DELEGATED') || !js.includes('btnToggleCompareDiffOnly') || !js.includes('btnCopyCompareChat')) {
+  console.error('CI_SMOKE_FAIL: Wave 85 compare handlers missing');
+  process.exit(1);
+}
 console.log(
   `CI_SMOKE_PASS! EXIT: 0 | zeroCDN=true | catalog=${DB.catalog.length} | openModal_ms=${t1 - t0} | finderCnt=${finderCnt} | compareSize=${compareIds.size} | priceHistoryModels=${phCount} | pvzMode=${pvzOk}`
 );

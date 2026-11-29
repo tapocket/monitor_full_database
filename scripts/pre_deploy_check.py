@@ -93,6 +93,9 @@ def main() -> None:
 
     print("\n==> 7. Root showcase WinUI 3 & live sync check (tapocket_github_io_root/index.html)")
     root_idx = os.path.normpath(os.path.join("..", "tapocket_github_io_root", "index.html"))
+    with open("data/app_extras.js", "r", encoding="utf-8") as _fp_ex:
+        _ex_js = _fp_ex.read()
+    assert "mon_db_theme" in _ex_js and 'addEventListener("storage"' in _ex_js, "data/app_extras.js missing cross-tab mon_db_theme storage sync"
     if os.path.isfile(root_idx):
         with open(root_idx, "r", encoding="utf-8") as rf:
             rhtml = rf.read()
@@ -100,11 +103,15 @@ def main() -> None:
         for tok in ("statRootModels", "statRootOled", "statRootDirectRf", "mon_db_theme", "summary.json", "#f3f3f3", "#202020", "#005fb8", "#60cdff", "Segoe UI Variable", ":focus-visible", "--ui-radius-md", "--ui-shadow-sm", "--ui-transition", "scrollbar-color", "winui-kbd", ":disabled", ":active", "aria-current", "--ui-badge-bg", "640px", "tabular-nums", "--ui-surface-subtle", "--ui-border-strong", "text-underline-offset", "winui-skip-link", "::placeholder", "border-bottom-color", "winui-empty", "tabular-nums", "--ui-surface-subtle", "--ui-border-strong", "text-underline-offset", "winui-skip-link", "--ui-border-strong", "text-underline-offset", "winui-skip-link"):
             assert tok in rhtml, f"Root showcase missing required WinUI 3 / sync token: {tok}"
         assert rhtml.count('class="card"') <= 3, "Root showcase must stay minimalist (<= 3 entry cards)"
+        assert rhtml.startswith("<!DOCTYPE html>"), "Root showcase must start cleanly with <!DOCTYPE html>"
+        assert "@media print" in rhtml, "Root showcase missing @media print"
         assert "Инженерная" not in rhtml.split("</title>")[0], "Root showcase <title> must not contain 'Инженерная'"
         ALLOWED_ROOT_FILES = {"index.html", "robots.txt", "sitemap.xml", "yandex_verify.html", "favicon.svg", "CNAME", "README.md", ".nojekyll"}
         root_dir_files = {fn for fn in os.listdir(os.path.dirname(root_idx)) if not fn.startswith(".")}
         unexpected_root = sorted(root_dir_files - ALLOWED_ROOT_FILES)
         assert not unexpected_root, f"Unexpected stray files in tapocket_github_io_root/: {unexpected_root}"
+        assert "og:image" in rhtml and "./favicon.svg" in rhtml, "Root showcase missing og:image or local ./favicon.svg"
+        assert os.path.isfile(os.path.join(os.path.dirname(root_idx), "favicon.svg")), "tapocket_github_io_root/favicon.svg missing"
         print("OK: tapocket_github_io_root/index.html passed WinUI 3, live counter & clean directory check")
     else:
         print("SKIP: tapocket_github_io_root/index.html not present in standalone repo checkout")
@@ -119,7 +126,11 @@ def main() -> None:
     for fname in ("monitor_full_database.html", "index.html"):
         with open(fname, "r", encoding="utf-8") as mf2:
             fhtml = mf2.read()
+        assert fhtml.startswith("<!DOCTYPE html>"), f"{fname} must start cleanly with <!DOCTYPE html> (no leaked prefix)"
         assert "Инженерная" not in fhtml.split("</title>")[0], f"Portal <title> must not contain 'Инженерная': {fname}"
+        assert "if (document.getElementById(\"dtlHeaderToolsMenu\")) return;" in mhtml, "Legacy duplicate tools button guard missing"
+        assert "#barActiveFilterPills" in fhtml, f"{fname} missing calm WinUI 3 filter bar rules"
+        assert "#btnToggleCompareDiffOnly" in fhtml, f"{fname} missing WinUI 3 compare controls styling"
         hs = fhtml.find("<header")
         he = fhtml.find("</header>", hs)
         hblk = fhtml[hs:he] if hs != -1 and he != -1 else ""
@@ -127,6 +138,33 @@ def main() -> None:
             assert banned_cls not in hblk, f"{fname} <header> still contains legacy loud class: {banned_cls}"
         for w_tok in ("Segoe UI Variable", "#f3f3f3", "#202020", "#005fb8", "#60cdff", "winui-hdr-btn", "winui-brand-ico", "compact-rows", "btnToggleCompactRows", ":focus-visible", "--ui-radius-md", "--ui-shadow-sm", "--ui-transition", "scrollbar-color", "winui-kbd", ":disabled", ":active", "aria-current", "--ui-badge-bg", "640px", "tabular-nums", "--ui-surface-subtle", "--ui-border-strong", "text-underline-offset", "winui-skip-link", "::placeholder", "border-bottom-color", "winui-empty", "tabular-nums", "--ui-surface-subtle", "--ui-border-strong", "text-underline-offset", "winui-skip-link", "--ui-border-strong", "text-underline-offset", "winui-skip-link"):
             assert w_tok in fhtml, f"{fname} missing WinUI 3 token: {w_tok}"
+    for fname in ("monitor_full_database.html", "index.html"):
+        with open(fname, "r", encoding="utf-8") as fp_tabs:
+            ft_html = fp_tabs.read()
+        for tab_sel in ("#tab-picks .rounded-xl", "#tab-reference .rounded-xl", "#tab-guide .rounded-xl", "#tab-tests .rounded-xl", "#tab-finder .rounded-xl"):
+            assert tab_sel in ft_html, f"{fname} missing unified WinUI 3 tab card rule: {tab_sel}"
+    if os.path.isfile(root_idx):
+        import re as _re_root
+        _n_oled_exp = sum(1 for r in models if "oled" in str(r.get("ptype") or "").lower())
+        _n_ml_exp = sum(1 for r in models if "mini-led" in str(r.get("ptype") or "").lower() or "miniled" in str(r.get("ptype") or "").lower())
+        import sys as _sys_root
+        if "." not in _sys_root.path:
+            _sys_root.path.insert(0, ".")
+        from build_database import has_direct_rf_card as _has_rf
+        _n_rf_exp = sum(1 for r in models if _has_rf(r))
+        _m_mod = _re_root.search(r'id="statRootModels">([0-9 ]+)<', rhtml)
+        _m_oled = _re_root.search(r'id="statRootOled">([0-9 ]+)<', rhtml)
+        _m_ml = _re_root.search(r'id="statRootMiniled">([0-9 ]+)<', rhtml)
+        _m_rf = _re_root.search(r'id="statRootDirectRf">([0-9 ]+)<', rhtml)
+        assert _m_mod and int(_m_mod.group(1).replace(" ", "")) == len(models), f"statRootModels out of sync: {_m_mod.group(1) if _m_mod else None} != {len(models)}"
+        assert _m_oled and int(_m_oled.group(1).replace(" ", "")) == _n_oled_exp, "statRootOled out of sync"
+        assert _m_ml and int(_m_ml.group(1).replace(" ", "")) == _n_ml_exp, "statRootMiniled out of sync"
+        assert _m_rf and int(_m_rf.group(1).replace(" ", "")) == _n_rf_exp, f"statRootDirectRf out of sync: {_m_rf.group(1) if _m_rf else None} != {_n_rf_exp}"
+        print(f"OK: Root fallback counters match database_master.json ({len(models)} models, {_n_oled_exp} OLED, {_n_ml_exp} Mini-LED, {_n_rf_exp} direct RF)")
+    for _f_u in ("monitor_full_database.html", "index.html"):
+        with open(_f_u, "r", encoding="utf-8") as _fp_u:
+            _u_html = _fp_u.read()
+        assert "#mdlDetail > div" in _u_html and "#dtlHeaderToolsMenu .winui-menu-pop" in _u_html and "table thead th" in _u_html, f"{_f_u} missing unified WinUI 3 table/modal rules"
     print("OK: monitor_full_database.html & split index.html WinUI 3 parity check passed")
     root_sz = os.path.getsize(root_idx) if os.path.isfile(root_idx) else 0
     idx_sz = os.path.getsize("index.html")
@@ -139,6 +177,62 @@ def main() -> None:
     with open("favicon.svg", "r", encoding="utf-8") as fv_p:
         assert "#005fb8" in fv_p.read(), "favicon.svg missing WinUI 3 accent #005fb8"
     print("OK: manifest.webmanifest & favicon.svg WinUI 3 check passed")
+    import glob as _glob_seo, re as _re_seo
+    _seo_files = sorted(_glob_seo.glob("seo/*/index.html"))
+    assert len(_seo_files) == 10, f"Expected 10 SEO pages, got {len(_seo_files)}"
+    _bad_store_re = _re_seo.compile(r"onlinetrade\.ru/catalogue/monitory-c\d+/(?:[^/\"]+/)?\"|citilink\.ru/catalog/|dns-shop\.ru/catalog/.*/monitory/|regard\.ru/catalog/\d+/monitory", _re_seo.I)
+    for _sf in _seo_files:
+        with open(_sf, "r", encoding="utf-8") as _fp_s:
+            _stxt = _fp_s.read()
+        for _stok in ("--ui-surface-subtle", "--ui-badge-bg", "tabular-nums", "winui-skip-link"):
+            assert _stok in _stxt, f"{_sf} missing WinUI 3 token: {_stok}"
+        assert not _bad_store_re.search(_stxt), f"{_sf} contains generic catalog/search store URL"
+    for _fc in ("monitor_full_database.html", "index.html"):
+        with open(_fc, "r", encoding="utf-8") as _fp_c:
+            _chtml = _fp_c.read()
+        assert ("accent-color: var(--ui-accent)" in _chtml or "accent-color:var(--ui-accent)" in _chtml) and "#mdlDetail button" in _chtml, f"{_fc} missing WinUI 3 control/button rules"
+    print(f"OK: All {len(_seo_files)} SEO pages & portal WinUI 3 controls/buttons verified (0 generic store URLs)")
+    for _sf in _seo_files:
+        with open(_sf, "r", encoding="utf-8") as _fp_m:
+            _mtxt = _fp_m.read()
+        assert "max-width: 640px" in _mtxt and "min-height:36px" in _mtxt, f"{_sf} missing <=640px mobile WinUI 3 rule"
+    for _fc in ("monitor_full_database.html", "index.html"):
+        with open(_fc, "r", encoding="utf-8") as _fp_m2:
+            _m2 = _fp_m2.read()
+        assert ("max-width: 640px" in _m2 or "max-width:640px" in _m2) and ("min-height: 36px" in _m2 or "min-height:36px" in _m2), f"{_fc} missing <=640px mobile WinUI 3 rule"
+    if os.path.isfile(root_idx):
+        assert "min-height: 36px" in rhtml, "Root showcase missing <=640px min-height: 36px rule"
+    _api_files = sorted(_glob_seo.glob("api/v1/*.json"))
+    for _af in _api_files:
+        with open(_af, "r", encoding="utf-8") as _fp_a:
+            _atxt = _fp_a.read()
+        assert not _bad_store_re.search(_atxt), f"{_af} contains generic catalog/search store URL"
+    print(f"OK: Audited {len(_api_files)} api/v1/*.json files (0 generic store URLs) & <=640px mobile WinUI 3 parity across portal, root & 10 SEO pages")
+    for _ft in ("monitor_full_database.html", "index.html"):
+        with open(_ft, "r", encoding="utf-8") as _fp_t:
+            _thtml = _fp_t.read()
+        assert "footer#ftrCommunityFeedback" in _thtml and "var(--ui-shadow-md)" in _thtml and "var(--ui-border-strong) transparent" in _thtml, f"{_ft} missing unified WinUI 3 footer/toast/scrollbar tokens"
+    with open("sw.js", "r", encoding="utf-8") as _fp_sw:
+        _sw_txt = _fp_sw.read()
+    _sw_matches = _re_seo.findall(r'const\s+CACHE_NAME\s*=\s*"monitor-db-cache-[^"]+";', _sw_txt)
+    assert len(_sw_matches) == 1, f"sw.js must have exactly 1 CACHE_NAME declaration, got {len(_sw_matches)}"
+    print("OK: Verified unified WinUI 3 footer/toasts/scrollbars & single sw.js CACHE_NAME")
+    assert os.path.isfile("og-cover.png") and os.path.getsize("og-cover.png") > 10_000, "og-cover.png missing or too small"
+    with open("og-cover.png", "rb") as _fp_og:
+        assert _fp_og.read(4) == b"\x89PNG", "og-cover.png invalid PNG header"
+    with open("sitemap.xml", "r", encoding="utf-8") as _fp_sm:
+        _sm_locs = _re_seo.findall(r"<loc>https://tapocket\.github\.io/monitor_full_database/([^<]*)</loc>", _fp_sm.read())
+    assert len(_sm_locs) == 11, f"Expected 11 sitemap.xml URLs, got {len(_sm_locs)}"
+    for _loc in _sm_locs:
+        _local_f = "index.html" if not _loc else (_loc.rstrip("/") + "/index.html" if _loc.endswith("/") else _loc)
+        assert os.path.isfile(_local_f), f"sitemap.xml URL target missing on disk: {_local_f}"
+    for _ft2 in ("monitor_full_database.html", "index.html"):
+        with open(_ft2, "r", encoding="utf-8") as _fp_t2:
+            _t2 = _fp_t2.read()
+        assert "::selection" in _t2, f"{_ft2} missing ::selection"
+    if os.path.isfile(root_idx):
+        assert "::selection" in rhtml and 'addEventListener("storage"' in rhtml, "Root showcase missing ::selection or storage theme sync"
+    print(f"OK: Verified og-cover.png, all {len(_sm_locs)} sitemap.xml targets on disk, ::selection & cross-tab theme sync")
 
     print("\nALL PRE-DEPLOY CHECKS PASSED! Ready for `git add . && git commit && git push`.")
 
