@@ -32,7 +32,7 @@ def main() -> None:
         "monitor_full_database.html",
         "manifest.webmanifest",
         "sw.js",
-        "favicon.svg",
+        "favicon.svg", "favicon.ico",
         "og-cover.png",
         "yandex_verify.html",
         "robots.txt",

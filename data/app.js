@@ -1804,13 +1804,10 @@ return `<div class="bg-white dark:bg-slate-900 border-2 border-emerald-400/70 ro
 </div>
 </div>`;
 }).join("") : `<div class="col-span-3 text-center text-slate-600 py-3">В этом бюджете и диагонали нет точных совпадений — попробуйте поднять бюджет на 1 шаг или выбрать «Любая диагональ».</div>`;
-box.innerHTML = `<div class="bg-gradient-to-r from-emerald-50 via-teal-50 to-sky-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 border-2 border-emerald-400 rounded-2xl p-3.5 shadow-sm space-y-3 text-xs">
-<div class="flex flex-wrap items-center justify-between gap-2">
-<div>
-<span class="font-extrabold text-sm text-emerald-950 dark:text-emerald-300">🧭 Экспресс-подбор монитора за 30 секунд (3 простых вопроса — Топ-3 лучших варианта без воды):</span>
-<span class="text-slate-600 dark:text-slate-400 ml-1">ответьте на 3 вопроса ниже, и алгоритм мгновенно выберет 3 идеальные модели из ${DB.catalog.length.toLocaleString("ru-RU")} мониторов</span>
-</div>
-</div>
+const _wizWasOpen = Boolean(document.getElementById("dtlExpressWizard") && document.getElementById("dtlExpressWizard").open);
+box.innerHTML = `<details id="dtlExpressWizard" class="w15-panel" ${_wizWasOpen ? "open" : ""}>
+<summary><span>🧭 Экспресс-подбор за 30 секунд (Топ-3 из ${DB.catalog.length.toLocaleString("ru-RU")} моделей)</span><span class="text-[11px] font-semibold opacity-75">Раскрыть / свернуть ▾</span></summary>
+<div class="mt-2.5 space-y-3 text-xs">
 <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
 <div>
 <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">1. Для чего в первую очередь берёте монитор?</label>
@@ -1845,7 +1842,7 @@ box.innerHTML = `<div class="bg-gradient-to-r from-emerald-50 via-teal-50 to-sky
 </div>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">${cardsHtml}</div>
-</div>`;
+</div></details>`;
 const sG = document.getElementById("selWizGoal");
 const sB = document.getElementById("selWizBudget");
 const sS = document.getElementById("selWizSize");

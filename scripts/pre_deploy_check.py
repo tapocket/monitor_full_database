@@ -106,7 +106,7 @@ def main() -> None:
         assert rhtml.startswith("<!DOCTYPE html>"), "Root showcase must start cleanly with <!DOCTYPE html>"
         assert "@media print" in rhtml, "Root showcase missing @media print"
         assert "Инженерная" not in rhtml.split("</title>")[0], "Root showcase <title> must not contain 'Инженерная'"
-        ALLOWED_ROOT_FILES = {"index.html", "robots.txt", "sitemap.xml", "yandex_verify.html", "favicon.svg", "CNAME", "README.md", ".nojekyll"}
+        ALLOWED_ROOT_FILES = {"index.html", "robots.txt", "sitemap.xml", "yandex_verify.html", "favicon.svg", "favicon.ico", "CNAME", "README.md", ".nojekyll"}
         root_dir_files = {fn for fn in os.listdir(os.path.dirname(root_idx)) if not fn.startswith(".")}
         unexpected_root = sorted(root_dir_files - ALLOWED_ROOT_FILES)
         assert not unexpected_root, f"Unexpected stray files in tapocket_github_io_root/: {unexpected_root}"
@@ -233,6 +233,79 @@ def main() -> None:
     if os.path.isfile(root_idx):
         assert "::selection" in rhtml and 'addEventListener("storage"' in rhtml, "Root showcase missing ::selection or storage theme sync"
     print(f"OK: Verified og-cover.png, all {len(_sm_locs)} sitemap.xml targets on disk, ::selection & cross-tab theme sync")
+    _bat_p = os.path.normpath(os.path.join("..", "sync_to_github_desktop.bat"))
+    if os.path.isfile(_bat_p):
+        with open(_bat_p, "r", encoding="utf-8", errors="ignore") as _fp_b:
+            _btxt = _fp_b.read()
+        for _btok in (r"C:\Users\TAPOCKET\Documents\monitor_full_database", r"C:\Users\TAPOCKET\Documents\tapocket.github.io", ".git", "bot\\.env"):
+            assert _btok in _btxt, f"sync_to_github_desktop.bat missing required token: {_btok}"
+    _m_desc = str(man_j.get("description") or "")
+    assert (f"{len(models):,}".replace(",", " ") in _m_desc), f"manifest.webmanifest description model count out of sync: {_m_desc}"
+    _m_start = str(man_j.get("start_url") or "").lstrip("./")
+    assert os.path.isfile(_m_start), f"manifest.webmanifest start_url missing on disk: {_m_start}"
+    _m_icons = man_j.get("icons") or []
+    assert len(_m_icons) >= 1, "manifest.webmanifest missing icons"
+    for _ic in _m_icons:
+        _ic_f = str(_ic.get("src") or "").lstrip("./")
+        assert os.path.isfile(_ic_f), f"manifest.webmanifest icon missing on disk: {_ic_f}"
+    for _fp_pm in ("monitor_full_database.html", "index.html"):
+        with open(_fp_pm, "r", encoding="utf-8") as _f_pm:
+            _pm_txt = _f_pm.read()
+        assert "@media print" in _pm_txt and "prefers-reduced-motion" in _pm_txt, f"{_fp_pm} missing @media print or prefers-reduced-motion"
+    for _sf_pm in _seo_files:
+        with open(_sf_pm, "r", encoding="utf-8") as _f_sp:
+            _sp_txt = _f_sp.read()
+        assert "@media print" in _sp_txt and "prefers-reduced-motion" in _sp_txt, f"{_sf_pm} missing @media print or prefers-reduced-motion"
+    if os.path.isfile(root_idx):
+        assert "@media print" in rhtml and "prefers-reduced-motion" in rhtml, "Root showcase missing @media print or prefers-reduced-motion"
+    print("OK: Verified sync_to_github_desktop.bat, manifest.webmanifest icons/count, @media print & prefers-reduced-motion across all surfaces")
+    _fmt_m = f"{len(models):,}".replace(",", " ")
+    for _fp_meta in ("monitor_full_database.html", "index.html"):
+        with open(_fp_meta, "r", encoding="utf-8") as _f_mt:
+            _mt_txt = _f_mt.read()
+        assert f"Открытая база {_fmt_m} мониторов" in _mt_txt, f"{_fp_meta} meta description out of sync"
+        assert f"monitor_full_database — {_fmt_m} мониторов" in _mt_txt, f"{_fp_meta} og:title out of sync"
+        assert "#tblCatalogBody span.rounded-full" in _mt_txt, f"{_fp_meta} missing calm WinUI 3 badge rules"
+    if os.path.isfile(root_idx):
+        assert f"Открытая база {_fmt_m} мониторов" in rhtml, "Root showcase meta description out of sync"
+    print(f"OK: Verified live meta/og descriptions ({_fmt_m} models) & calm WinUI 3 badges across portal & root")
+    with open("robots.txt", "r", encoding="utf-8") as _fp_rb:
+        _rb_txt = _fp_rb.read()
+    assert "Sitemap: https://tapocket.github.io/monitor_full_database/sitemap.xml" in _rb_txt, "robots.txt missing canonical sitemap URL"
+    for _fp_can in ("monitor_full_database.html", "index.html"):
+        with open(_fp_can, "r", encoding="utf-8") as _f_c:
+            _ct = _f_c.read()
+        assert 'rel="canonical"' in _ct and "https://tapocket.github.io/monitor_full_database/" in _ct, f"{_fp_can} missing canonical link"
+    if os.path.isfile(root_idx):
+        assert 'rel="canonical"' in rhtml and "https://tapocket.github.io/" in rhtml, "Root showcase missing canonical link"
+    for _sf_c in _seo_files:
+        with open(_sf_c, "r", encoding="utf-8") as _f_sc:
+            _sct = _f_sc.read()
+        assert 'rel="canonical"' in _sct, f"{_sf_c} missing canonical link"
+    print("OK: Verified robots.txt sitemap pointer & <link rel=canonical> across portal, root & all 10 SEO pages")
+    assert os.path.isfile("favicon.ico") and os.path.getsize("favicon.ico") > 500, "portal favicon.ico missing"
+    if os.path.isfile(root_idx):
+        assert os.path.isfile(os.path.join(os.path.dirname(root_idx), "favicon.ico")), "root favicon.ico missing"
+        assert "og:image" in rhtml and "og:url" in rhtml, "root missing og:image or og:url"
+    for _fp_w96 in ("monitor_full_database.html", "index.html"):
+        with open(_fp_w96, "r", encoding="utf-8") as _f_w96:
+            _w96_txt = _f_w96.read()
+        assert any(k in _w96_txt for k in ("rgba(0, 0, 0, 0.74)", "rgba(0,0,0,0.74)", "rgba(0,0,0,.74)")), f"{_fp_w96} missing opaque #mdlDetail backdrop"
+        assert any(k in _w96_txt for k in ("opacity: 1 !important", "opacity:1 !important", "opacity:1!important")), f"{_fp_w96} missing opaque #mdlDetail > div rule"
+        assert "#e8f7ff" in _w96_txt, f"{_fp_w96} missing readable dark active tab text color"
+        assert "favicon.ico" in _w96_txt, f"{_fp_w96} missing favicon.ico link"
+    with open("data/app.js", "r", encoding="utf-8") as _fp_aj:
+        _aj = _fp_aj.read()
+    with open("data/app_extras.js", "r", encoding="utf-8") as _fp_ae:
+        _ae = _fp_ae.read()
+    assert "dtlExpressWizard" in (_aj + _ae), "split JS missing collapsed dtlExpressWizard"
+    for _sf_ld in _seo_files:
+        with open(_sf_ld, "r", encoding="utf-8") as _f_ld:
+            _ld_txt = _f_ld.read()
+        assert "og:image" in _ld_txt or "og:title" in _ld_txt, f"{_sf_ld} missing OpenGraph tags"
+        for _ld_m in _re_seo.findall(r'<script type="application/ld\+json">([\s\S]*?)</script>', _ld_txt):
+            json.loads(_ld_m)
+    print("OK: Verified opaque #mdlDetail, readable active tab, collapsed #dtlExpressWizard, favicon.ico & valid JSON-LD")
 
     print("\nALL PRE-DEPLOY CHECKS PASSED! Ready for `git add . && git commit && git push`.")
 
