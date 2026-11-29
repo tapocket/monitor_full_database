@@ -515,7 +515,7 @@ def filter_dual_mode(max_rub: int | None = None, limit: int = 5) -> list[dict]:
         if not ("dual-mode" in hay or "dual mode" in hay or ("/" in str(r.get("hz") or "") and any(ch.isdigit() for ch in str(r.get("hz") or "")))):
             continue
         hand = int(r.get("hand") or 0)
-        if max_rub and (hand <= 0 or hand > max_rub):
+        if max_rub and hand > 0 and hand > max_rub:
             continue
         pool.append(r)
     tier_rank = {"S+": 0, "S": 1, "A+": 2, "A": 3, "B+": 4, "B": 5}
@@ -638,7 +638,7 @@ def filter_by_hz(min_hz: int, max_rub: int | None = None, limit: int = 5) -> lis
         if hz_val < min_hz:
             continue
         hand = int(r.get("hand") or 0)
-        if max_rub and (hand <= 0 or hand > max_rub):
+        if max_rub and hand > 0 and hand > max_rub:
             continue
         pool.append(r)
     tier_rank = {"S+": 0, "S": 1, "A+": 2, "A": 3, "B+": 4, "B": 5}
@@ -678,7 +678,7 @@ def filter_by_kvm(max_rub: int | None = None, limit: int = 5) -> list[dict]:
         if not has_kvm:
             continue
         hand = int(r.get("hand") or 0)
-        if max_rub and (hand <= 0 or hand > max_rub):
+        if max_rub and hand > 0 and hand > max_rub:
             continue
         pool.append(r)
     tier_rank = {"S+": 0, "S": 1, "A+": 2, "A": 3, "B+": 4, "B": 5}
@@ -707,7 +707,7 @@ def filter_by_4k(max_rub: int | None = None, limit: int = 5) -> list[dict]:
         if "3840" not in res_s and "4k" not in cat_s:
             continue
         hand = int(r.get("hand") or 0)
-        if max_rub and (hand <= 0 or hand > max_rub):
+        if max_rub and hand > 0 and hand > max_rub:
             continue
         pool.append(r)
     tier_rank = {"S+": 0, "S": 1, "A+": 2, "A": 3, "B+": 4, "B": 5}
@@ -726,7 +726,7 @@ def filter_by_ultrawide(max_rub: int | None = None, limit: int = 5) -> list[dict
         if not any(k in res_s for k in ("3440", "5120", "3840x1600", "uwqhd", "dqhd")) and not any(k in asp_s for k in ("21:9", "32:9")):
             continue
         hand = int(r.get("hand") or 0)
-        if max_rub and (hand <= 0 or hand > max_rub):
+        if max_rub and hand > 0 and hand > max_rub:
             continue
         pool.append(r)
     tier_rank = {"S+": 0, "S": 1, "A+": 2, "A": 3, "B+": 4, "B": 5}
@@ -768,7 +768,7 @@ def filter_by_brand(brand_query: str, max_rub: int | None = None, limit: int = 5
         if q not in hay:
             continue
         hand = int(r.get("hand") or 0)
-        if max_rub and (hand <= 0 or hand > max_rub):
+        if max_rub and hand > 0 and hand > max_rub:
             continue
         pool.append(r)
     tier_rank = {"S+": 0, "S": 1, "A+": 2, "A": 3, "B+": 4, "B": 5}
@@ -807,7 +807,7 @@ def filter_by_size(diag: float, max_rub: int | None = None, limit: int = 5) -> l
         if abs(d - diag) > 0.8:
             continue
         hand = int(r.get("hand") or 0)
-        if max_rub and (hand <= 0 or hand > max_rub):
+        if max_rub and hand > 0 and hand > max_rub:
             continue
         pool.append(r)
     tier_rank = {"S+": 0, "S": 1, "A+": 2, "A": 3, "B+": 4, "B": 5}
@@ -875,7 +875,7 @@ def filter_true_hdr(max_rub: int | None = None, limit: int = 5) -> list[dict]:
         if not ("oled" in ptype or zones >= 300):
             continue
         hand = int(r.get("hand") or 0)
-        if max_rub and (hand <= 0 or hand > max_rub):
+        if max_rub and hand > 0 and hand > max_rub:
             continue
         pool.append(r)
     tier_rank = {"S+": 0, "S": 1, "A+": 2, "A": 3, "B": 4}
@@ -890,7 +890,6 @@ def pick_monitor_of_the_day() -> dict | None:
     pool = [
         r for r in CATALOG
         if str(r.get("tier") or "").startswith("S")
-        and int(r.get("hand") or 0) > 0
         and any(isinstance(s, dict) and "/product/" in str(s.get("url", "")) for s in (r.get("stores") or []))
     ]
     if not pool:
@@ -975,7 +974,7 @@ def filter_panel_tech(tech_kind: str, diag: float | None = None, max_rub: int | 
             except (TypeError, ValueError):
                 continue
         hand = int(r.get("hand") or 0)
-        if max_rub and (hand <= 0 or hand > max_rub):
+        if max_rub and hand > 0 and hand > max_rub:
             continue
         pool.append(r)
     tier_rank = {"S+": 0, "S": 1, "A+": 2, "A": 3, "B+": 4, "B": 5}
@@ -1492,6 +1491,945 @@ def load_local_env() -> None:
         os.environ["TELEGRAM_BOT_TOKEN"] = os.environ["BOT_TOKEN"]
 
 
+
+
+async def cmd_new2026(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top verified 2026 monitor releases with direct store cards."""
+    pool = [
+        r for r in CATALOG
+        if int(r.get("year") or 0) >= 2026
+        and any(isinstance(s, dict) and "/product/" in str(s.get("url", "")) for s in (r.get("stores") or []))
+    ]
+    if not pool:
+        pool = [r for r in CATALOG if int(r.get("year") or 0) >= 2026]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("max_hz") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Новинки 2026 года пока не найдены.")
+        return
+    lines = ["Топ новинок мониторов 2026 года (с прямыми карточками):"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}, {m.get('ptype')}, Тир {m.get('tier')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_dp21(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top monitors with DisplayPort 2.1 (UHBR)."""
+    pool = [r for r in CATALOG if re.search(r"(dp\s*2\.1|displayport\s*2\.1|uhbr)", str(r.get("ports") or ""), re.I)]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Мониторы с DisplayPort 2.1 не найдены.")
+        return
+    lines = ["Топ мониторов с DisplayPort 2.1 (UHBR):"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}, {m.get('ptype')}, Тир {m.get('tier')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_usbc(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top monitors with USB-C Power Delivery 90W+ / Thunderbolt."""
+    pool = [r for r in CATALOG if re.search(r"(90\s*w|96\s*w|98\s*w|100\s*w|140\s*w|thunderbolt\s*4|pd\s*9|pd\s*100)", str(r.get("ports") or ""), re.I)]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Мониторы с USB-C PD 90W+ не найдены.")
+        return
+    lines = ["Топ мониторов с USB-C Power Delivery 90–100W+:"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}, {m.get('ptype')}, Тир {m.get('tier')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_tandem(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 4th-Gen Tandem WOLED / Penta Tandem OLED monitors."""
+    pool = [r for r in CATALOG if "tandem" in (str(r.get("ptype") or "") + " " + str(r.get("panel_gen") or "") + " " + str(r.get("pmodel") or "")).lower()]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Мониторы Tandem OLED пока не найдены.")
+        return
+    lines = ["Топ мониторов Tandem OLED 2025–2026:"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}, Тир {m.get('tier')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_mac(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 4K/5K/6K HiDPI monitors with USB-C Power Delivery for MacBook."""
+    pool = [
+        r for r in CATALOG
+        if any(k in str(r.get("res") or "") for k in ("3840", "5120", "6016"))
+        and re.search(r"(90\s*w|96\s*w|98\s*w|100\s*w|140\s*w|thunderbolt\s*4|pd\s*9|pd\s*100)", str(r.get("ports") or ""), re.I)
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("HiDPI-мониторы для MacBook не найдены.")
+        return
+    lines = ["Топ 4K/5K/6K мониторов для MacBook (USB-C PD 90W+ / Thunderbolt):"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}, {m.get('ptype')}, Тир {m.get('tier')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_glossy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top glossy / semi-glossy OLED monitors."""
+    pool = [
+        r for r in CATALOG
+        if "oled" in str(r.get("ptype") or "").lower()
+        and re.search(r"(gloss|глян|semi-gloss|trueblack|blackshield)", str(r.get("coat") or ""), re.I)
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Глянцевые OLED-мониторы не найдены.")
+        return
+    lines = ["Топ глянцевых / полуглянцевых OLED-мониторов:"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}, Тир {m.get('tier')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_white(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top white/silver monitors 2024-2026."""
+    pool = [
+        r for r in CATALOG
+        if int(r.get("year") or 0) >= 2024
+        and re.search(r"(white|ice|белы|серебр|-w\b|qrfw|urxw|sa-w|wp-w|s2725qc)", (str(r.get("model") or "") + " " + str(r.get("comm") or "")), re.I)
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Белые мониторы 2024–2026 не найдены.")
+        return
+    lines = ["Топ белых / серебристых мониторов 2024–2026:"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}, {m.get('ptype')}, Тир {m.get('tier')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_ultrawide_oled(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 34-49 inch Ultrawide OLED monitors."""
+    pool = [r for r in CATALOG if "oled" in str(r.get("ptype") or "").lower() and float(r.get("diag") or 0) >= 34]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Ультраширокие OLED-мониторы не найдены.")
+        return
+    lines = ["Топ ультрашироких OLED-мониторов 34″–49″:"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}, Тир {m.get('tier')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_miniled_4k(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 4K Mini-LED monitors."""
+    pool = [
+        r for r in CATALOG
+        if "3840" in str(r.get("res") or "")
+        and "oled" not in str(r.get("ptype") or "").lower()
+        and ("mini-led" in str(r.get("ptype") or "").lower() or (isinstance(r.get("zones"), (int, float)) and r["zones"] >= 300))
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("4K Mini-LED мониторы не найдены.")
+        return
+    lines = ["Топ 4K Mini-LED мониторов с FALD:"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}, {m.get('ptype')}, Тир {m.get('tier')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_ps5(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 4K 120Hz+ HDMI 2.1 VRR monitors for PS5 Pro / Xbox Series X."""
+    pool = [
+        r for r in CATALOG
+        if "3840" in str(r.get("res") or "")
+        and "hdmi 2.1" in str(r.get("ports") or "").lower()
+        and int(r.get("max_hz") or 0) >= 120
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Мониторы для PS5 Pro не найдены.")
+        return
+    lines = ["Топ 4K HDMI 2.1 мониторов для PS5 Pro / Xbox Series X:"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″, {m.get('hz')}, {m.get('ptype')}, Тир {m.get('tier')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_similar(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Find similar 2025-2026 monitors by model name query."""
+    q = " ".join(context.args).strip().lower() if getattr(context, "args", None) else ""
+    if not q:
+        await update.message.reply_text("Использование: /similar <название модели>, например: /similar PG32UCDM")
+        return
+    base = next((r for r in CATALOG if q in str(r.get("model") or "").lower()), None)
+    if not base:
+        await update.message.reply_text(f"Модель по запросу '{q}' не найдена.")
+        return
+    b_diag = float(base.get("diag") or 27)
+    b_oled = "oled" in str(base.get("ptype") or "").lower()
+    pool = [
+        r for r in CATALOG
+        if r.get("id") != base.get("id")
+        and int(r.get("year") or 0) >= 2025
+        and abs(float(r.get("diag") or 0) - b_diag) <= 1.5
+        and (("oled" in str(r.get("ptype") or "").lower()) == b_oled)
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:6]
+    if not top:
+        await update.message.reply_text(f"Похожие модели 2025–2026 для {base.get('model')} не найдены.")
+        return
+    lines = [f"Похожие модели 2025–2026 для {base.get('model')}:"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('year')}, {m.get('diag')}″ {m.get('res')}, {m.get('hz')}, {m.get('ptype')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_portable(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top portable 13-18 inch OLED/IPS monitors."""
+    pool = [r for r in CATALOG if 10.0 <= float(r.get("diag") or 0) <= 18.5]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Портативные мониторы не найдены.")
+        return
+    lines = ["Топ портативных мониторов 13″–18″ (USB-C):"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}, {m.get('ptype')}, Тир {m.get('tier')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_oled27_4k(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 27-inch 4K OLED (166 PPI) monitors."""
+    pool = [
+        r for r in CATALOG
+        if "oled" in str(r.get("ptype") or "").lower()
+        and 26.0 <= float(r.get("diag") or 0) <= 27.5
+        and "3840" in str(r.get("res") or "")
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("27″ 4K OLED мониторы не найдены.")
+        return
+    lines = ["Топ 27″ 4K OLED мониторов (166 PPI):"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″, {m.get('hz')}, {m.get('ptype')}, Тир {m.get('tier')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_oled32_4k(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 32-inch 4K OLED monitors."""
+    pool = [
+        r for r in CATALOG
+        if "oled" in str(r.get("ptype") or "").lower()
+        and 31.0 <= float(r.get("diag") or 0) <= 32.5
+        and "3840" in str(r.get("res") or "")
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("32″ 4K OLED мониторы не найдены.")
+        return
+    lines = ["Топ 32″ 4K OLED мониторов (QD-OLED и Tandem WOLED):"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″, {m.get('hz')}, {m.get('ptype')}, Тир {m.get('tier')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_qhd_oled(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 27-inch QHD OLED monitors."""
+    pool = [
+        r for r in CATALOG
+        if "oled" in str(r.get("ptype") or "").lower()
+        and 26.0 <= float(r.get("diag") or 0) <= 27.5
+        and "2560" in str(r.get("res") or "")
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("27″ QHD OLED мониторы не найдены.")
+        return
+    lines = ["Топ 27″ QHD OLED мониторов (240–540 Гц):"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″, {m.get('hz')}, {m.get('ptype')}, Тир {m.get('tier')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_ips_black(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top IPS Black 2000:1-3000:1 monitors."""
+    pool = [
+        r for r in CATALOG
+        if "ips" in str(r.get("ptype") or "").lower()
+        and (
+            "ips black" in (str(r.get("ptype") or "") + " " + str(r.get("pmodel") or "") + " " + str(r.get("panel_gen") or "")).lower()
+            or (isinstance(r.get("cr"), (int, float)) and r["cr"] >= 2000)
+            or "2000:1" in str(r.get("cr") or "")
+            or "3000:1" in str(r.get("cr") or "")
+        )
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Мониторы IPS Black не найдены.")
+        return
+    lines = ["Топ мониторов IPS Black (контраст 2000:1–3000:1):"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}, Тир {m.get('tier')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_pivot(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 2024-2026 monitors with Pivot 90° vertical rotation."""
+    pool = [
+        r for r in CATALOG
+        if int(r.get("year") or 0) >= 2024
+        and re.search(r"(pivot|портрет|поворот на 90|90°)", str(r.get("ergo") or ""), re.I)
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Мониторы с Pivot 90° не найдены.")
+        return
+    lines = ["Топ мониторов 2024–2026 с портретным режимом Pivot 90°:"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}, {m.get('ptype')}, Тир {m.get('tier')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_reviewed(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top monitors with direct RTINGS / TFTCentral instrumental reviews."""
+    pool = [
+        r for r in CATALOG
+        if str(r.get("rev_url") or "").strip().startswith("http")
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Мониторы с прямыми инструментальными обзорами не найдены.")
+        return
+    lines = ["Топ мониторов с прямыми инструментальными обзорами (RTINGS / TFTCentral):"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}, {m.get('rev_auth') or 'Обзор'}) — {m.get('rev_url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_daisy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 2024-2026 monitors with USB-C 90W+ / Thunderbolt / Daisy Chain."""
+    pool = [
+        r for r in CATALOG
+        if int(r.get("year") or 0) >= 2024
+        and re.search(r"(daisy|mst|dp out|thunderbolt|usb-c.*(90|96|100|140)\s*w)", str(r.get("ports") or "") + " " + str(r.get("comm") or ""), re.I)
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Мониторы с USB-C 90W+ / Daisy Chain не найдены.")
+        return
+    lines = ["Топ мониторов 2024–2026 с USB-C 90W+ / Thunderbolt и Daisy Chain:"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}, Тир {m.get('tier')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_hdr1000(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 2024-2026 monitors with HDR >= 1000 nits peak brightness."""
+    pool = [
+        r for r in CATALOG
+        if int(r.get("year") or 0) >= 2024
+        and isinstance(r.get("hdr"), (int, float))
+        and r["hdr"] >= 1000
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("hdr") or 0), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Мониторы с HDR 1000+ нит не найдены.")
+        return
+    lines = ["Топ мониторов 2024–2026 с HDR 1000+ нит:"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('ptype')}, HDR {m.get('hdr')} нит, Тир {m.get('tier')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_matte_oled(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top OLED monitors with matte / Glare Free anti-reflection coating."""
+    pool = [
+        r for r in CATALOG
+        if "oled" in str(r.get("ptype") or "").lower()
+        and re.search(r"(мат|mat|aglr|glare free)", str(r.get("coat") or ""), re.I)
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Матовые OLED-мониторы не найдены.")
+        return
+    lines = ["Топ матовых OLED-мониторов (WOLED / Glare Free):"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}, {m.get('ptype')}, Тир {m.get('tier')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_speakers(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 2024-2026 monitors with built-in speakers."""
+    pool = [
+        r for r in CATALOG
+        if int(r.get("year") or 0) >= 2024
+        and bool(r.get("has_spk"))
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Мониторы со встроенными динамиками не найдены.")
+        return
+    lines = ["Топ мониторов 2024–2026 со встроенными динамиками:"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('spk')}, Тир {m.get('tier')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_color_pro(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 2024-2026 color-accurate monitors for photo/video grading."""
+    pool = [
+        r for r in CATALOG
+        if int(r.get("year") or 0) >= 2024
+        and (
+            re.search(r"(9[89]|100)", str(r.get("dci") or ""))
+            or re.search(r"(9[89]|100)", str(r.get("argb") or ""))
+            or "proart" in str(r.get("model") or "").lower()
+            or "ultrasharp" in str(r.get("model") or "").lower()
+        )
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Мониторы для цветокоррекции не найдены.")
+        return
+    lines = ["Топ мониторов 2024–2026 для фото и цветокоррекции (98–100% DCI-P3):"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('ptype')}, DCI-P3 {m.get('dci')}, Тир {m.get('tier')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_esports24(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 24-25 inch 240-540Hz esports monitors."""
+    pool = [
+        r for r in CATALOG
+        if 23.5 <= float(r.get("diag") or 0) <= 25.5
+        and int(r.get("max_hz") or 0) >= 240
+    ]
+    pool.sort(key=lambda x: (-int(x.get("max_hz") or 0), TIER_RANK.get(str(x.get("tier") or "").split()[0], 9)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Киберспортивные 24–25″ мониторы 240+ Гц не найдены.")
+        return
+    lines = ["Топ киберспортивных 24–25″ мониторов (240–540+ Гц):"]
+    for i, m in enumerate(top, 1):
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}, {m.get('ptype')}, Тир {m.get('tier')})")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_rf_oled(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top OLED monitors with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if "oled" in str(r.get("ptype") or "").lower()
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("OLED-мониторы с прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ OLED-мониторов с прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_rf_miniled(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top Mini-LED monitors with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if "mini-led" in str(r.get("ptype") or "").lower()
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Mini-LED мониторы с прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ Mini-LED мониторов с прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_rf_4k(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 4K monitors with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if "3840" in str(r.get("res") or "")
+        and int(r.get("year") or 0) >= 2024
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("4K-мониторы с прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ 4K-мониторов 2024–2026 с прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('hz')}, {m.get('ptype')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_rf_qhd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top QHD 2560x1440 monitors with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if "2560" in str(r.get("res") or "")
+        and int(r.get("year") or 0) >= 2024
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("QHD-мониторы с прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ QHD-мониторов 2024–2026 с прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('hz')}, {m.get('ptype')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_rf_usbc(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top USB-C / Thunderbolt monitors with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if int(r.get("year") or 0) >= 2024
+        and re.search(r"(usb-c|type-c|thunderbolt)", str(r.get("ports") or ""), re.I)
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("USB-C мониторы с прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ мониторов с USB-C / Thunderbolt и прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_rf_ultrawide(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top Ultrawide (21:9 / 32:9) monitors with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if ("3440" in str(r.get("res") or "") or "5120" in str(r.get("res") or ""))
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Ultrawide-мониторы с прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ Ultrawide-мониторов с прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_rf_kvm(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top KVM monitors with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if bool(r.get("has_kvm"))
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("KVM-мониторы с прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ KVM-мониторов с прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_rf_240hz(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 240Hz+ monitors with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if int(r.get("max_hz") or 0) >= 240
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("max_hz") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Мониторы 240+ Гц с прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ мониторов 240–540 Гц с прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_rf_hdr1000(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top HDR1000+ monitors with verified direct RF store links."""
+    def _hdr_val(r):
+        m_h = re.search(r"\d+", str(r.get("hdr") or ""))
+        return int(m_h.group(0)) if m_h else 0
+    pool = [
+        r for r in CATALOG
+        if _hdr_val(r) >= 1000
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -_hdr_val(x)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Мониторы HDR1000+ с прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ мониторов HDR1000+ (1000+ нит) с прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, HDR {m.get('hdr')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_rf_34uw(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 34-inch Ultrawide monitors with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if 33.5 <= float(r.get("diag") or 0) <= 35.0
+        and ("3440" in str(r.get("res") or "") or "21:9" in str(r.get("aspect") or ""))
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("34″ Ultrawide мониторы с прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ 34″ Ultrawide (3440×1440) мониторов с прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_rf_white(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top white monitors with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if any(w in (str(r.get("model") or "") + " " + str(r.get("comm") or "")).lower() for w in ("white", "бел", "-w", "ice", "snow"))
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Белые мониторы с прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ белых мониторов с прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_rf_glossy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top glossy OLED monitors with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if "oled" in str(r.get("ptype") or "").lower()
+        and any(g in str(r.get("coat") or "").lower() for g in ("глянц", "glossy", "semi-gloss"))
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Глянцевые OLED-мониторы с прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ глянцевых OLED-мониторов с прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_rf_dp21(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top DisplayPort 2.1 monitors with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if ("dp 2.1" in str(r.get("ports") or "").lower() or "displayport 2.1" in str(r.get("ports") or "").lower())
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Мониторы с DisplayPort 2.1 и прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ мониторов с DisplayPort 2.1 и прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_rf_tandem(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top Tandem OLED monitors with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if "tandem" in (str(r.get("ptype") or "") + " " + str(r.get("panel_gen") or "") + " " + str(r.get("pmodel") or "")).lower()
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Tandem OLED мониторы с прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ Tandem OLED мониторов с прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_rf_ps5(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top PS5 Pro / HDMI 2.1 monitors with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if "hdmi 2.1" in str(r.get("ports") or "").lower()
+        and int(r.get("max_hz") or 0) >= 120
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Мониторы с HDMI 2.1 для PS5 Pro и прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ мониторов для PS5 Pro (HDMI 2.1, 120+ Гц) с прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_rf_curved(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top curved monitors with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if any(k in (str(r.get("ptype") or "") + " " + str(r.get("comm") or "") + " " + str(r.get("model") or "")).lower() for k in ("curved", "изогнут", "1000r", "1500r", "1800r", "800r"))
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Изогнутые мониторы с прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ изогнутых мониторов (Curved) с прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_rf_portable(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top portable monitors with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if (float(r.get("diag") or 99) <= 18.5 or "портатив" in str(r.get("use") or "").lower() or "portable" in str(r.get("model") or "").lower())
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Портативные мониторы с прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ портативных мониторов с прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_rf_color(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top color-accurate creator monitors with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if any(k in (str(r.get("use") or "") + " " + str(r.get("model") or "") + " " + str(r.get("comm") or "")).lower() for k in ("proart", "ultrasharp", "color", "цветокор", "дизайн", "фото", "pd27", "pd32", "sw27"))
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Профессиональные мониторы для цвета с прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ мониторов для цветокоррекции и дизайна с прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_rf_24fhd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 24-inch Full HD monitors with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if 23.0 <= float(r.get("diag") or 0) <= 25.0
+        and "1920" in str(r.get("res") or "")
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("max_hz") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("24″ Full HD мониторы с прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ 24″ Full HD мониторов с прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_rf_reviewed(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top RTINGS/TFTCentral reviewed monitors with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if bool(r.get("rev_url"))
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Мониторы с обзорами и прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ мониторов с независимыми замерами и прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_rf_new2026(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 2025-2026 monitor releases with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if int(r.get("year") or 0) >= 2025
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (-int(x.get("year") or 0), TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("max_hz") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Новинки 2025–2026 с прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ новинок 2025–2026 с прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('year')}, {m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_rf_speakers(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top monitors with built-in speakers and verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if bool(r.get("has_spk"))
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Мониторы со встроенными динамиками и прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ мониторов со встроенными динамиками и прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
 def main() -> None:
     load_local_env()
     token = os.environ.get("TELEGRAM_BOT_TOKEN")
@@ -1527,6 +2465,52 @@ def main() -> None:
     app.add_handler(CommandHandler("myalerts", cmd_myalerts))
     app.add_handler(CommandHandler("delalert", cmd_delalert))
     app.add_handler(CommandHandler("pvz", cmd_pvz))
+    app.add_handler(CommandHandler("new2026", cmd_new2026))
+    app.add_handler(CommandHandler("dp21", cmd_dp21))
+    app.add_handler(CommandHandler("usbc", cmd_usbc))
+    app.add_handler(CommandHandler("tandem", cmd_tandem))
+    app.add_handler(CommandHandler("mac", cmd_mac))
+    app.add_handler(CommandHandler("glossy", cmd_glossy))
+    app.add_handler(CommandHandler("white", cmd_white))
+    app.add_handler(CommandHandler("ultrawide_oled", cmd_ultrawide_oled))
+    app.add_handler(CommandHandler("miniled_4k", cmd_miniled_4k))
+    app.add_handler(CommandHandler("ps5", cmd_ps5))
+    app.add_handler(CommandHandler("similar", cmd_similar))
+    app.add_handler(CommandHandler("portable", cmd_portable))
+    app.add_handler(CommandHandler("oled27_4k", cmd_oled27_4k))
+    app.add_handler(CommandHandler("oled32_4k", cmd_oled32_4k))
+    app.add_handler(CommandHandler("qhd_oled", cmd_qhd_oled))
+    app.add_handler(CommandHandler("ips_black", cmd_ips_black))
+    app.add_handler(CommandHandler("pivot", cmd_pivot))
+    app.add_handler(CommandHandler("reviewed", cmd_reviewed))
+    app.add_handler(CommandHandler("daisy", cmd_daisy))
+    app.add_handler(CommandHandler("hdr1000", cmd_hdr1000))
+    app.add_handler(CommandHandler("matte_oled", cmd_matte_oled))
+    app.add_handler(CommandHandler("speakers", cmd_speakers))
+    app.add_handler(CommandHandler("color_pro", cmd_color_pro))
+    app.add_handler(CommandHandler("esports24", cmd_esports24))
+    app.add_handler(CommandHandler("rf_oled", cmd_rf_oled))
+    app.add_handler(CommandHandler("rf_miniled", cmd_rf_miniled))
+    app.add_handler(CommandHandler("rf_4k", cmd_rf_4k))
+    app.add_handler(CommandHandler("rf_qhd", cmd_rf_qhd))
+    app.add_handler(CommandHandler("rf_usbc", cmd_rf_usbc))
+    app.add_handler(CommandHandler("rf_ultrawide", cmd_rf_ultrawide))
+    app.add_handler(CommandHandler("rf_kvm", cmd_rf_kvm))
+    app.add_handler(CommandHandler("rf_240hz", cmd_rf_240hz))
+    app.add_handler(CommandHandler("rf_hdr1000", cmd_rf_hdr1000))
+    app.add_handler(CommandHandler("rf_34uw", cmd_rf_34uw))
+    app.add_handler(CommandHandler("rf_white", cmd_rf_white))
+    app.add_handler(CommandHandler("rf_glossy", cmd_rf_glossy))
+    app.add_handler(CommandHandler("rf_dp21", cmd_rf_dp21))
+    app.add_handler(CommandHandler("rf_tandem", cmd_rf_tandem))
+    app.add_handler(CommandHandler("rf_ps5", cmd_rf_ps5))
+    app.add_handler(CommandHandler("rf_curved", cmd_rf_curved))
+    app.add_handler(CommandHandler("rf_portable", cmd_rf_portable))
+    app.add_handler(CommandHandler("rf_color", cmd_rf_color))
+    app.add_handler(CommandHandler("rf_24fhd", cmd_rf_24fhd))
+    app.add_handler(CommandHandler("rf_reviewed", cmd_rf_reviewed))
+    app.add_handler(CommandHandler("rf_new2026", cmd_rf_new2026))
+    app.add_handler(CommandHandler("rf_speakers", cmd_rf_speakers))
     app.add_handler(CallbackQueryHandler(on_callback))
     app.add_handler(InlineQueryHandler(inline_query))
     print(f"Telegram bot (menu + compare + inline + alerts) started ({len(CATALOG)} models)...")

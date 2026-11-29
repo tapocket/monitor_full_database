@@ -1241,6 +1241,31 @@ def build_static_api(master: dict, outdir: str) -> None:
             "monitors": "api/v1/monitors.json",
             "5k_ultrawide": "api/v1/5k_ultrawide.json",
             "esports_360hz": "api/v1/esports_360hz.json",
+            "new_2025_2026": "api/v1/new_2025_2026.json",
+            "usb_c_pd": "api/v1/usb_c_pd.json",
+            "dp21": "api/v1/dp21.json",
+            "tandem_oled": "api/v1/tandem_oled.json",
+            "glossy_oled": "api/v1/glossy_oled.json",
+            "white_monitors": "api/v1/white_monitors.json",
+            "ps5_pro": "api/v1/ps5_pro.json",
+            "portable": "api/v1/portable.json",
+            "kvm": "api/v1/kvm.json",
+            "eye_care": "api/v1/eye_care.json",
+            "reviewed_pro": "api/v1/reviewed_pro.json",
+            "dual_mode": "api/v1/dual_mode.json",
+            "matte_oled": "api/v1/matte_oled.json",
+            "color_pro": "api/v1/color_pro.json",
+            "direct_rf": "api/v1/direct_rf.json",
+            "direct_rf_2025_2026": "api/v1/direct_rf_2025_2026.json",
+            "direct_rf_oled": "api/v1/direct_rf_oled.json",
+            "direct_rf_miniled": "api/v1/direct_rf_miniled.json",
+            "direct_rf_usbc": "api/v1/direct_rf_usbc.json",
+            "direct_rf_kvm": "api/v1/direct_rf_kvm.json",
+            "direct_rf_240hz": "api/v1/direct_rf_240hz.json",
+            "direct_rf_4k": "api/v1/direct_rf_4k.json",
+            "direct_rf_qhd": "api/v1/direct_rf_qhd.json",
+            "direct_rf_reviewed": "api/v1/direct_rf_reviewed.json",
+            "direct_rf_speakers": "api/v1/direct_rf_speakers.json",
         },
     }
 
@@ -1259,6 +1284,56 @@ def build_static_api(master: dict, outdir: str) -> None:
     esports_360_rows = [m for m in (master.get("catalog") or []) if int(m.get("max_hz") or m.get("hz") or 0) >= 360]
     dump_j("5k_ultrawide.json", fivek_uw_rows)
     dump_j("esports_360hz.json", esports_360_rows)
+    new_25_26_rows = [m for m in (master.get("catalog") or []) if int(m.get("year") or 0) >= 2025]
+    usbc_pd_rows = [m for m in (master.get("catalog") or []) if re.search(r"(usb-c|type-c|thunderbolt).{0,25}(pd|w|вт|заряд)|pd\s*\d{2,3}", str(m.get("ports") or ""), re.I)]
+    dump_j("new_2025_2026.json", new_25_26_rows)
+    dump_j("usb_c_pd.json", usbc_pd_rows)
+    dp21_rows = [m for m in (master.get("catalog") or []) if re.search(r"(dp\s*2\.1|displayport\s*2\.1|uhbr)", str(m.get("ports") or ""), re.I)]
+    dump_j("dp21.json", dp21_rows)
+    tandem_rows = [m for m in (master.get("catalog") or []) if "tandem" in (str(m.get("ptype") or "") + " " + str(m.get("panel_gen") or "") + " " + str(m.get("pmodel") or "")).lower()]
+    dump_j("tandem_oled.json", tandem_rows)
+    glossy_oled_rows = [m for m in (master.get("catalog") or []) if "oled" in str(m.get("ptype") or "").lower() and re.search(r"(gloss|глян|semi-gloss|trueblack|blackshield)", str(m.get("coat") or ""), re.I)]
+    dump_j("glossy_oled.json", glossy_oled_rows)
+    white_rows = [m for m in (master.get("catalog") or []) if int(m.get("year") or 0) >= 2024 and re.search(r"(white|ice|белы|серебр|-w\b|qrfw|urxw|sa-w|wp-w|s2725qc)", (str(m.get("model") or "") + " " + str(m.get("comm") or "")), re.I)]
+    dump_j("white_monitors.json", white_rows)
+    ps5_rows = [m for m in (master.get("catalog") or []) if "3840" in str(m.get("res") or "") and "hdmi 2.1" in str(m.get("ports") or "").lower() and int(m.get("max_hz") or 0) >= 120]
+    dump_j("ps5_pro.json", ps5_rows)
+    portable_rows = [m for m in (master.get("catalog") or []) if 10.0 <= float(m.get("diag") or 0) <= 18.5]
+    dump_j("portable.json", portable_rows)
+    kvm_rows = [m for m in (master.get("catalog") or []) if bool(m.get("has_kvm"))]
+    dump_j("kvm.json", kvm_rows)
+    eye_care_rows = [m for m in (master.get("catalog") or []) if int(m.get("year") or 0) >= 2024 and "ips" in str(m.get("ptype") or "").lower() and ((isinstance(m.get("cr"), (int, float)) and m["cr"] >= 1500) or "1500" in str(m.get("cr") or "") or "2000" in str(m.get("cr") or "") or "3000" in str(m.get("cr") or ""))]
+    dump_j("eye_care.json", eye_care_rows)
+    reviewed_pro_rows = [m for m in (master.get("catalog") or []) if str(m.get("rev_url") or "").strip().startswith("http")]
+    dump_j("reviewed_pro.json", reviewed_pro_rows)
+    dual_mode_rows = [m for m in (master.get("catalog") or []) if re.search(r"(dual[\s-]?mode|480\s*гц.*4k|4k.*480|320\s*гц.*4k|4k.*320|fhd\s*480|fhd\s*320|360\s*гц.*4k|240/480|160/320)", " ".join(str(m.get(k) or "") for k in ("hz","comm","ver","panel_gen","oem","use")), re.I)]
+    dump_j("dual_mode.json", dual_mode_rows)
+    matte_oled_rows = [m for m in (master.get("catalog") or []) if "oled" in str(m.get("ptype") or "").lower() and re.search(r"(мат|mat|aglr|glare free)", str(m.get("coat") or ""), re.I)]
+    dump_j("matte_oled.json", matte_oled_rows)
+    color_pro_rows = [m for m in (master.get("catalog") or []) if int(m.get("year") or 0) >= 2024 and (re.search(r"(9[89]|100)", str(m.get("dci") or "")) or re.search(r"(9[89]|100)", str(m.get("argb") or "")) or "proart" in str(m.get("model") or "").lower() or "ultrasharp" in str(m.get("model") or "").lower() or "фото" in str(m.get("use") or "").lower())]
+    dump_j("color_pro.json", color_pro_rows)
+    direct_rf_rows = [m for m in (master.get("catalog") or []) if isinstance(m.get("stores"), list) and len(m.get("stores")) > 0]
+    dump_j("direct_rf.json", direct_rf_rows)
+    direct_rf_25_26_rows = [m for m in direct_rf_rows if int(m.get("year") or 0) >= 2025]
+    dump_j("direct_rf_2025_2026.json", direct_rf_25_26_rows)
+    direct_rf_oled_rows = [m for m in direct_rf_rows if "oled" in str(m.get("ptype") or "").lower()]
+    dump_j("direct_rf_oled.json", direct_rf_oled_rows)
+    direct_rf_miniled_rows = [m for m in direct_rf_rows if "mini-led" in str(m.get("ptype") or "").lower() or (isinstance(m.get("zones"), (int, float)) and m["zones"] >= 300 and "oled" not in str(m.get("ptype") or "").lower())]
+    dump_j("direct_rf_miniled.json", direct_rf_miniled_rows)
+    direct_rf_usbc_rows = [m for m in direct_rf_rows if "usb-c" in str(m.get("ports") or "").lower() or "type-c" in str(m.get("ports") or "").lower()]
+    dump_j("direct_rf_usbc.json", direct_rf_usbc_rows)
+    direct_rf_kvm_rows = [m for m in direct_rf_rows if bool(m.get("has_kvm"))]
+    dump_j("direct_rf_kvm.json", direct_rf_kvm_rows)
+    direct_rf_240hz_rows = [m for m in direct_rf_rows if int(m.get("max_hz") or 0) >= 240]
+    dump_j("direct_rf_240hz.json", direct_rf_240hz_rows)
+    direct_rf_4k_rows = [m for m in direct_rf_rows if "3840" in str(m.get("res") or "") or "4k" in str(m.get("res") or "").lower()]
+    dump_j("direct_rf_4k.json", direct_rf_4k_rows)
+    direct_rf_qhd_rows = [m for m in direct_rf_rows if "2560x1440" in str(m.get("res") or "").lower() or "qhd" in str(m.get("res") or "").lower()]
+    dump_j("direct_rf_qhd.json", direct_rf_qhd_rows)
+    direct_rf_reviewed_rows = [m for m in direct_rf_rows if bool(m.get("rev_url"))]
+    dump_j("direct_rf_reviewed.json", direct_rf_reviewed_rows)
+    direct_rf_speakers_rows = [m for m in direct_rf_rows if bool(m.get("has_spk"))]
+    dump_j("direct_rf_speakers.json", direct_rf_speakers_rows)
     print(f"[API]  Built static JSON API in {api_dir} (summary, oled={len(oled_rows)}, miniled={len(miniled_rows)}, market_rf, flagships, brands)")
 
 
@@ -1408,7 +1483,7 @@ def build_seo_landing_pages(master: dict, out_dir: str) -> None:
     def sort_key(r):
         t = tier_rank.get(str(r.get("tier") or "").split()[0], 9)
         has_direct = 0 if has_direct_rf_card(r) else 1
-        return (t, has_direct, int(r.get("hand") or 9999999))
+        return (t, has_direct, -int(r.get("year") or 0))
 
     pages = [
         (
@@ -1416,56 +1491,56 @@ def build_seo_landing_pages(master: dict, out_dir: str) -> None:
             "Лучшие OLED и QD-OLED мониторы 2026 — цены РФ и замеры",
             "Топ OLED, QD-OLED и Tandem WOLED мониторов 2026 года с ценами РФ с учётом пошлины, замерами яркости HDR и прямыми ссылками на магазины.",
             f"{base_url}/#oled=1",
-            sorted([r for r in cat if "oled" in str(r.get("ptype") or "").lower() and int(r.get("hand") or 0) > 0], key=sort_key)[:25],
+            sorted([r for r in cat if "oled" in str(r.get("ptype") or "").lower()], key=sort_key)[:25],
         ),
         (
             "miniled",
             "Лучшие Mini-LED мониторы 2026 с зонами FALD — цены РФ",
             "Рейтинг лучших Mini-LED мониторов с локальным затемнением (336–9216 зон FALD), высокой пиковой яркостью HDR и актуальными ценами в России.",
             f"{base_url}/#miniled=1",
-            sorted([r for r in cat if (r.get("zones") if isinstance(r.get("zones"), (int, float)) else 0) >= 300 and "oled" not in str(r.get("ptype") or "").lower() and int(r.get("hand") or 0) > 0], key=sort_key)[:25],
+            sorted([r for r in cat if (r.get("zones") if isinstance(r.get("zones"), (int, float)) else 0) >= 300 and "oled" not in str(r.get("ptype") or "").lower()], key=sort_key)[:25],
         ),
         (
             "budget-25k",
             "Лучшие мониторы до 25 000 ₽ в России (2026)",
             "Проверенные бюджетные игровые и рабочие мониторы с итоговой ценой на руки до 25 000 ₽: IPS, VA, 180–300 Гц и прямые ссылки РФ.",
             f"{base_url}/#max=25000",
-            sorted([r for r in cat if 0 < int(r.get("hand") or 0) <= 25000], key=sort_key)[:25],
+            sorted([r for r in cat if int(r.get("year") or 0) >= 2024 and "oled" not in str(r.get("ptype") or "").lower() and has_direct_rf_card(r) and str(r.get("tier") or "").split()[0] in ("A", "B")], key=sort_key)[:25],
         ),
         (
             "4k-240hz",
             "Лучшие 4K 240 Гц мониторы 2026 для ПК и PS5 Pro",
             "Каталог флагманских 4K (3840×2160) мониторов с частотой 240 Гц+, HDMI 2.1, DisplayPort 2.1 и реальными замерами отклика.",
             f"{base_url}/#res=4K",
-            sorted([r for r in cat if "3840" in str(r.get("res") or "") and int((re.search(r"(\d{2,3})", str(r.get("hz") or "0").split("/")[0]) or [0, 0])[1]) >= 240 and int(r.get("hand") or 0) > 0], key=sort_key)[:25],
+            sorted([r for r in cat if "3840" in str(r.get("res") or "") and int((re.search(r"(\d{2,3})", str(r.get("hz") or "0").split("/")[0]) or [0, 0])[1]) >= 240], key=sort_key)[:25],
         ),
         (
             "ultrawide",
             "Лучшие ультраширокие мониторы 34″–49″ (21:9 и 32:9) 2026",
             "Топ изогнутых и плоских UltraWide мониторов 34–49 дюймов (UWQHD 3440×1440, 5K2K, DQHD) с OLED и Mini-LED, цены РФ и замеры.",
             f"{base_url}/#diag=34",
-            sorted([r for r in cat if float(r.get("diag") or 0) >= 34 and int(r.get("hand") or 0) > 0], key=sort_key)[:25],
+            sorted([r for r in cat if float(r.get("diag") or 0) >= 34], key=sort_key)[:25],
         ),
         (
             "ps5-pro",
             "Лучшие мониторы для PS5 / PS5 Pro и Xbox Series X (HDMI 2.1, 4K 120 Гц+)",
             "Проверенные 4K и QHD мониторы с полноценным HDMI 2.1 (48 Гбит/с), поддержкой VRR и HDR для консолей PlayStation 5 Pro и Xbox Series X.",
             f"{base_url}/#res=4K",
-            sorted([r for r in cat if "hdmi 2.1" in str(r.get("ports") or "").lower() and int(r.get("hand") or 0) > 0], key=sort_key)[:25],
+            sorted([r for r in cat if "hdmi 2.1" in str(r.get("ports") or "").lower()], key=sort_key)[:25],
         ),
         (
             "macbook-hidpi",
             "Лучшие 4K и 5K HiDPI мониторы для MacBook (USB-C Power Delivery)",
             "Мониторы с высокой плотностью пикселей (4K/5K 140–218 PPI), точной цветопередачей и зарядкой MacBook по одному кабелю USB-C PD.",
             f"{base_url}/#res=4K",
-            sorted([r for r in cat if ("3840" in str(r.get("res") or "") or "5120" in str(r.get("res") or "")) and ("usb-c" in str(r.get("ports") or "").lower() or "thunderbolt" in str(r.get("ports") or "").lower()) and int(r.get("hand") or 0) > 0], key=sort_key)[:25],
+            sorted([r for r in cat if ("3840" in str(r.get("res") or "") or "5120" in str(r.get("res") or "")) and ("usb-c" in str(r.get("ports") or "").lower() or "thunderbolt" in str(r.get("ports") or "").lower())], key=sort_key)[:25],
         ),
         (
             "27-qhd",
             "Лучшие игровые мониторы 27″ QHD (2560×1440) 180–360 Гц (2026)",
             "Оптимальные 27-дюймовые 2K мониторы для игр и работы: Fast IPS, Mini-LED и OLED с высокой герцовкой и проверенными ценами в России.",
             f"{base_url}/#diag=27&res=QHD",
-            sorted([r for r in cat if 26.5 <= float(r.get("diag") or 0) <= 27.5 and "2560" in str(r.get("res") or "") and int(r.get("hand") or 0) > 0], key=sort_key)[:25],
+            sorted([r for r in cat if 26.5 <= float(r.get("diag") or 0) <= 27.5 and "2560" in str(r.get("res") or "")], key=sort_key)[:25],
         ),
         (
             "true-hdr",
@@ -1479,7 +1554,7 @@ def build_seo_landing_pages(master: dict, out_dir: str) -> None:
                         "oled" in str(r.get("ptype") or "").lower()
                         or (isinstance(r.get("zones"), (int, float)) and r["zones"] >= 300)
                     )
-                    and int(r.get("hand") or 0) > 0
+                   
                 ],
                 key=sort_key,
             )[:25],
@@ -1489,35 +1564,539 @@ def build_seo_landing_pages(master: dict, out_dir: str) -> None:
             "Лучшие 5K, 5K2K и 6K мониторы 2026 — цены РФ и PPI",
             "Топ-25 мониторов сверхвысокого разрешения 5K (5120×2880), 5K2K (5120×2160) и 6K для macOS, дизайна и ультраширокого гейминга с ценами РФ.",
             f"{base_url}/#res=5K",
-            sorted([r for r in cat if ("5120" in str(r.get("res") or "") or "6016" in str(r.get("res") or "") or "6144" in str(r.get("res") or "")) and int(r.get("hand") or 0) > 0], key=sort_key)[:25],
+            sorted([r for r in cat if ("5120" in str(r.get("res") or "") or "6016" in str(r.get("res") or "") or "6144" in str(r.get("res") or ""))], key=sort_key)[:25],
         ),
         (
             "rgb-stripe-oled",
             "Лучшие RGB-Stripe OLED мониторы 2026 — чёткий текст без ореолов",
             "Мониторы Tandem OLED и QD-OLED нового поколения 2025–2026 с субпиксельной структурой RGB-Stripe / высокой плотностью PPI для чистых шрифтов и HDR.",
             f"{base_url}/#oled=1",
-            sorted([r for r in cat if "oled" in str(r.get("ptype") or "").lower() and ("rgb-stripe" in str(r.get("ptype") or "").lower() or "rgb stripe" in str(r.get("ptype") or "").lower() or "tandem" in str(r.get("ptype") or "").lower() or "3840" in str(r.get("res") or "")) and int(r.get("hand") or 0) > 0], key=sort_key)[:25],
+            sorted([r for r in cat if "oled" in str(r.get("ptype") or "").lower() and ("rgb-stripe" in str(r.get("ptype") or "").lower() or "rgb stripe" in str(r.get("ptype") or "").lower() or "tandem" in str(r.get("ptype") or "").lower() or "3840" in str(r.get("res") or ""))], key=sort_key)[:25],
         ),
         (
             "esports-360hz",
             "Лучшие киберспортивные мониторы 360–540 Гц (2026) — цены РФ",
             "Топ-25 сверхбыстрых киберспортивных мониторов 360 Гц, 480 Гц, 500 Гц и 540 Гц (QD-OLED, WOLED, Fast TN) с минимальным откликом GtG и ценами РФ.",
             f"{base_url}/#hz=360",
-            sorted([r for r in cat if int(r.get("max_hz") or 0) >= 360 and int(r.get("hand") or 0) > 0], key=sort_key)[:25],
+            sorted([r for r in cat if int(r.get("max_hz") or 0) >= 360], key=sort_key)[:25],
         ),
         (
             "dual-mode",
             "Лучшие Dual-Mode мониторы (4K + FHD 320–480 Гц) 2026",
             "Универсальные двухрежимные мониторы Dual-Mode: чёткий 4K 160–240 Гц для работы и сюжетных игр + мгновенное переключение в FHD 320–480 Гц для шутеров.",
             f"{base_url}/#res=4K",
-            sorted([r for r in cat if ("/" in str(r.get("hz") or "") or "dual" in str(r.get("model") or "").lower() or "dual-mode" in str(r.get("comm") or "").lower()) and int(r.get("hand") or 0) > 0], key=sort_key)[:25],
+            sorted([r for r in cat if ("/" in str(r.get("hz") or "") or "dual" in str(r.get("model") or "").lower() or "dual-mode" in str(r.get("comm") or "").lower())], key=sort_key)[:25],
         ),
         (
             "usbc-90w-macbook",
             "Лучшие мониторы с USB-C Power Delivery 90–100W для ноутбука и MacBook",
             "Подборка мониторов с зарядкой ноутбука по одному кабелю USB-C PD 90–100W / Thunderbolt 4 и встроенным KVM-переключателем, цены РФ.",
             f"{base_url}/#rf=1",
-            sorted([r for r in cat if re.search(r"(90\s*w|96\s*w|98\s*w|100\s*w|140\s*w|thunderbolt\s*4|pd\s*9|pd\s*100)", str(r.get("ports") or ""), re.I) and int(r.get("hand") or 0) > 0], key=sort_key)[:25],
+            sorted([r for r in cat if re.search(r"(90\s*w|96\s*w|98\s*w|100\s*w|140\s*w|thunderbolt\s*4|pd\s*9|pd\s*100)", str(r.get("ports") or ""), re.I)], key=sort_key)[:25],
+        ),
+        (
+            "dp21-no-dsc",
+            "Лучшие мониторы с DisplayPort 2.1 UHBR20 (без сжатия DSC) 2026",
+            "Мониторы с полноценным DisplayPort 2.1 (UHBR20 80 Гбит/с / UHBR13.5) для вывода 4K 240 Гц и QHD 360–500 Гц без сжатия DSC.",
+            f"{base_url}/#nodsc=1",
+            sorted([r for r in cat if re.search(r"(dp\s*2\.1|displayport\s*2\.1|uhbr)", str(r.get("ports") or ""), re.I)], key=sort_key)[:25],
+        ),
+        (
+            "qhd-240hz",
+            "Лучшие игровые мониторы QHD (2560×1440) 240–360 Гц 2026",
+            "Топ-25 игровых 2K мониторов с частотой 240–360 Гц (QD-OLED, Tandem WOLED, Fast IPS, Mini-LED) и прямыми карточками магазинов РФ.",
+            f"{base_url}/#res=QHD&hz=240",
+            sorted([r for r in cat if "2560" in str(r.get("res") or "") and int(r.get("max_hz") or 0) >= 240], key=sort_key)[:25],
+        ),
+        (
+            "usbc-kvm",
+            "Лучшие мониторы с USB-C Power Delivery и KVM-переключателем 2026",
+            "Рабочие и универсальные мониторы с зарядкой ноутбука по USB-C PD и встроенным KVM для переключения периферии между ПК и ноутбуком.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if bool(r.get("has_kvm")) and ("usb-c" in str(r.get("ports") or "").lower() or "thunderbolt" in str(r.get("ports") or "").lower())], key=sort_key)[:25],
+        ),
+        (
+            "tandem-woled",
+            "Лучшие Tandem WOLED мониторы 4-го поколения 2026 (Primary RGB)",
+            "Топ-25 мониторов 2025–2026 на новейших панелях 4th-Gen Primary RGB Tandem WOLED с повышенной яркостью SDR/HDR и высокой долговечностью.",
+            f"{base_url}/#oled=1",
+            sorted([r for r in cat if "tandem" in (str(r.get("ptype") or "") + " " + str(r.get("panel_gen") or "") + " " + str(r.get("pmodel") or "")).lower()], key=sort_key)[:25],
+        ),
+        (
+            "mini-led-ips",
+            "Лучшие Fast IPS Mini-LED мониторы 2026 (без VA Black Smearing)",
+            "Подборка быстрых IPS Mini-LED мониторов с локальным затемнением от 300 до 2304 зон FALD для игр и работы с чётким текстом и без тёмных шлейфов VA.",
+            f"{base_url}/#miniled=1",
+            sorted([r for r in cat if "ips" in str(r.get("ptype") or "").lower() and ("mini-led" in str(r.get("ptype") or "").lower() or (isinstance(r.get("zones"), (int, float)) and r["zones"] >= 300))], key=sort_key)[:25],
+        ),
+        (
+            "4k-office-work",
+            "Лучшие 4K мониторы для работы, кода и офиса (2026)",
+            "Топ-25 чётких 27″–32″ 4K IPS мониторов (140–163 PPI) с RGB-Stripe, точной цветопередачей sRGB и удобной эргономикой для программирования и дизайна.",
+            f"{base_url}/#res=4K",
+            sorted([r for r in cat if "3840" in str(r.get("res") or "") and "ips" in str(r.get("ptype") or "").lower() and int(r.get("year") or 0) >= 2024], key=sort_key)[:25],
+        ),
+        (
+            "glossy-oled",
+            "Лучшие глянцевые OLED и QD-OLED мониторы 2026 (TrueBlack / Semi-Glossy)",
+            "Топ-25 глянцевых и полуглянцевых OLED мониторов 2025–2026 с максимальной чистотой изображения и глубоким чёрным без кристаллического эффекта.",
+            f"{base_url}/#oled=1",
+            sorted([r for r in cat if "oled" in str(r.get("ptype") or "").lower() and re.search(r"(gloss|глян|semi-gloss|trueblack|blackshield)", str(r.get("coat") or ""), re.I)], key=sort_key)[:25],
+        ),
+        (
+            "curved-ultrawide",
+            "Лучшие изогнутые ультраширокие мониторы 34″–49″ (2026)",
+            "Подборка изогнутых мониторов 34″, 39″, 45″ и 49″ (800R–1800R, OLED и Fast VA) для максимального погружения в игры и многозадачности.",
+            f"{base_url}/#diag=34",
+            sorted([r for r in cat if float(r.get("diag") or 0) >= 34 and re.search(r"(curved|изогн|800r|1000r|1500r|1700r|1800r|cu34|c34|g9|39gx|45gx)", (str(r.get("model") or "") + " " + str(r.get("comm") or "") + " " + str(r.get("pmodel") or "")), re.I)], key=sort_key)[:25],
+        ),
+        (
+            "esports-24inch",
+            "Лучшие киберспортивные мониторы 24–25″ (240–1000 Гц) 2026",
+            "Топ-25 компактных турнирных мониторов 24–25 дюймов с частотой 240–1000 Гц (Fast IPS, Fast TN, Tandem WOLED) для CS2, Valorant и Apex Legends.",
+            f"{base_url}/#hz=240",
+            sorted([r for r in cat if 23.5 <= float(r.get("diag") or 0) <= 25.5 and int(r.get("max_hz") or 0) >= 240], key=sort_key)[:25],
+        ),
+        (
+            "qd-oled-gen4",
+            "Лучшие QD-OLED мониторы 3-го и 4-го поколения 2026 (240–500 Гц)",
+            "Топ-25 QD-OLED мониторов Samsung Display Gen 3/4 (27″ 4K 166 PPI, 32″ 4K 240 Гц, 27″ QHD 360–500 Гц) с прямыми карточками и обзорами.",
+            f"{base_url}/#oledgen=qdoled_gen34",
+            sorted([r for r in cat if "qd-oled" in str(r.get("ptype") or "").lower() and int(r.get("year") or 0) >= 2024], key=sort_key)[:25],
+        ),
+        (
+            "mini-led-va",
+            "Лучшие Fast VA и HVA Mini-LED мониторы 2026 (контраст 4000:1 + FALD)",
+            "Подборка Mini-LED мониторов на быстрых VA/HVA матрицах с высоким нативным контрастом и минимальными ореолами в тёмных сценах HDR.",
+            f"{base_url}/#miniled=1",
+            sorted([r for r in cat if "va" in str(r.get("ptype") or "").lower() and ("mini-led" in str(r.get("ptype") or "").lower() or (isinstance(r.get("zones"), (int, float)) and r["zones"] >= 300))], key=sort_key)[:25],
+        ),
+        (
+            "white-monitors",
+            "Лучшие белые мониторы 2024–2026 (OLED, Mini-LED, IPS для белых сетапов)",
+            "Топ-25 белых и серебристых игровых и рабочих мониторов 2024–2026 годов (4K, QHD, Ultrawide) с прямыми карточками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if int(r.get("year") or 0) >= 2024 and re.search(r"(white|ice|белы|серебр|-w\b|qrfw|urxw|sa-w|wp-w|s2725qc)", (str(r.get("model") or "") + " " + str(r.get("comm") or "")), re.I)], key=sort_key)[:25],
+        ),
+        (
+            "oled-120hz-budget",
+            "Лучшие доступные OLED мониторы 120–240 Гц (2025–2026)",
+            "Подборка самых доступных QD-OLED и WOLED мониторов 2025–2026 годов (120–240 Гц, включая Innocn C27Q1, MSI MAG 272QP, GIGABYTE GO27Q24) с прямыми карточками.",
+            f"{base_url}/#oled=1",
+            sorted([r for r in cat if "oled" in str(r.get("ptype") or "").lower() and int(r.get("year") or 0) >= 2025 and int(r.get("max_hz") or 240) <= 240], key=sort_key)[:25],
+        ),
+        (
+            "4k-miniled",
+            "Лучшие 4K Mini-LED мониторы 2026 (1152–2304 зоны FALD)",
+            "Топ-25 4K (3840×2160) Mini-LED мониторов с локальным затемнением от 576 до 2304 зон FALD для яркого HDR, работы с текстом и консолей PS5 Pro.",
+            f"{base_url}/#miniled=1&res=4K",
+            sorted([r for r in cat if "3840" in str(r.get("res") or "") and "oled" not in str(r.get("ptype") or "").lower() and ("mini-led" in str(r.get("ptype") or "").lower() or (isinstance(r.get("zones"), (int, float)) and r["zones"] >= 300))], key=sort_key)[:25],
+        ),
+        (
+            "ultrawide-oled",
+            "Лучшие ультраширокие OLED мониторы 34″–49″ (2026)",
+            "Топ-25 изогнутых Ultrawide OLED и 5th-Gen QD-OLED мониторов 34″, 39″, 45″ и 49″ (UWQHD 360 Гц, 5K2K, DQHD 240 Гц) с независимыми обзорами.",
+            f"{base_url}/#oled=1&aspect=21:9",
+            sorted([r for r in cat if "oled" in str(r.get("ptype") or "").lower() and float(r.get("diag") or 0) >= 34], key=sort_key)[:25],
+        ),
+        (
+            "5th-gen-qdoled",
+            "Лучшие мониторы 5th-Gen QD-OLED с RGB-Stripe 2026 (чёткий текст)",
+            "Новейшие QD-OLED мониторы 5-го поколения 2026 года с классической субпиксельной структурой RGB-Stripe без цветовой бахромы шрифтов.",
+            f"{base_url}/#oledgen=qdoled_gen34",
+            sorted([r for r in cat if re.search(r"(5th-gen|gen\s*5|rgb[- ]stripe.*qd-oled|qd-oled.*rgb[- ]stripe|pg34wcdn|omen oled 34|341cqr|aw3426dw)", (str(r.get("model") or "") + " " + str(r.get("panel_gen") or "") + " " + str(r.get("subp") or "")), re.I)], key=sort_key)[:25],
+        ),
+        (
+            "ps5-pro-oled",
+            "Лучшие OLED мониторы для PS5 Pro и Xbox Series X (4K 120 Гц, HDMI 2.1, VRR)",
+            "Топ-25 4K OLED и QD-OLED мониторов с полноценным HDMI 2.1 (48 Гбит/с), мгновенным откликом 0.03 мс и поддержкой VRR для консолей.",
+            f"{base_url}/#oled=1&res=4K",
+            sorted([r for r in cat if "oled" in str(r.get("ptype") or "").lower() and "3840" in str(r.get("res") or "") and "hdmi 2.1" in str(r.get("ports") or "").lower()], key=sort_key)[:25],
+        ),
+        (
+            "portable-monitors",
+            "Лучшие портативные мониторы 13″–18″ (OLED и IPS, USB-C) 2026",
+            "Подборка компактных портативных мониторов для ноутбуков, командировок и консолей с подключением одним кабелем USB-C.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if 10.0 <= float(r.get("diag") or 0) <= 18.5], key=sort_key)[:25],
+        ),
+        (
+            "27-4k-oled",
+            "Лучшие 27″ 4K OLED мониторы 2026 (166 PPI, сверхчёткий текст)",
+            "Топ-25 компактных 26.5″–27″ 4K (3840×2160) QD-OLED и Tandem WOLED мониторов с плотностью 166 PPI для идеальной резкости и HDR.",
+            f"{base_url}/#oled=1&diag=27&res=4K",
+            sorted([r for r in cat if "oled" in str(r.get("ptype") or "").lower() and 26.0 <= float(r.get("diag") or 0) <= 27.5 and "3840" in str(r.get("res") or "")], key=sort_key)[:25],
+        ),
+        (
+            "32-4k-oled",
+            "Лучшие 32″ 4K 240 Гц OLED мониторы 2026 (QD-OLED и Tandem WOLED)",
+            "Топ-25 флагманских 31.5″–32″ 4K OLED мониторов 240 Гц (PG32UCDM3, PG32UCWM, FO32U2P, 322URX, 32GX870B) с обзорами RTINGS и TFTCentral.",
+            f"{base_url}/#oled=1&diag=32&res=4K",
+            sorted([r for r in cat if "oled" in str(r.get("ptype") or "").lower() and 31.0 <= float(r.get("diag") or 0) <= 32.5 and "3840" in str(r.get("res") or "")], key=sort_key)[:25],
+        ),
+        (
+            "kvm-work-monitors",
+            "Лучшие мониторы со встроенным KVM-переключателем (2026)",
+            "Подборка рабочих и игровых мониторов с аппаратным KVM для управления двумя компьютерами (ПК + MacBook) одной клавиатурой и мышью.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if bool(r.get("has_kvm"))], key=sort_key)[:25],
+        ),
+        (
+            "27-qhd-oled",
+            "Лучшие 27″ QHD OLED мониторы 2026 (240–540 Гц QD-OLED и Tandem WOLED)",
+            "Топ-25 игровых 26.5″–27″ QHD (2560×1440) OLED мониторов 240–540 Гц с мгновенным откликом 0.03 мс и прямыми карточками магазинов.",
+            f"{base_url}/#oled=1&diag=27&res=QHD",
+            sorted([r for r in cat if "oled" in str(r.get("ptype") or "").lower() and 26.0 <= float(r.get("diag") or 0) <= 27.5 and "2560" in str(r.get("res") or "")], key=sort_key)[:25],
+        ),
+        (
+            "4k-144hz-ips",
+            "Лучшие 4K 144–160 Гц Fast IPS мониторы 2026 для работы и игр",
+            "Топ-25 универсальных 27″–32″ 4K Fast IPS мониторов 144–160 Гц с RGB-Stripe для чёткого текста, без риска выгорания OLED.",
+            f"{base_url}/#res=4K&active24=1",
+            sorted([r for r in cat if "3840" in str(r.get("res") or "") and "ips" in str(r.get("ptype") or "").lower() and 144 <= int(r.get("max_hz") or 0) <= 240], key=sort_key)[:25],
+        ),
+        (
+            "eye-care-flicker-free",
+            "Лучшие мониторы для глаз и работы с текстом 2026 (1500:1+ IPS, RGB-Stripe)",
+            "Подборка комфортных для зрения мониторов 2024–2026 на IPS Black / IPS 1500:1+ с классической структурой RGB-Stripe и без ШИМ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if int(r.get("year") or 0) >= 2024 and "ips" in str(r.get("ptype") or "").lower() and (int(r.get("cr") or 0) >= 1500 if isinstance(r.get("cr"), (int, float)) else "1500" in str(r.get("cr") or "") or "2000" in str(r.get("cr") or ""))], key=sort_key)[:25],
+        ),
+        (
+            "ips-black-2000",
+            "Лучшие мониторы IPS Black 2000:1–3000:1 для работы и фото (2026)",
+            "Топ-25 мониторов на матрицах IPS Black с удвоенной контрастностью 2000:1–3000:1, чётким RGB-Stripe текстом и глубоким чёрным без OLED-выгорания.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if "ips" in str(r.get("ptype") or "").lower() and ("ips black" in (str(r.get("ptype") or "") + " " + str(r.get("pmodel") or "") + " " + str(r.get("panel_gen") or "")).lower() or (isinstance(r.get("cr"), (int, float)) and r["cr"] >= 2000) or "2000:1" in str(r.get("cr") or "") or "3000:1" in str(r.get("cr") or ""))], key=sort_key)[:25],
+        ),
+        (
+            "speakers-monitors",
+            "Лучшие мониторы со встроенными динамиками 2024–2026",
+            "Подборка игровых и рабочих мониторов со встроенной акустикой (от базовых 2×2 Вт до мощных 2×6 Вт и Spatial Audio) с прямыми карточками РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if bool(r.get("has_spk")) and int(r.get("year") or 0) >= 2024], key=sort_key)[:25],
+        ),
+        (
+            "pivot-vertical",
+            "Лучшие мониторы с портретным режимом Pivot 90° для кода и текстов (2026)",
+            "Топ-25 мониторов 2024–2026 с эргономичной подставкой, регулировкой высоты и поворотом в вертикальный режим Pivot 90° для программирования.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if re.search(r"(pivot|портрет|поворот на 90|90°)", str(r.get("ergo") or ""), re.I) and int(r.get("year") or 0) >= 2024], key=sort_key)[:25],
+        ),
+        (
+            "daisy-chain-usb-c",
+            "Лучшие мониторы с USB-C 90W+ / Thunderbolt и Daisy Chain (2026)",
+            "Топ-25 мониторов 2024–2026 с подключением по одному кабелю USB-C 90W+/Thunderbolt и поддержкой последовательного подключения Daisy Chain / MST.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if int(r.get("year") or 0) >= 2024 and re.search(r"(daisy|mst|dp out|thunderbolt|usb-c.*(90|96|100|140)\s*w)", str(r.get("ports") or "") + " " + str(r.get("comm") or ""), re.I)], key=sort_key)[:25],
+        ),
+        (
+            "34-ultrawide-1440p",
+            "Лучшие 34-дюймовые Ultrawide мониторы 3440×1440 (2026)",
+            "Подборка 34″ изогнутых и плоских мониторов 21:9 (QD-OLED, IPS и быстрый VA) с разрешением 3440×1440 для игр, монтажа и многозадачности.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if 33.5 <= float(r.get("diag") or 0) <= 35.0 and "3440" in str(r.get("res") or "")], key=sort_key)[:25],
+        ),
+        (
+            "hdr1000-monitors",
+            "Лучшие мониторы с настоящим HDR 1000+ нит (Mini-LED и OLED, 2026)",
+            "Топ-25 мониторов 2024–2026 с подтверждённой пиковой яркостью от 1000 кд/м² (DisplayHDR 1000 / 1400 и топовые OLED) для яркого HDR-контента.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if int(r.get("year") or 0) >= 2024 and (isinstance(r.get("hdr"), (int, float)) and r["hdr"] >= 1000)], key=sort_key)[:25],
+        ),
+        (
+            "27-qhd-240hz",
+            "Лучшие 27-дюймовые QHD мониторы 240–360 Гц (2026)",
+            "Топ-25 быстрых 27″ 2560×1440 мониторов (QD-OLED, WOLED, Fast IPS и Mini-LED) с частотой от 240 до 360+ Гц для динамичных игр и киберспорта.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if 26.0 <= float(r.get("diag") or 0) <= 27.5 and "2560" in str(r.get("res") or "") and int(r.get("max_hz") or 0) >= 240], key=sort_key)[:25],
+        ),
+        (
+            "dual-mode-4k-fhd",
+            "Лучшие Dual-Mode мониторы 4K 240 Гц / Full HD 480 Гц (2026)",
+            "Подборка двухрежимных мониторов с мгновенным переключением между 4K для графики/сюжетных игр и 320–480 Гц Full HD для киберспорта.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if re.search(r"(dual[\s-]?mode|480\s*гц.*4k|4k.*480|320\s*гц.*4k|4k.*320|fhd\s*480|fhd\s*320|360\s*гц.*4k|240/480|160/320)", " ".join(str(r.get(k) or "") for k in ("hz","comm","ver","panel_gen","oem","use")), re.I)], key=sort_key)[:25],
+        ),
+        (
+            "27-4k-hidpi",
+            "Лучшие 27-дюймовые 4K HiDPI мониторы (163 PPI) для текста и кода (2026)",
+            "Топ-25 компактных 27″ 3840×2160 мониторов с эталонной плотностью 163 PPI (IPS Black, Fast IPS и 4K QD-OLED) для максимально чёткого текста и работы с графикой.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if 26.5 <= float(r.get("diag") or 0) <= 27.5 and "3840" in str(r.get("res") or "") and int(r.get("year") or 0) >= 2024], key=sort_key)[:25],
+        ),
+        (
+            "32-4k-144hz-ips",
+            "Лучшие 32-дюймовые 4K IPS мониторы 144–160 Гц (2026)",
+            "Топ-25 универсальных 32″ 4K UHD IPS мониторов с частотой 144–160 Гц, чётким текстом RGB Stripe (140 PPI) и без риска выгорания.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if 31.0 <= float(r.get("diag") or 0) <= 32.5 and "3840" in str(r.get("res") or "") and "ips" in str(r.get("ptype") or "").lower() and int(r.get("max_hz") or 0) >= 144], key=sort_key)[:25],
+        ),
+        (
+            "ultrawide-38-49",
+            "Лучшие сверхширокие мониторы 38–49 дюймов (21:9 и 32:9, 2026)",
+            "Подборка крупноформатных Ultrawide и Super-Ultrawide мониторов от 38″ до 49″ (QD-OLED, WOLED, IPS и Mini-LED) для работы с таймлайнами и симрейсинга.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if float(r.get("diag") or 0) >= 37.5 and ("3840" in str(r.get("res") or "") or "5120" in str(r.get("res") or "") or "3440" in str(r.get("res") or "") or "7680" in str(r.get("res") or ""))], key=sort_key)[:25],
+        ),
+        (
+            "matte-oled",
+            "Лучшие OLED-мониторы с матовым антибликовым покрытием (2026)",
+            "Топ-25 матовых OLED-мониторов (WOLED и Samsung Glare Free QD-OLED), которые не бликуют днём и сохраняют глубокий чёрный при ярком освещении.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if "oled" in str(r.get("ptype") or "").lower() and re.search(r"(мат|mat|aglr|glare free)", str(r.get("coat") or ""), re.I)], key=sort_key)[:25],
+        ),
+        (
+            "24-25-esports-240hz",
+            "Лучшие киберспортивные мониторы 24–25 дюймов (240–540 Гц, 2026)",
+            "Топ-25 компактных турнирных мониторов 24″–25″ с частотой 240–540 Гц (Fast TN DyAc, Fast IPS и OLED) для минимального времени отклика.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if 23.5 <= float(r.get("diag") or 0) <= 25.5 and int(r.get("max_hz") or 0) >= 240], key=sort_key)[:25],
+        ),
+        (
+            "color-accurate-pro",
+            "Лучшие мониторы для фото, дизайна и цветокоррекции (98–100% DCI-P3, 2026)",
+            "Подборка профессиональных 4K/5K/6K и OLED мониторов 2024–2026 с охватом 98–100% DCI-P3 / Adobe RGB и заводской калибровкой.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if int(r.get("year") or 0) >= 2024 and (re.search(r"(9[89]|100)", str(r.get("dci") or "")) or re.search(r"(9[89]|100)", str(r.get("argb") or "")) or "proart" in str(r.get("model") or "").lower() or "ultrasharp" in str(r.get("model") or "").lower() or "фото" in str(r.get("use") or "").lower())], key=sort_key)[:25],
+        ),
+        (
+            "usb-c-65w-laptop",
+            "Лучшие мониторы для ноутбука с зарядкой USB-C 65W–140W (2026)",
+            "Топ-25 мониторов 2024–2026 с подключением ноутбука по одному кабелю USB-C / Thunderbolt (Power Delivery 65–140 Вт + USB-хаб).",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if int(r.get("year") or 0) >= 2024 and re.search(r"(65\s*w|65\s*вт|90\s*w|96\s*w|100\s*w|140\s*w|thunderbolt)", str(r.get("ports") or "") + " " + str(r.get("comm") or ""), re.I)], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-oled",
+            "OLED-мониторы с прямыми проверенными карточками в РФ (2026)",
+            "Топ-25 актуальных OLED, QD-OLED и WOLED мониторов, для которых в базе закреплены прямые карточки магазинов РФ (DNS, Ситилинк, Регард, Ozon).",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if "oled" in str(r.get("ptype") or "").lower() and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-miniled",
+            "Mini-LED мониторы с прямыми проверенными карточками в РФ (2026)",
+            "Топ-25 Mini-LED мониторов с локальным затемнением FALD и HDR 1000–1400 нит с прямыми ссылками на карточки магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if "mini-led" in str(r.get("ptype") or "").lower() and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-4k",
+            "4K-мониторы с прямыми проверенными карточками в РФ (2026)",
+            "Топ-25 4K UHD (3840×2160) мониторов 2024–2026 для игр, консолей и работы с прямыми проверенными карточками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if "3840" in str(r.get("res") or "") and int(r.get("year") or 0) >= 2024 and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-qhd",
+            "QHD-мониторы (2560×1440) с прямыми проверенными карточками в РФ (2026)",
+            "Топ-25 актуальных QHD 2K мониторов (QD-OLED, WOLED, Fast IPS и Mini-LED) с прямыми ссылками на карточки магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if "2560" in str(r.get("res") or "") and int(r.get("year") or 0) >= 2024 and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-ultrawide",
+            "Ultrawide мониторы (21:9 и 32:9) с прямыми карточками в РФ (2026)",
+            "Топ-25 сверхшироких мониторов 34″–49″ (3440×1440, 5120×1440, 5120×2160) с проверенными прямыми карточками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if ("3440" in str(r.get("res") or "") or "5120" in str(r.get("res") or "")) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-usbc",
+            "Мониторы с USB-C / Thunderbolt и прямыми карточками в РФ (2026)",
+            "Топ-25 рабочих и универсальных мониторов 2024–2026 с подключением по USB-C / Thunderbolt и прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if int(r.get("year") or 0) >= 2024 and re.search(r"(usb-c|type-c|thunderbolt)", str(r.get("ports") or ""), re.I) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-240hz",
+            "Мониторы 240–540 Гц с прямыми проверенными карточками в РФ (2026)",
+            "Топ-25 высокогерцовых игровых мониторов (OLED, Fast IPS, Fast TN) от 240 Гц с прямыми ссылками на карточки магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if int(r.get("max_hz") or 0) >= 240 and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-ips-black",
+            "Мониторы IPS Black (2000:1–3000:1) с прямыми карточками в РФ (2026)",
+            "Подборка рабочих и дизайнерских мониторов IPS Black (Dell UltraSharp, LG, HP) с повышенным контрастом и прямыми ссылками РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if "ips" in str(r.get("ptype") or "").lower() and ("ips black" in (str(r.get("ptype") or "") + " " + str(r.get("pmodel") or "") + " " + str(r.get("panel_gen") or "")).lower() or (isinstance(r.get("cr"), (int, float)) and r["cr"] >= 2000)) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-kvm",
+            "Мониторы со встроенным KVM-переключателем и прямыми карточками РФ (2026)",
+            "Топ-25 мониторов с аппаратным KVM-хабом для переключения между ПК и ноутбуком и проверенными прямыми карточками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if bool(r.get("has_kvm")) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-32-4k",
+            "32-дюймовые 4K-мониторы с прямыми проверенными карточками в РФ (2026)",
+            "Топ-25 32″ 4K UHD мониторов (QD-OLED, WOLED, Mini-LED, IPS Black) с прямыми ссылками на карточки магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if 31.0 <= float(r.get("diag") or 0) <= 32.5 and "3840" in str(r.get("res") or "") and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-27-qhd",
+            "27-дюймовые QHD-мониторы с прямыми проверенными карточками в РФ (2026)",
+            "Топ-25 популярных 27″ 2560×1440 мониторов (QD-OLED, WOLED, Mini-LED, Fast IPS) с прямыми карточками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if 26.0 <= float(r.get("diag") or 0) <= 27.5 and "2560" in str(r.get("res") or "") and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-speakers",
+            "Мониторы со встроенными динамиками и прямыми карточками РФ (2026)",
+            "Подборка игровых и рабочих мониторов 2024–2026 со встроенной акустикой и проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if bool(r.get("has_spk")) and int(r.get("year") or 0) >= 2024 and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-34-ultrawide",
+            "34-дюймовые Ultrawide 21:9 мониторы с прямыми карточками РФ (2026)",
+            "Топ-25 ультрашироких 34″ (3440×1440) мониторов OLED, Mini-LED, IPS и VA с проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if 33.5 <= float(r.get("diag") or 0) <= 35.0 and ("3440" in str(r.get("res") or "") or "21:9" in str(r.get("aspect") or "")) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-5k",
+            "5K и 5K2K мониторы с прямыми проверенными карточками РФ (2026)",
+            "Подборка мониторов сверхвысокого разрешения 5120×2880, 5120×2160 и 5120×1440 с прямыми ссылками на карточки магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if ("5120" in str(r.get("res") or "") or "5k" in str(r.get("res") or "").lower()) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-hdr1000",
+            "HDR1000+ мониторы (1000+ нит) с прямыми карточками РФ (2026)",
+            "Топ-25 ярких мониторов OLED и Mini-LED с пиковой яркостью от 1000 нит и проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if (lambda m_h: int(m_h.group(0)) >= 1000 if m_h else False)(re.search(r"\d+", str(r.get("hdr") or ""))) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-white",
+            "Белые мониторы с прямыми проверенными карточками РФ (2026)",
+            "Подборка белых и серебристых игровых и рабочих мониторов с проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if any(w in (str(r.get("model") or "") + " " + str(r.get("comm") or "")).lower() for w in ("white", "бел", "-w", "ice", "snow")) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-glossy-oled",
+            "Глянцевые OLED-мониторы (Glossy / Semi-Gloss) с прямыми карточками РФ (2026)",
+            "Топ-25 глянцевых QD-OLED и WOLED мониторов с максимальной чёткостью и прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if "oled" in str(r.get("ptype") or "").lower() and any(g in str(r.get("coat") or "").lower() for g in ("глянц", "glossy", "semi-gloss")) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-esports-360hz",
+            "Киберспортивные мониторы 360–540 Гц с прямыми карточками РФ (2026)",
+            "Топ-25 сверхбыстрых мониторов 360 Гц, 480 Гц и 540 Гц (QD-OLED, WOLED, Fast IPS, TN) с прямыми карточками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if int(r.get("max_hz") or 0) >= 360 and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-dp21",
+            "Мониторы с DisplayPort 2.1 и прямыми проверенными карточками РФ (2026)",
+            "Топ-25 мониторов с интерфейсом DisplayPort 2.1 (UHBR13.5 / UHBR20) без DSC и прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if ("dp 2.1" in str(r.get("ports") or "").lower() or "displayport 2.1" in str(r.get("ports") or "").lower()) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-tandem-oled",
+            "Tandem OLED мониторы (4-го поколения) с прямыми карточками РФ (2026)",
+            "Подборка новейших мониторов Primary RGB Tandem WOLED и 5-Layer Tandem QD-OLED с прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if "tandem" in (str(r.get("ptype") or "") + " " + str(r.get("panel_gen") or "") + " " + str(r.get("pmodel") or "")).lower() and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-dual-mode",
+            "Dual-Mode мониторы (4K / FHD 320–480 Гц) с прямыми карточками РФ (2026)",
+            "Подборка двухрежимных мониторов (Dual-Mode 4K + FHD 320–480 Гц) с проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if ("dual-mode" in (str(r.get("res") or "") + " " + str(r.get("comm") or "") + " " + str(r.get("ptype") or "")).lower() or "dual mode" in str(r.get("comm") or "").lower()) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-matte-oled",
+            "Матовые OLED-мониторы (Anti-Glare) с прямыми карточками РФ (2026)",
+            "Топ-25 матовых QD-OLED и WOLED мониторов для ярких комнат без бликов с проверенными прямыми ссылками РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if "oled" in str(r.get("ptype") or "").lower() and any(k in str(r.get("coat") or "").lower() for k in ("мат", "matte", "anti-glare")) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-curved",
+            "Изогнутые мониторы (Curved 800R–1800R) с прямыми карточками РФ (2026)",
+            "Топ-25 изогнутых мониторов OLED, Mini-LED и VA (27″–49″) с проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if any(k in (str(r.get("ptype") or "") + " " + str(r.get("comm") or "") + " " + str(r.get("model") or "")).lower() for k in ("curved", "изогнут", "1000r", "1500r", "1800r", "800r")) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-ps5-pro",
+            "Мониторы для PS5 Pro / Xbox (HDMI 2.1, 120+ Гц) с прямыми карточками РФ (2026)",
+            "Топ-25 консольных мониторов с HDMI 2.1, VRR и 120–240 Гц с проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if "hdmi 2.1" in str(r.get("ports") or "").lower() and int(r.get("max_hz") or 0) >= 120 and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-portable",
+            "Портативные мониторы (USB-C, 13″–18″) с прямыми карточками РФ (2026)",
+            "Подборка портативных мониторов для ноутбуков и консолей с проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if (float(r.get("diag") or 99) <= 18.5 or "портатив" in str(r.get("use") or "").lower() or "portable" in str(r.get("model") or "").lower()) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-color-pro",
+            "Профессиональные мониторы для цветокоррекции и дизайна с прямыми карточками РФ (2026)",
+            "Топ-25 мониторов ProArt, UltraSharp, BenQ PD/SW и студийных OLED/IPS с прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if any(k in (str(r.get("use") or "") + " " + str(r.get("model") or "") + " " + str(r.get("comm") or "")).lower() for k in ("proart", "ultrasharp", "color", "цветокор", "дизайн", "фото", "pd27", "pd32", "sw27")) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-eye-care",
+            "Мониторы для глаз и работы с текстом (Eye-Care / Flicker-Free) с прямыми карточками РФ (2026)",
+            "Топ-25 комфортных мониторов для долгой работы, чтения и программирования с проверенными прямыми ссылками РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if any(k in (str(r.get("comm") or "") + " " + str(r.get("use") or "") + " " + str(r.get("model") or "")).lower() for k in ("eye-care", "flicker", "комфорт", "глаз", "офис", "текст", "код", "e-ink")) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-24-fhd",
+            "24-дюймовые Full HD мониторы (100–360 Гц) с прямыми карточками РФ (2026)",
+            "Топ-25 популярных 23.8″–24.5″ FHD мониторов для дома, офиса и киберспорта с проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if 23.0 <= float(r.get("diag") or 0) <= 25.0 and "1920" in str(r.get("res") or "") and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-27-4k",
+            "27-дюймовые 4K UHD мониторы (HiDPI 163 PPI) с прямыми карточками РФ (2026)",
+            "Топ-25 сверхчётких 27″ 4K мониторов (QD-OLED, Mini-LED, IPS Black) для текста, Mac и игр с прямыми карточками РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if 26.0 <= float(r.get("diag") or 0) <= 28.5 and "3840" in str(r.get("res") or "") and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-32-qhd",
+            "32-дюймовые QHD мониторы (2560×1440) с прямыми карточками РФ (2026)",
+            "Топ-25 крупных 31.5″–32″ QHD мониторов для игр и работы с проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if 31.0 <= float(r.get("diag") or 0) <= 32.5 and "2560" in str(r.get("res") or "") and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-miniled-4k",
+            "4K Mini-LED мониторы (HDR 1000+ и локальное затемнение) с прямыми карточками РФ (2026)",
+            "Топ-25 ярких 4K UHD Mini-LED мониторов для HDR-игр, фильмов и монтажа с проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if ("mini" in str(r.get("ptype") or "").lower() or "mini" in str(r.get("panel") or "").lower() or bool(r.get("has_ld"))) and "3840" in str(r.get("res") or "") and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-oled-27",
+            "27-дюймовые OLED мониторы (QD-OLED и WOLED 240–500 Гц) с прямыми карточками РФ (2026)",
+            "Топ-25 26.5″–27″ OLED мониторов QHD и 4K с мгновенным откликом 0.03 мс и проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if "oled" in (str(r.get("ptype") or "") + " " + str(r.get("panel") or "")).lower() and 26.0 <= float(r.get("diag") or 0) <= 28.0 and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-oled-32",
+            "32-дюймовые 4K OLED мониторы (QD-OLED и WOLED 165–240 Гц) с прямыми карточками РФ (2026)",
+            "Топ-25 флагманских 31.5″–32″ OLED мониторов для игр, консолей и графики с проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if "oled" in (str(r.get("ptype") or "") + " " + str(r.get("panel") or "")).lower() and 31.0 <= float(r.get("diag") or 0) <= 32.5 and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
         ),
         (
             "tests",
@@ -1556,14 +2135,17 @@ def build_seo_landing_pages(master: dict, out_dir: str) -> None:
                         snm = _html.escape(str(s.get("name") or "Магазин").replace("🛒 ", ""))
                         surl = _html.escape(str(s.get("url") or ""))
                         direct_btns.append(f"<a href='{surl}' target='_blank' rel='noopener' style='display:inline-block;padding:2px 7px;border-radius:6px;border:1px solid var(--ui-border);margin:1px 3px 1px 0;font-size:12px;'>{snm}</a>")
-                st_cell = "".join(direct_btns[:2]) if direct_btns else f"<a href='{mdl_link}' style='font-size:12px;'>Паспорт →</a>"
+                rev_u = str(r.get("rev_url") or "").strip()
+                if rev_u.startswith("http"):
+                    direct_btns.append(f"<a href='{_html.escape(rev_u)}' target='_blank' rel='noopener' style='display:inline-block;padding:2px 7px;border-radius:6px;border:1px solid var(--ui-border);margin:1px 3px 1px 0;font-size:12px;'>Обзор</a>")
+                st_cell = "".join(direct_btns[:4]) if direct_btns else f"<a href='{mdl_link}' style='font-size:12px;'>Паспорт →</a>"
                 trs.append(
                     f"<tr><td>{idx}</td><td><a href='{mdl_link}'><strong>{nm}</strong></a></td>"
                     f"<td>{tier}</td><td>{spec}</td><td>{pan}</td><td><strong>{pr}</strong></td><td>{st_cell}</td></tr>"
                 )
             rows_html = (
                 "<div class='tbl-wrap'><table><thead><tr><th>#</th><th>Модель</th><th>Тир</th>"
-                "<th>Экран</th><th>Матрица</th><th>Цена «на руки»</th><th>Магазины РФ</th></tr></thead><tbody>"
+                "<th>Экран</th><th>Матрица</th><th>Цена</th><th>Магазины РФ</th></tr></thead><tbody>"
                 + "".join(trs) + "</tbody></table></div>"
             )
         else:

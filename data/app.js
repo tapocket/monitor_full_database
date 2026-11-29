@@ -572,36 +572,7 @@ return `<a href="${s.url}" target="_blank" rel="noopener" class="${cls}" title="
 }).join("") + `</div>`;
 }
 function computeDealStatusAndSparkline(r) {
-const hasDirect = typeof hasDirectStoreCard === "function" ? hasDirectStoreCard(r) : false;
-const rub = Number(r && r.rub) || 0;
-const rawHist = (typeof DB !== "undefined" && DB.price_history && r && DB.price_history[String(r.id)])
-? DB.price_history[String(r.id)].filter(p => Number(p && (p.r || p.m || p.v)) > 0)
-: [];
-if (!hasDirect || rub <= 0 || rawHist.length < 2) {
 return { badgeHtml: "", sparkSvg: "", minRub: 0, diffPct: 0 };
-}
-const vals = rawHist.map(p => Number(p.r || p.m || p.v));
-const minRub = Math.min(...vals, rub);
-const diffPct = Math.round(((rub - minRub) / Math.max(1, minRub)) * 100);
-let badgeHtml = "";
-let strokeCol = "#005fb8";
-if (diffPct <= 5) {
-badgeHtml = `<span class="inline-block bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-600 text-[10px] font-semibold px-1.5 py-0.5 rounded" title="Цена близка к зафиксированному минимуму (${minRub.toLocaleString('ru-RU')} ₽)">Мин. ${minRub.toLocaleString("ru-RU")} ₽</span>`;
-strokeCol = "#059669";
-} else {
-badgeHtml = `<span class="inline-block bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-600 text-[10px] font-semibold px-1.5 py-0.5 rounded" title="Разница к зафиксированному минимуму (${minRub.toLocaleString('ru-RU')} ₽)">+${diffPct}% к мин. (${minRub.toLocaleString("ru-RU")} ₽)</span>`;
-strokeCol = "#d97706";
-}
-const pts = vals.slice(-5);
-const pMin = Math.min(...pts) * 0.98;
-const pMax = Math.max(...pts) * 1.02;
-const coords = pts.map((v, idx) => {
-const x = Math.round((idx / Math.max(1, pts.length - 1)) * 52) + 2;
-const y = Math.round(16 - ((v - pMin) / Math.max(1, pMax - pMin)) * 13);
-return `${x},${y}`;
-}).join(" ");
-const sparkSvg = `<svg viewBox="0 0 56 18" class="w-12 h-4 inline-block ml-1 align-middle" title="История цены (мин. ${minRub.toLocaleString('ru-RU')} ₽ → тек. ${rub.toLocaleString('ru-RU')} ₽)"><polyline fill="none" stroke="${strokeCol}" stroke-width="1.8" points="${coords}" /></svg>`;
-return { badgeHtml, sparkSvg, minRub, diffPct };
 }
 const GPU_PROFILES_META = {
 rtx50: {
@@ -4218,9 +4189,8 @@ if (!hasDirect || (rubVal <= 0 && handVal <= 0)) {
 const syncBtnZero = hasDirect
 ? `<button type="button" data-sync-price-id="${r.id}" class="btn-sync-single text-[10px] text-blue-600 dark:text-sky-400 hover:underline font-semibold ml-1.5" title="Проверить актуальную цену по прямой ссылке">По ссылке</button>`
 : "";
-const statusLbl = hasDirect ? "Цена уточняется в магазине" : "Нет прямой ссылки";
-return `<div class="font-bold text-slate-500 dark:text-slate-400 mb-0.5 flex flex-wrap items-center">0 ₽${syncBtnZero}</div>
-<div class="text-[10px] text-slate-500 dark:text-slate-400">${statusLbl}</div>
+const statusLbl = hasDirect ? "Цена в магазине по ссылке" : "Нет прямой ссылки";
+return `<div class="font-semibold text-slate-700 dark:text-slate-300 mb-0.5 flex flex-wrap items-center">${statusLbl}</div>
 <div class="mt-0.5 mb-1">${flowSpan}</div>`;
 }
 const baseStr = formatCurrencyAmount(rubVal, r.usd, r.cny);
@@ -8875,7 +8845,7 @@ const basic12Rows = [
 ];
 if (isLiteMode && !forceFullCardInLiteMode) {
 document.getElementById("mdlBody").innerHTML =
-buildLiteBuyerSummaryCardHtml(r) + buildSubpixelAndPpiCardHtml(r) +
+buildLiteBuyerSummaryCardHtml(r) + (typeof buildModalDirectLinksCardW195 === 'function' ? buildModalDirectLinksCardW195(r) : '') + (typeof buildVsMyMonitorHtmlW160 === 'function' ? buildVsMyMonitorHtmlW160(r) : '') + buildSubpixelAndPpiCardHtml(r) + (typeof buildConsoleMacCompatHtml === 'function' ? buildConsoleMacCompatHtml(r) : '') + (typeof buildPanelRiskAndFaldHtml === 'function' ? buildPanelRiskAndFaldHtml(r) : '') + (typeof buildVesaAndDeskHtmlW155 === 'function' ? buildVesaAndDeskHtmlW155(r) : '') + (typeof buildSimilar2025PlusHtml === 'function' ? buildSimilar2025PlusHtml(r) : '') +
 `<div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-2">
 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 pb-2">
 <span class="font-bold text-slate-900 dark:text-white text-xs">Главные параметры монитора (Облегчённая карточка — 12 пунктов)</span>
@@ -8919,8 +8889,14 @@ document.getElementById("mdlBody").innerHTML =
 `<button type="button" data-mdl-jump="mdlSecPassport" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition">Паспорт</button>` +
 `<button type="button" data-mdl-jump="divCleanSpecsTable" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition">Характеристики</button>` +
 `<button type="button" data-mdl-jump="dtlModalLazyEngineering" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition">Аналитика</button>` +
+`<button type="button" id="btnSetMyMonitorW160" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition" title="Сохранить как мой текущий монитор для сравнения апгрейда">Мой монитор</button>` +
+`<button type="button" id="btnFilterBrandW165" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition" title="Показать в каталоге все модели этого бренда">Все модели бренда</button>` +
+`${r.rev_url ? `<a id="spnRevBadgeW170" href="${r.rev_url}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 font-semibold hover:underline">Обзор: ${r.rev_auth || "Открыть"}</a>` : `<span id="spnRevBadgeW170" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">Паспорт specs</span>`}` +
+`<button type="button" id="btnCopyModelUrlW180" data-mdl-id="${r.id}" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 transition" title="Скопировать прямую ссылку на эту карточку монитора">Ссылка на карточку</button>` +
+`<button type="button" id="btnCopyForumSpecW140" class="ml-auto px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-700 text-white border border-blue-600 transition" title="Скопировать характеристики в формате Markdown для форума или Telegram">Копировать для форума / TG</button>` +
 `</div><div id="mdlSecPassport"></div>` +
-buildLiteBuyerSummaryCardHtml(r) + buildSubpixelAndPpiCardHtml(r) +
+(typeof buildModalDirectLinksCardW195 === 'function' ? buildModalDirectLinksCardW195(r) : '') +
+buildLiteBuyerSummaryCardHtml(r) + (typeof buildVsMyMonitorHtmlW160 === 'function' ? buildVsMyMonitorHtmlW160(r) : '') + buildSubpixelAndPpiCardHtml(r) + (typeof buildConsoleMacCompatHtml === 'function' ? buildConsoleMacCompatHtml(r) : '') + (typeof buildPanelRiskAndFaldHtml === 'function' ? buildPanelRiskAndFaldHtml(r) : '') + (typeof buildVesaAndDeskHtmlW155 === 'function' ? buildVesaAndDeskHtmlW155(r) : '') + (typeof buildSimilar2025PlusHtml === 'function' ? buildSimilar2025PlusHtml(r) : '') +
 buildTop3CompetitorsInBudgetCardHtml(r) +
 buildUserNoteCardHtml(r) +
 `<div id="divCleanSpecsTable" class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-2">
@@ -9167,6 +9143,21 @@ const onlyCoding = (document.getElementById("chkCatCoding") || {}).checked || fa
 const onlyDirectStore = (document.getElementById("chkCatDirectStore") || {}).checked || false;
 const onlyNightDark = (document.getElementById("chkCatNightDark") || {}).checked || false;
 const onlyDp21 = (document.getElementById("chkCatDp21") || {}).checked || false;
+const onlyNoDsc = (document.getElementById("chkCatNoDsc") || {}).checked || false;
+const onlyActive2024Plus = (document.getElementById("chkCatActive2024Plus") || {}).checked || false;
+const onlyReviewedProW180 = (document.getElementById("chkCatReviewedOnlyW180") || {}).checked || false;
+const onlyFavoritesW185 = (document.getElementById("chkCatFavoritesOnlyW185") || {}).checked || false;
+const onlyHasSpeakersW185 = (document.getElementById("chkCatHasSpeakersW185") || {}).checked || false;
+const onlyHasKvmW190 = (document.getElementById("chkCatHasKvmW190") || {}).checked || false;
+const onlyDirectRfW195 = (document.getElementById("chkCatDirectRfOnlyW195") || {}).checked || false;
+const storeFilterW205 = (document.getElementById("selCatStoreW205") || {}).value || "all";
+const onlyMultiStoreW230 = (document.getElementById("chkCatMultiStoreW230") || {}).checked || false;
+const onlyRevDirectRfW235 = (document.getElementById("chkCatReviewedDirectRfW235") || {}).checked || false;
+const onlyUsbcDirectRfW240 = (document.getElementById("chkCatUsbcDirectRfW240") || {}).checked || false;
+const onlyNew2526DirectRfW245 = (document.getElementById("chkCatNew2526DirectRfW245") || {}).checked || false;
+const w140Coat = (document.getElementById("selCatCoatingW140") || {}).value || "all";
+const w140OledGen = (document.getElementById("selCatOledGenW140") || {}).value || "all";
+const w150Aspect = (document.getElementById("selCatAspectW150") || {}).value || "all";
 const onlyCompactPortable = (document.getElementById("chkCatCompactPortable") || {}).checked || false;
 const onlyMacReady = (document.getElementById("chkCatMacReady") || {}).checked || false;
 const onlyUltraEyeCare = (document.getElementById("chkCatUltraEyeCare") || {}).checked || false;
@@ -9249,6 +9240,28 @@ if (onlyCoding && !computeCodingOfficeScore(r).isCodingReady) return false;
 if (onlyDirectStore && !hasDirectStoreCard(r)) return false;
 if (onlyNightDark && !computeNightDarkRoomScore(r).isNightReady) return false;
 if (onlyDp21 && !hasDisplayPort21(r)) return false;
+if (onlyNoDsc && (!computeBandwidthAndDscInfo(r).native10)) return false;
+if (onlyActive2024Plus && Number(r.year || 0) < 2024) return false;
+if (onlyReviewedProW180 && !/rtings|tftcentral/i.test(String(r.rev_url || "") + " " + String(r.rev_auth || ""))) return false;
+if (onlyFavoritesW185 && !(typeof favoriteIds !== "undefined" && favoriteIds.has(r.id))) return false;
+if (onlyHasSpeakersW185 && !r.has_spk) return false;
+if (onlyHasKvmW190 && !r.has_kvm) return false;
+if (onlyDirectRfW195 && !(Array.isArray(r.stores) && r.stores.length > 0)) return false;
+if (onlyMultiStoreW230 && !(Array.isArray(r.stores) && r.stores.length >= 2)) return false;
+if (onlyRevDirectRfW235 && !(Boolean(r.rev_url) && Array.isArray(r.stores) && r.stores.length > 0)) return false;
+if (onlyUsbcDirectRfW240 && !((/usb-c|type-c/i.test(String(r.ports || ""))) && Array.isArray(r.stores) && r.stores.length > 0)) return false;
+if (onlyNew2526DirectRfW245 && !(Number(r.year || 0) >= 2025 && Array.isArray(r.stores) && r.stores.length > 0)) return false;
+if (storeFilterW205 !== "all" && !(Array.isArray(r.stores) && r.stores.some(s => s && String(s.url || "").toLowerCase().includes(storeFilterW205)))) return false;
+if (w140Coat === "glossy" && !/gloss|глян|semi-gloss|trueblack|blackshield/i.test(String(r.coat || ""))) return false;
+if (w140Coat === "matte" && !/mat|мат|aglr|glare free/i.test(String(r.coat || ""))) return false;
+if (w140OledGen === "qdoled_gen34" && !/qd-oled/i.test(String(r.ptype || "") + " " + String(r.panel_gen || ""))) return false;
+if (w140OledGen === "tandem_woled" && !/tandem/i.test(String(r.ptype || "") + " " + String(r.panel_gen || "") + " " + String(r.pmodel || ""))) return false;
+if (w150Aspect !== "all") {
+const asp = String(r.aspect || "") + " " + String(r.res || "") + " " + String(r.cat || "");
+if (w150Aspect === "16:9" && /21:9|32:9|3440|5120x1440|5120x2160|ultrawide/i.test(asp)) return false;
+if (w150Aspect === "21:9" && !/21:9|3440|5120x2160|uwqhd|ultrawide 21/i.test(asp)) return false;
+if (w150Aspect === "32:9" && !/32:9|5120x1440|3840x1080|7680x2160|dqhd/i.test(asp)) return false;
+}
 if (onlyCompactPortable && !isCompactOrPortableMonitor(r)) return false;
 if (onlyMacReady && !isMacReadyMonitor(r)) return false;
 if (onlyUltraEyeCare && !isUltraEyeCareMonitor(r)) return false;
@@ -9311,6 +9324,8 @@ if (!matchDirectCompetitorTarget(r)) return false;
 if (onlyWebcamMic && !hasWebcamOrMicMonitor(r)) return false;
 if (activeTechTileKey && classifyMonitorTechBucket(r) !== activeTechTileKey) return false;
 if (r.hand > maxHand) return false;
+const onlyDirectRfW215 = Boolean(document.getElementById("chkFinderDirectRfOnlyW215") && document.getElementById("chkFinderDirectRfOnlyW215").checked);
+if (onlyDirectRfW215 && !(Array.isArray(r.stores) && r.stores.length)) return false;
 if (onlyRu && !r.is_ru) return false;
 if (only2026 && String(r.year || "") !== "2026") return false;
 if (onlyTrueHdr && !(String(r.ptype || "").toLowerCase().includes("oled") || (Number(r.zones) || 0) >= 300)) return false;
@@ -9355,7 +9370,7 @@ let _activeFltCnt = 0;
 if ((document.getElementById("fltSearch") || {}).value?.trim()) _activeFltCnt++;
 if (Number((document.getElementById("fltCatMaxHand") || {}).value) > 0) _activeFltCnt++;
 Object.values(catalogMultiState || {}).forEach(s => { if (s && s.size) _activeFltCnt += s.size; });
-["chkCatOnlyRu","chkCatOnly2026","chkCatTrueHdr", "chkCatPricedOnly","chkCatDirectRfFirst","chkCatWorkMac", "chkCatOnlyPriced","chkCatOnlyDjun","chkCatOnlyFav","chkCatOnlyReviewed","chkCat2025Plus","chkCatRgbStripe","chkCat5kPlus","chkCatDualMode","chkCatDp21"].forEach(cid => { if ((document.getElementById(cid) || {}).checked) _activeFltCnt++; });
+["chkCatOnlyRu","chkCatOnly2026","chkCatTrueHdr", "chkCatPricedOnly","chkCatDirectRfFirst","chkCatWorkMac", "chkCatOnlyPriced","chkCatOnlyDjun","chkCatOnlyFav","chkCatOnlyReviewed","chkCat2025Plus","chkCatRgbStripe","chkCat5kPlus","chkCatDualMode","chkCatDp21","chkCatNoDsc","chkCatActive2024Plus"].forEach(cid => { if ((document.getElementById(cid) || {}).checked) _activeFltCnt++; });
 _rstBtn.textContent = _activeFltCnt > 0 ? `Сбросить (${_activeFltCnt})` : "Сбросить";
 }
 const _cntInfoEl = document.getElementById("lblShownInfo") || document.getElementById("lblCatShown");
@@ -9488,7 +9503,7 @@ return `<tr class="hover:bg-slate-50 align-top">
 </div>
 </td>
 <td class="p-2.5">
-<button data-mdl-id="${r.id}" class="mdl-open-btn font-bold text-blue-700 hover:underline text-left block text-xs">${r.brand} — ${r.model}</button>
+<button data-mdl-id="${r.id}" class="mdl-open-btn font-bold text-blue-700 hover:underline text-left block text-xs">${r.brand} — ${r.model}</button>${Array.isArray(r.stores) && r.stores.length ? `<span class="winui-store-cnt-pill-w245 inline-block ml-1 px-1.5 py-0.5 rounded border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-[9px] font-semibold align-middle" title="Прямые карточки РФ: ${r.stores.map(s => s.name).join(", ")}">${r.stores.length} маг.</span>` : ""}${r.rev_url ? `<span class="winui-rev-pill-w175 inline-block ml-1 px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[9px] font-semibold align-middle" title="Есть инструментальный обзор: ${r.rev_auth || "Обзор"}">${/rtings/i.test(String(r.rev_url || "") + " " + String(r.rev_auth || "")) ? "RTINGS" : (/tftcentral/i.test(String(r.rev_url || "") + " " + String(r.rev_auth || "")) ? "TFTCentral" : "Обзор")}</span>` : ""}
 <div class="text-[11px] text-slate-600 mt-0.5">${r.use}</div>
 <div class="text-[11px] text-slate-500 mt-0.5">${r.comm}</div>
 </td>
@@ -9589,7 +9604,7 @@ return `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-2
 </div>
 <button type="button" data-pvz-id="${r.id}" class="pvz-open-btn winui-store-btn" style="margin:0!important;padding:2px 8px!important;">ПВЗ</button>
 </div>
-<button type="button" data-mdl-id="${r.id}" class="mdl-open-btn font-extrabold text-blue-700 hover:underline text-left text-sm block">${r.brand} — ${r.model}</button>
+<button type="button" data-mdl-id="${r.id}" class="mdl-open-btn font-extrabold text-blue-700 hover:underline text-left text-sm block">${r.brand} — ${r.model}</button>${r.rev_url ? `<span class="winui-rev-pill-w175 inline-block ml-1 px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[9px] font-semibold align-middle" title="Есть инструментальный обзор: ${r.rev_auth || "Обзор"}">${/rtings/i.test(String(r.rev_url || "") + " " + String(r.rev_auth || "")) ? "RTINGS" : (/tftcentral/i.test(String(r.rev_url || "") + " " + String(r.rev_auth || "")) ? "TFTCentral" : "Обзор")}</span>` : ""}
 <div class="text-slate-500 text-[11px]">${r.reg} • ${r.year} г. • OEM: ${r.oem.split("|")[0]}</div>
 <div class="grid grid-cols-2 gap-1.5 bg-slate-50 dark:bg-slate-800 p-2 rounded-xl border border-slate-200/80 dark:border-slate-700 text-[11px]">
 <div><strong>Экран:</strong> ${r.diag}" ${r.res}</div>
@@ -11111,6 +11126,8 @@ if (!checkMultiSet(r, "tier", finderState.tier)) return false;
 return true;
 });
 document.getElementById("lblFinderCnt").textContent = pool.length;
+const spnFndRf = document.getElementById("spnFinderDirectRfCntW220");
+if (spnFndRf) spnFndRf.textContent = pool.filter(r => Array.isArray(r.stores) && r.stores.length > 0).length;
 window.__lastFinderFiltered = pool;
 pool.sort((a, b) => {
 if (prefStores) {
@@ -11139,6 +11156,7 @@ container.innerHTML = pool.slice(0, fndLimit).map((r, i) => `
 <div class="text-slate-800 mt-1">Матрица: <strong>${r.ptype}</strong> ${r.zones > 0 && r.zones < 100000 ? "(" + r.zones + " зон)" : ""}</div>
 <div class="text-slate-700 mt-0.5 text-[11px]">Модуль: <strong>${r.pmodel}</strong></div>
 <div class="text-amber-900 mt-0.5 text-[11px] font-medium">HDR APL: ${r.hdr_apl}</div>
+${(Array.isArray(r.stores) && r.stores.length) ? `<div class="finder-direct-links-w205 flex flex-wrap gap-1 mt-1.5">${r.stores.slice(0, 4).map(s => `<a href="${String(s.url || "").replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer" class="winui-store-btn px-2 py-0.5 rounded border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-[10px] font-semibold text-blue-700 dark:text-sky-300 hover:underline">${String(s.name || "Магазин").replace(/</g, "&lt;")} ↗</a>`).join("")}</div>` : ""}
 ${(() => { const gv = computeGpuAndCableVerdict(r); const fp = computeGpuFpsAndUpscaling(r); return `<div class="mt-1 px-1.5 py-0.5 rounded border text-[10px] font-semibold ${gv.badgeCls}">${gv.shortBadge} • Киберспорт ~${fp.espFps} FPS / ААА ~${fp.aaaUpsFps} FPS</div>`; })()}
 <div class="mt-1 text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">${(() => {
 const reasons = [];
@@ -11189,6 +11207,7 @@ singleSuggestHtml = `<div id="divCompareSingleSuggest" class="mb-3 p-3 rounded-x
 <div class="grid grid-cols-1 md:grid-cols-3 gap-2">` +
 cands.map(c => `<div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex flex-col justify-between gap-1.5 text-xs">
 <div><div class="font-bold text-slate-900 dark:text-white">${c.brand} ${c.model}</div><div class="text-[11px] text-slate-500 dark:text-slate-400">${c.diag}" • ${c.res} • ${c.hz} Гц • ${(Number(c.hand) || 0).toLocaleString("ru-RU")} ₽</div></div>
+${(Array.isArray(c.stores) && c.stores.length) ? `<div class="cmp-suggest-links-w235 flex flex-wrap gap-1">${c.stores.slice(0, 3).map(s => `<a href="${String(s.url || "").replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer" class="winui-store-btn px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-[10px] font-semibold text-blue-700 dark:text-blue-300 hover:underline">${String(s.name || "Магазин").replace(/</g, "&lt;")}</a>`).join("")}</div>` : ""}
 <button type="button" class="btn-add-cmp-cand bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold px-2.5 py-1 rounded transition self-start" data-add-cmp-cand="${c.id}">+ Добавить в сравнение</button>
 </div>`).join("") +
 `</div></div>`;
@@ -11207,11 +11226,11 @@ const bestGtg = items.reduce((a, b) => ((Number(b.gtg80) || 99) < (Number(a.gtg8
 const bestHdr = items.reduce((a, b) => ((Number(b.hdr) || 0) > (Number(a.hdr) || 0) ? b : a), items[0]);
 const quickWinnersHtml = items.length >= 2 ? `<div id="divCompareQuickWinners" class="mb-3 p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 flex flex-wrap gap-2 text-xs">
 <span class="font-bold text-emerald-900 dark:text-emerald-300">Лидеры сравнения:</span>
-<span>Цена: <strong>${bestPrice.model}</strong> (${(Number(bestPrice.hand)||0).toLocaleString("ru-RU")} ₽)</span>
+${typeof buildCompareScenarioVerdictW155 === "function" ? buildCompareScenarioVerdictW155(items) : ""}
 <span>• Частота: <strong>${bestHz.model}</strong> (${bestHz.hz} Гц)</span>
 <span>• Отклик: <strong>${bestGtg.model}</strong> (${bestGtg.gtg80} мс)</span>
 <span>• HDR: <strong>${bestHdr.model}</strong> (${bestHdr.hdr || "—"} нит)</span>
-<span class="ml-auto inline-flex items-center gap-1.5"><button type="button" id="btnToggleCompareDiffOnly" class="px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold text-[11px]">Только отличия</button><button type="button" id="btnCopyCompareChatSummary" class="px-2.5 py-0.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-[11px]">Скопировать сравнение</button></span>
+<span class="ml-auto inline-flex items-center gap-1.5"><button type="button" id="btnToggleCompareDiffOnly" class="px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold text-[11px]">Только отличия</button><button type="button" id="btnCopyCompareChatSummary" class="px-2.5 py-0.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-[11px]">Скопировать сравнение</button><button type="button" id="btnExportComparePng" class="px-2.5 py-0.5 rounded bg-blue-700 hover:bg-blue-600 text-white font-bold text-[11px]">PNG-карточка</button><button type="button" id="btnExportCompareMdW145" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:border-blue-500 transition" title="Скопировать сравнение Markdown-таблицей">Markdown</button><button type="button" id="btnExportCompareCsvW145" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:border-blue-500 transition" title="Скачать сравнение в CSV">CSV</button><button type="button" id="btnSwapCompareW170" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:border-blue-500 transition" title="Сдвинуть порядок моделей, чтобы сменить базовый монитор">Сменить базу</button><button type="button" id="btnShareCompareUrlW165" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:border-blue-500 transition" title="Скопировать прямую ссылку на это сравнение">Ссылка</button><button type="button" id="btnClearCompareW160" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-rose-500 transition" title="Очистить список сравнения">Очистить</button></span>
 </div>` : "";
 const sizeSimHtml = `<div class="mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
 <div class="font-bold text-slate-900">Визуальное сопоставление физических габаритов экранов в масштабе (в сантиметрах и PPI, как на DisplayWars):</div>
@@ -11289,6 +11308,7 @@ const basicCompareFields = [
 ["8. Видеовходы и Звук (Колонки)", r => `${r.has_spk ? "" + formatSpkShort(r.spk) : "Только 3.5 мм"}<br/><span class="text-[11px] text-slate-600">${r.ports}</span>`],
 ["8b. Канал DP 2.1 / HDMI 2.1 и DSC", r => { const bw = computeBandwidthAndDscInfo(r); return bw.gbps10 ? `<strong>${bw.badge}</strong><br/><span class="text-[11px] opacity-80">${bw.gbps10} Гбит/с (10-бит) • ${bw.iface}</span>` : "—"; }],
 ["9. Подставка и Крепление VESA", r => `${r.ergo}`],
+["9b. Кронштейн VESA и глубина стола", r => { const mV = String(r.ergo || "").match(/VESA\s*\d+\s*[xх×]\s*\d+/i); const vesaTxt = mV ? mV[0].toUpperCase() : "VESA 100×100"; const d = Number(r.diag) || 27; const depth = d >= 38 ? "от 75–85 см" : (d >= 31 ? "от 65–75 см" : "от 55–65 см"); const arm = d >= 34 ? "Усиленный газлифт (9–15 кг)" : "Стандартный газлифт (до 9 кг)"; return `<strong>${vesaTxt}</strong> • стол ${depth}<br/><span class="text-[11px] text-slate-600">${arm}</span>`; }],
 ["10. Итоговая цена и Магазины", r => `${renderPriceAndDutyHtml(r)}<div class="mt-1">${renderStoreBadges(r.stores, r.brand, r.model)}</div>`]
 ];
 const baseItem = items.find(x => x.id === currentCompareBaselineId) || items[0];

@@ -225,20 +225,7 @@ navigator.serviceWorker.register('./sw.js').catch(() => {});
 (() => {
 const _ICC_PROFILES = [{"panel_cell":"AUO M270QAN07.S","panel_type":"27\" 4K 160Hz / FHD 320Hz Fast IPS Mini-LED (S-TW)","example_models":["KTC M27P6S","Innocn GA27V1M MAX","Hisense G9 27G9K"],"recommended_overdrive":"Standard / Level 2 (баланс без Overshoot)","osd_preset":"User / Custom + Local Dimming: High (HDR) / Low или Off (рабочий стол)","srgb_clamp_tip":"Использовать novideo_srgb (NVIDIA) или Windows 11 ACM для честной гаммы 2.20 с открытыми RGB-ползунками","win11_hdr_calib":{"min_nits":0,"max_nits":1400,"max_full_nits":800}},{"panel_cell":"LG Display Primary RGB Tandem WOLED","panel_type":"26.5\"–31.5\" 4th-Gen Tandem WOLED (RGWB / RGB-Stripe)","example_models":["ASUS ROG Swift OLED PG259QWS Ace","ASUS ROG Swift OLED PG32UCWM","LG UltraGear 45GX950A"],"recommended_overdrive":"Не требуется (нативный отклик OLED 0.03–0.1 мс)","osd_preset":"HDR TrueBlack 400/500 (точная кривая PQ EOTF) + Uniform Brightness Вкл в SDR","srgb_clamp_tip":"В режиме sRGB Mode обычно доступна регулировка яркости; для точной гаммы 2.2 лучше профиль Racing/User + Windows ACM","win11_hdr_calib":{"min_nits":0,"max_nits":1300,"max_full_nits":335}},{"panel_cell":"Samsung QD-OLED Gen 3 / Gen 4","panel_type":"26.5\"–31.5\" 4K 240Hz / QHD 360–500Hz QD-OLED","example_models":["MSI MPG 321URX QD-OLED","ASUS ROG Swift OLED PG32UCDM","GIGABYTE AORUS FO32U2P","Samsung Odyssey OLED G8 S32HG802S"],"recommended_overdrive":"Не требуется (0.03 мс GtG)","osd_preset":"TrueBlack 400 (минимальный ABL в играх) или Peak 1000 (кино в темноте)","srgb_clamp_tip":"Встроенный sRGB режим точный (ΔE < 1.5); при работе с текстом включить ClearType / MacType","win11_hdr_calib":{"min_nits":0,"max_nits":1000,"max_full_nits":250}},{"panel_cell":"BOE MV270QHM-NF2 / NF8","panel_type":"27\" QHD 180–240Hz Fast IPS","example_models":["Xiaomi Redmi G27Q 2025/2026","Xiaomi G Pro 27i (с Mini-LED)","Samsung Odyssey G5 S27AG50 (EU)"],"recommended_overdrive":"Fast / Normal (избегать Extreme из-за светлых корон)","osd_preset":"Standard / User, Color Temp: Warm / 6500K","srgb_clamp_tip":"Широкий охват P3 — зажать через novideo_srgb / AMD Adrenalin Color Temp Control Выкл","win11_hdr_calib":{"min_nits":0,"max_nits":1000,"max_full_nits":600}},{"panel_cell":"CSOT SG2701G03-3 / SG3402H03-1","panel_type":"27\" QHD / 34\" UWQHD Fast HVA Mini-LED","example_models":["TCL 27R83U","TCL 34R83Q","Titan Army P275MS+"],"recommended_overdrive":"Medium / Fast (прогреть матрицу 15 мин для минимизации Black Smearing)","osd_preset":"Local Dimming: High (у HVA нативный контраст 4000:1 скрывает ореолы)","srgb_clamp_tip":"Проверить точку белого (часто уходит в холодный ~7000K) и снизить Blue Gain на 3–5 пунктов","win11_hdr_calib":{"min_nits":0,"max_nits":1600,"max_full_nits":800}}];
 let _histByModel = {};
-if (window.location && /^https?:/.test(window.location.protocol)) {
-const ym = new Date().toISOString().slice(0, 7);
-fetch(`./data/price_history/${ym}.jsonl`).then(r => r.ok ? r.text() : "").then(txt => {
-txt.split(/\r?\n/).forEach(line => {
-if (!line.trim()) return;
-try {
-const rec = JSON.parse(line);
-const k = String(rec.model_match || "").toLowerCase();
-if (!k) return;
-(_histByModel[k] = _histByModel[k] || []).push(rec);
-} catch (e) {}
-});
-}).catch(() => {});
-}
+/* Price history & sparklines disabled (Wave 130) */
 function matchIccProfile(item) {
 const hay = `${item.pmodel || ""} ${item.ptype || ""} ${item.model || ""}`.toLowerCase();
 for (const p of _ICC_PROFILES) {
@@ -3215,7 +3202,7 @@ function buildSelectionCsv(rows) {
 const headers = [
 "ID", "Бренд", "Модель", "Тир", "Диагональ", "Разрешение", "Частота (Гц)",
 "Матрица", "Покрытие", "Зоны FALD", "Контраст", "HDR (нит)",
-"Цена на руки (₽)", "Розница РФ (₽)", "Порты", "Обзор", "Ссылка магазина"
+"Цена на руки (₽)", "Розница РФ (₽)", "Порты", "Обзор", "Прямые ссылки РФ"
 ];
 const esc = (v) => {
 const s = String(v == null ? "" : v).replace(/\r?\n/g, " ").replace(/"/g, '""');
@@ -3223,7 +3210,8 @@ return `"${s}"`;
 };
 const lines = [headers.map(esc).join(";")];
 (rows || []).forEach(r => {
-const firstStore = (Array.isArray(r.stores) && r.stores[0] && r.stores[0].url) ? r.stores[0].url : "";
+/* WINUI3_W220_FINDER_CSV_FAV_COPY */
+const firstStore = (Array.isArray(r.stores) && r.stores.length) ? r.stores.filter(s => s && s.url).map(s => `${s.name || "Магазин"}: ${s.url}`).join(" | ") : "";
 lines.push([
 r.id, r.brand, r.model, r.tier, r.diag, r.res, r.hz || r.max_hz,
 r.ptype, r.coat, r.zones, r.cr, r.hdr,
@@ -3680,13 +3668,13 @@ return res;
 renderMyWatchlistPanel();
 })();
 (function() {
-["chkCatOnly2026", "chkCatOnlyReviewed","chkCat2025Plus","chkCatRgbStripe","chkCat5kPlus","chkCatDualMode","chkCatDp21"].forEach(id => {
+["chkCatOnly2026", "chkCatOnlyReviewed","chkCat2025Plus","chkCatRgbStripe","chkCat5kPlus","chkCatDualMode","chkCatDp21","chkCatNoDsc","chkCatActive2024Plus"].forEach(id => {
 document.getElementById(id)?.addEventListener("change", () => {
 if (typeof renderCatalog === "function") renderCatalog();
 });
 });
 document.getElementById("btnResetFilters")?.addEventListener("click", () => {
-["chkCatOnly2026", "chkCatOnlyReviewed","chkCat2025Plus","chkCatRgbStripe","chkCat5kPlus","chkCatDualMode","chkCatDp21"].forEach(id => {
+["chkCatOnly2026", "chkCatOnlyReviewed","chkCat2025Plus","chkCatRgbStripe","chkCat5kPlus","chkCatDualMode","chkCatDp21","chkCatNoDsc","chkCatActive2024Plus"].forEach(id => {
 const el = document.getElementById(id);
 if (el) el.checked = false;
 });
@@ -3702,9 +3690,10 @@ const lines = [
 `• Экран: ${m.diag}″ ${m.res} • ${m.hz || m.max_hz} Гц`,
 `• Матрица: ${m.ptype}${m.coat ? " | Покрытие: " + m.coat : ""}`,
 `• Контраст / HDR: ${m.cr || "—"} | ${m.hdr || "—"}`,
-`• Цена: ${price}`,
 `Карточка в базе: ${url}`
 ];
+/* WINUI3_W210_EXPORT_AND_FORUM_LINKS */
+(Array.isArray(m.stores) ? m.stores : []).forEach(s => { if (s && s.url) lines.push(`Магазин (${s.name || "РФ"}): ${s.url}`); });
 if (m.rev_url) lines.push(`Обзор: ${m.rev_url}`);
 return lines.join("\n");
 }
@@ -4028,16 +4017,86 @@ return `<div class="mt-2.5 p-3 rounded-lg winui-info-callout text-xs space-y-1">
 </div>`;
 } catch (e) { return ""; }
 }
+function exportCompareToPngCard() {
+try {
+const items = Array.from(compareIds).map(id => DB.catalog.find(x => x.id === id)).filter(Boolean).slice(0, 4);
+if (!items.length) return;
+const isDark = document.documentElement.classList.contains("dark") || document.body.classList.contains("dark");
+const isCompact = document.body.classList.contains("compact-rows");
+const colW = 290, pad = 24, hdrH = 66, rowH = isCompact ? 28 : 34;
+const specs = [
+["Матрица", r => String(r.ptype || "—")],
+["Экран", r => `${r.diag}" ${r.res || ""}`],
+["Частота", r => `${r.hz || "—"} Гц`],
+["Отклик GtG", r => `${r.gtg80 || "—"} мс`],
+["HDR / Контраст", r => `${r.hdr || "—"} нит • ${r.cr >= 100000 ? "∞:1" : (r.cr || "—") + ":1"}`],
+["DP 2.1 / DSC", r => computeBandwidthAndDscInfo(r).badge],
+["Консоли / Mac", r => { const pt = String(r.ports || "").toLowerCase(); const h21 = pt.includes("hdmi 2.1") ? "HDMI 2.1" : "HDMI"; const uc = /usb-c|thunderbolt/i.test(pt) ? "USB-C" : "без USB-C"; return `${h21} • ${uc}`; }],
+];
+const W = pad * 2 + 150 + items.length * colW;
+const H = hdrH + pad + (specs.length + 1) * rowH + 34;
+const cv = document.createElement("canvas");
+cv.width = W * 2; cv.height = H * 2;
+const ctx = cv.getContext("2d");
+ctx.scale(2, 2);
+ctx.fillStyle = isDark ? "#202020" : "#f3f3f3";
+ctx.fillRect(0, 0, W, H);
+ctx.fillStyle = isDark ? "#2b2b2b" : "#ffffff";
+ctx.strokeStyle = isDark ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.09)";
+ctx.lineWidth = 1;
+ctx.fillRect(pad / 2, pad / 2, W - pad, H - pad);
+ctx.strokeRect(pad / 2, pad / 2, W - pad, H - pad);
+ctx.fillStyle = isDark ? "#60cdff" : "#005fb8";
+ctx.font = "700 16px 'Segoe UI Variable', 'Segoe UI', sans-serif";
+ctx.fillText("monitor_full_database — Сравнение мониторов", pad, 40);
+ctx.fillStyle = isDark ? "#a3a3a3" : "#5c5c5c";
+ctx.font = "500 11px 'Segoe UI Variable', 'Segoe UI', sans-serif";
+ctx.fillText("tapocket.github.io/monitor_full_database", pad, 56);
+let y = hdrH + 14;
+ctx.fillStyle = isDark ? "#f3f3f3" : "#1b1b1b";
+ctx.font = "700 12px 'Segoe UI Variable', 'Segoe UI', sans-serif";
+ctx.fillText("Параметр", pad, y);
+items.forEach((it, i) => {
+const x = pad + 150 + i * colW;
+ctx.fillText(String(it.model || "").slice(0, 34), x, y);
+});
+specs.forEach(([label, fn], rIdx) => {
+y += rowH;
+if (rIdx % 2 === 0) {
+ctx.fillStyle = isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.025)";
+ctx.fillRect(pad - 6, y - 20, W - pad * 2 + 12, rowH - 2);
+}
+ctx.fillStyle = isDark ? "#b8b8b8" : "#525252";
+ctx.font = "600 11.5px 'Segoe UI Variable', 'Segoe UI', sans-serif";
+ctx.fillText(label, pad, y);
+ctx.fillStyle = isDark ? "#f3f3f3" : "#1b1b1b";
+ctx.font = "500 11.5px 'Segoe UI Variable', 'Segoe UI', sans-serif";
+items.forEach((it, i) => {
+const x = pad + 150 + i * colW;
+ctx.fillText(String(fn(it) || "—").slice(0, 36), x, y);
+});
+});
+const a = document.createElement("a");
+a.download = "monitor_compare.png";
+a.href = cv.toDataURL("image/png");
+a.click();
+} catch (e) {}
+}
+document.addEventListener("click", function(ev) {
+if (ev.target && ev.target.closest && ev.target.closest("#btnExportComparePng")) {
+exportCompareToPngCard();
+}
+});
 (function initWave115Filters() {
 try {
-["chkCat2025Plus","chkCatRgbStripe","chkCat5kPlus","chkCatDualMode","chkCatDp21"].forEach(function(id) {
+["chkCat2025Plus","chkCatRgbStripe","chkCat5kPlus","chkCatDualMode","chkCatDp21","chkCatNoDsc","chkCatActive2024Plus"].forEach(function(id) {
 var el = document.getElementById(id);
 if (el) el.addEventListener("change", function() { if (typeof renderCatalog === "function") renderCatalog(); });
 });
 var rst = document.getElementById("btnResetFilters") || document.getElementById("btnCatReset");
 if (rst) {
 rst.addEventListener("click", function() {
-["chkCat2025Plus","chkCatRgbStripe","chkCat5kPlus","chkCatDualMode","chkCatDp21"].forEach(function(id) {
+["chkCat2025Plus","chkCatRgbStripe","chkCat5kPlus","chkCatDualMode","chkCatDp21","chkCatNoDsc","chkCatActive2024Plus"].forEach(function(id) {
 var el = document.getElementById(id);
 if (el) el.checked = false;
 });
@@ -4046,4 +4105,1363 @@ if (el) el.checked = false;
 var fPr = document.getElementById("chkFinderPricedOnly");
 if (fPr) fPr.addEventListener("change", function() { if (typeof runFinder === "function") runFinder(); });
 } catch (e) {}
+})();
+/* WINUI3_W130_UI_ENHANCEMENTS: DP 2.1 / USB-C 90W+ badges, hash sync for chkCatNoDsc/chkCatActive2024Plus, chkFinderDirectRfOnly */
+(function() {
+function syncW130HashFromCheckboxes() {
+try {
+const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+const nd = document.getElementById("chkCatNoDsc");
+const ac = document.getElementById("chkCatActive2024Plus");
+if (nd) { if (nd.checked) params.set("nodsc", "1"); else params.delete("nodsc"); }
+if (ac) { if (ac.checked) params.set("active24", "1"); else params.delete("active24"); }
+const s = params.toString();
+if (s !== window.location.hash.replace(/^#/, "")) {
+history.replaceState(null, "", s ? "#" + s : window.location.pathname + window.location.search);
+}
+} catch (e) {}
+}
+function applyW130HashToCheckboxes() {
+try {
+const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+let changed = false;
+const nd = document.getElementById("chkCatNoDsc");
+const ac = document.getElementById("chkCatActive2024Plus");
+if (nd && params.get("nodsc") === "1" && !nd.checked) { nd.checked = true; changed = true; }
+if (ac && params.get("active24") === "1" && !ac.checked) { ac.checked = true; changed = true; }
+if (changed && typeof renderCatalog === "function") renderCatalog();
+} catch (e) {}
+}
+function decoratePortBadgesInCatalog() {
+const tbody = document.getElementById("tblCatalogBody");
+if (!tbody || typeof DB === "undefined" || !Array.isArray(DB.catalog)) return;
+const byId = new Map(DB.catalog.map(m => [String(m.id), m]));
+tbody.querySelectorAll("tr").forEach(tr => {
+if (tr.dataset.w130Badged) return;
+const btn = tr.querySelector("[data-model-id], [data-id]");
+const id = btn ? (btn.getAttribute("data-model-id") || btn.getAttribute("data-id")) : "";
+const m = byId.get(String(id));
+if (!m) return;
+const ports = String(m.ports || "");
+const hasDp21 = /dp\s*2\.1|displayport\s*2\.1|uhbr/i.test(ports);
+const hasUsbc90 = /(?:90|96|98|100|140)\s*w|pd\s*(?:90|96|98|100|140)|thunderbolt\s*4/i.test(ports);
+if (!hasDp21 && !hasUsbc90) { tr.dataset.w130Badged = "1"; return; }
+const targetCell = tr.children[1];
+if (!targetCell) return;
+const wrap = document.createElement("div");
+wrap.className = "mt-1 flex flex-wrap gap-1";
+if (hasDp21) {
+const b = document.createElement("span");
+b.className = "inline-block px-1.5 py-0.5 text-[10px] font-semibold rounded border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200";
+b.textContent = "DP 2.1";
+wrap.appendChild(b);
+}
+if (hasUsbc90) {
+const b = document.createElement("span");
+b.className = "inline-block px-1.5 py-0.5 text-[10px] font-semibold rounded border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200";
+b.textContent = "USB-C 90W+";
+wrap.appendChild(b);
+}
+targetCell.appendChild(wrap);
+tr.dataset.w130Badged = "1";
+});
+}
+["chkCatNoDsc", "chkCatActive2024Plus"].forEach(id => {
+const el = document.getElementById(id);
+if (el) el.addEventListener("change", syncW130HashFromCheckboxes);
+});
+const chkRf = document.getElementById("chkFinderDirectRfOnly");
+if (chkRf) {
+chkRf.addEventListener("change", () => {
+if (typeof renderFinder === "function") renderFinder();
+const wrap = document.getElementById("divFinderResults");
+if (!wrap || !chkRf.checked) return;
+wrap.querySelectorAll("[data-finder-card], .finder-card, .rounded-xl").forEach(card => {
+const hasStore = !!card.querySelector("a.winui-store-btn");
+if (!hasStore && card.querySelector("button")) card.style.display = "none";
+});
+});
+}
+const tbody = document.getElementById("tblCatalogBody");
+if (tbody && typeof MutationObserver !== "undefined") {
+new MutationObserver(decoratePortBadgesInCatalog).observe(tbody, { childList: true });
+}
+applyW130HashToCheckboxes();
+setTimeout(decoratePortBadgesInCatalog, 150);
+})();
+/* WINUI3_W135_CONSOLE_MAC_AND_PRESETS */
+function buildConsoleMacCompatHtml(r) {
+try {
+if (!r) return "";
+const ports = String(r.ports || "");
+const pl = ports.toLowerCase();
+const res = String(r.res || "");
+const diag = Number(r.diag) || 27;
+const hz = Number(r.max_hz) || parseInt(String(r.hz || "60"), 10) || 60;
+const hasHdmi21 = /hdmi\s*2\.1/i.test(ports);
+const hasVrr = /vrr|freesync|g-sync|adaptive/i.test(String(r.vrr || ""));
+const is4kPlus = /3840|5120|6016|4k|5k|6k/i.test(res);
+const pdMatch = ports.match(/(\d{2,3})\s*(?:w|вт)/i);
+const pdW = pdMatch ? Number(pdMatch[1]) : 0;
+const hasUsbc = /usb-c|type-c|thunderbolt/i.test(pl);
+const ps5Txt = hasHdmi21
+? (is4kPlus ? "4K 120 Гц + VRR (HDMI 2.1)" : "1440p / 4K-downscale 120 Гц (HDMI 2.1)")
+: (hz >= 120 ? "1080p/1440p 120 Гц (без HDMI 2.1)" : "Базовый 60 Гц");
+const g = typeof computePhysicalSizeAndRetina === "function" ? computePhysicalSizeAndRetina(r) : null;
+const ppi = g ? g.ppi : Math.round((is4kPlus ? 4405 : 2937) / Math.max(15, diag));
+const macScale = ppi >= 200 ? `${ppi} PPI — нативный 2x Retina` : (ppi >= 140 ? `${ppi} PPI — HiDPI (150–200%)` : `${ppi} PPI — стандарт (100%)`);
+const macPwr = hasUsbc ? (pdW >= 65 ? `USB-C PD ${pdW} Вт (зарядка MacBook)` : "USB-C видео (без мощной зарядки)") : "Без USB-C";
+return `<div id="divConsoleMacCompatCard" class="mb-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60 text-xs">
+<div class="font-bold text-slate-900 dark:text-slate-100 mb-1.5">Совместимость с консолями (PS5 Pro / Xbox) и MacBook</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-slate-700 dark:text-slate-300">
+<div><span class="font-semibold text-slate-900 dark:text-slate-100">PS5 Pro / Xbox Series X:</span> ${ps5Txt}${hasVrr ? " • VRR" : ""}</div>
+<div><span class="font-semibold text-slate-900 dark:text-slate-100">macOS / MacBook:</span> ${macScale} • ${macPwr}</div>
+</div>
+</div>`;
+} catch (e) { return ""; }
+}
+window.buildConsoleMacCompatHtml = buildConsoleMacCompatHtml;
+(function() {
+function mountQuickPresetsW135() {
+if (document.getElementById("barQuickPresetsW135")) return;
+const anchor = document.getElementById("btnResetFilters");
+const host = anchor ? anchor.parentElement : null;
+if (!host || !host.parentElement) return;
+const bar = document.createElement("div");
+bar.id = "barQuickPresetsW135";
+bar.className = "mt-2 flex flex-wrap items-center gap-1.5 text-[11px]";
+const presets = [
+{ id: "presetEsports360", label: "Киберспорт 360+ Гц", run: () => {
+const s = document.getElementById("fltSearch"); if (s) s.value = "360";
+const nd = document.getElementById("chkCatActive2024Plus"); if (nd) nd.checked = true;
+}},
+{ id: "presetMacWork", label: "Работа и MacBook 4K/5K", run: () => {
+const w = document.getElementById("chkCatWorkMac"); if (w) w.checked = true;
+const ac = document.getElementById("chkCatActive2024Plus"); if (ac) ac.checked = true;
+}},
+{ id: "presetTrueHdr", label: "Настоящий HDR", run: () => {
+const h = document.getElementById("chkCatTrueHdr"); if (h) h.checked = true;
+}},
+{ id: "presetNew2026Rf", label: "Новинки 2026 с карточкой РФ", run: () => {
+const n = document.getElementById("chkCatOnly2026"); if (n) n.checked = true;
+const rf = document.getElementById("chkCatDirectFirst"); if (rf) rf.checked = true;
+}}
+];
+const lbl = document.createElement("span");
+lbl.className = "text-slate-500 dark:text-slate-400 font-semibold mr-1";
+lbl.textContent = "Быстрые пресеты:";
+bar.appendChild(lbl);
+presets.forEach(pr => {
+const btn = document.createElement("button");
+btn.type = "button";
+btn.id = pr.id;
+btn.className = "px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:border-blue-500 text-slate-800 dark:text-slate-200 font-medium transition";
+btn.textContent = pr.label;
+btn.addEventListener("click", () => {
+const rst = document.getElementById("btnResetFilters");
+if (rst) rst.click();
+pr.run();
+if (typeof renderCatalog === "function") renderCatalog();
+});
+bar.appendChild(btn);
+});
+host.parentElement.insertBefore(bar, host.nextSibling);
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountQuickPresetsW135);
+else mountQuickPresetsW135();
+})();
+/* WINUI3_W140_FILTERS_AND_FORUM_COPY */
+(function() {
+function mountW140Controls() {
+const bar = document.getElementById("barQuickPresetsW135");
+if (!bar || document.getElementById("selCatCoatingW140")) return;
+const selCoat = document.createElement("select");
+selCoat.id = "selCatCoatingW140";
+selCoat.setAttribute("aria-label", "Тип покрытия экрана");
+selCoat.className = "px-2 py-1 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-[11px] font-medium";
+selCoat.innerHTML = '<option value="all">Покрытие: любое</option><option value="glossy">Глянец / Semi-Glossy</option><option value="matte">Матовый AGLR</option>';
+const selGen = document.createElement("select");
+selGen.id = "selCatOledGenW140";
+selGen.setAttribute("aria-label", "Поколение OLED");
+selGen.className = "px-2 py-1 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-[11px] font-medium";
+selGen.innerHTML = '<option value="all">Поколение OLED: все</option><option value="qdoled_gen34">QD-OLED Gen 3/4</option><option value="tandem_woled">Tandem WOLED</option>';
+[selCoat, selGen].forEach(el => {
+el.addEventListener("change", () => { if (typeof renderCatalog === "function") renderCatalog(); });
+bar.appendChild(el);
+});
+const rst = document.getElementById("btnResetFilters");
+if (rst) {
+rst.addEventListener("click", () => {
+selCoat.value = "all";
+selGen.value = "all";
+});
+}
+if (!document.getElementById("w140MobilePresetsCss")) {
+const st = document.createElement("style");
+st.id = "w140MobilePresetsCss";
+st.textContent = "@media (max-width: 640px) { #barQuickPresetsW135.w140-mob-collapsed > :not(#btnTogglePresetsMobW140) { display: none !important; } } @media (min-width: 641px) { #btnTogglePresetsMobW140 { display: none !important; } }";
+document.head.appendChild(st);
+}
+if (!document.getElementById("btnTogglePresetsMobW140")) {
+const mb = document.createElement("button");
+mb.type = "button";
+mb.id = "btnTogglePresetsMobW140";
+mb.className = "px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold";
+mb.textContent = "Пресеты и покрытие ▾";
+mb.addEventListener("click", () => bar.classList.toggle("w140-mob-collapsed"));
+bar.insertBefore(mb, bar.firstChild);
+if (window.innerWidth <= 640) bar.classList.add("w140-mob-collapsed");
+}
+}
+/* WINUI3_W225_COMPARE_MYMON_LINKS: Copy all direct RF store links for compared models */
+document.addEventListener("click", ev => {
+const btn = ev.target && ev.target.closest ? ev.target.closest("#btnCopyCompareStoresW225") : null;
+if (!btn || typeof DB === "undefined" || typeof compareIds === "undefined") return;
+try {
+const items = Array.from(compareIds).map(id => DB.catalog.find(x => x.id === id)).filter(Boolean);
+const lines = [];
+items.forEach(m => {
+const sts = (Array.isArray(m.stores) ? m.stores : []).filter(s => s && s.url);
+if (sts.length) {
+lines.push(`${m.model}: ` + sts.map(s => `${s.name || "РФ"} — ${s.url}`).join(" | "));
+}
+});
+const out = lines.join("\n");
+if (!out) {
+if (typeof showToast === "function") showToast("У выбранных в сравнении моделей пока нет прямых ссылок РФ");
+return;
+}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(out).then(() => {
+if (typeof showToast === "function") showToast(`Скопированы прямые ссылки для ${lines.length} моделей из сравнения`);
+});
+}
+} catch (e) {}
+});
+/* Wave 220: Copy all direct RF store links for favorited models */
+document.addEventListener("click", ev => {
+const btn = ev.target && ev.target.closest ? ev.target.closest("#btnCopyFavStoresW220") : null;
+if (!btn || typeof DB === "undefined" || !Array.isArray(DB.catalog)) return;
+try {
+const rawFavs = JSON.parse(localStorage.getItem("monitor_db_favs_v1") || "[]");
+const favIds = new Set(Array.isArray(rawFavs) ? rawFavs.map(Number) : []);
+const lines = [];
+DB.catalog.filter(m => favIds.has(Number(m.id))).forEach(m => {
+const sts = (Array.isArray(m.stores) ? m.stores : []).filter(s => s && s.url);
+if (sts.length) {
+lines.push(`${m.model}: ` + sts.map(s => `${s.name || "РФ"} — ${s.url}`).join(" | "));
+}
+});
+const out = lines.join("\n");
+if (!out) {
+if (typeof showToast === "function") showToast("У избранных моделей пока нет прямых ссылок РФ");
+return;
+}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(out).then(() => {
+if (typeof showToast === "function") showToast(`Скопированы прямые ссылки для ${lines.length} избранных моделей`);
+});
+}
+} catch (e) {}
+});
+/* Wave 215: Finder Direct-RF toggle + Favorites quick direct store links bar */
+document.addEventListener("change", ev => {
+const t = ev.target;
+if (!t) return;
+if (t.id === "chkFinderDirectRfOnlyW215") {
+const sel = document.getElementById("fndLimitSel");
+if (sel) sel.dispatchEvent(new Event("change", { bubbles: true }));
+}
+if (t.id === "chkCatFavoritesOnlyW185") {
+setTimeout(renderFavQuickSummaryW215, 40);
+}
+});
+function renderFavQuickSummaryW215() {
+try {
+const chk = document.getElementById("chkCatFavoritesOnlyW185");
+let bar = document.getElementById("divFavQuickLinksW215");
+if (!chk || !chk.checked || typeof DB === "undefined" || !Array.isArray(DB.catalog)) {
+if (bar) bar.remove();
+return;
+}
+const rawFavs = JSON.parse(localStorage.getItem("monitor_db_favs_v1") || "[]");
+const favIds = new Set(Array.isArray(rawFavs) ? rawFavs.map(Number) : []);
+const favItems = DB.catalog.filter(m => favIds.has(Number(m.id)));
+if (!favItems.length) { if (bar) bar.remove(); return; }
+if (!bar) {
+bar = document.createElement("div");
+bar.id = "divFavQuickLinksW215";
+bar.className = "mt-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60 text-xs space-y-1.5";
+const host = chk.closest("div");
+if (host && host.parentNode) host.parentNode.insertBefore(bar, host.nextSibling);
+}
+bar.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span class="font-bold text-slate-800 dark:text-slate-100">Быстрые ссылки по избранному (${favItems.length}):</span><button type="button" id="btnCopyFavStoresW220" class="px-2 py-0.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-[11px] font-semibold text-blue-700 dark:text-blue-300 hover:border-blue-500 transition">Копировать ссылки всех избранных</button></div>` +
+`<div class="flex flex-wrap gap-2">` +
+favItems.slice(0, 12).map(m => {
+const links = (Array.isArray(m.stores) && m.stores.length)
+? m.stores.slice(0, 3).map(s => `<a href="${String(s.url || "").replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer" class="winui-store-btn px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-[10px] font-semibold text-blue-700 dark:text-blue-300 hover:underline">${String(s.name || "Магазин").replace(/</g, "&lt;")}</a>`).join(" ")
+: `<span class="text-[10px] text-slate-400">нет прямой ссылки</span>`;
+return `<span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><strong class="text-slate-800 dark:text-slate-100">${String(m.model || "").replace(/</g, "&lt;")}</strong> ${links}</span>`;
+}).join("") + `</div>`;
+} catch (e) {}
+}
+document.addEventListener("click", ev => {
+const btn = ev.target && ev.target.closest ? ev.target.closest("#btnCopyForumSpecW140") : null;
+if (!btn) return;
+const m = (typeof DB !== "undefined" && Array.isArray(DB.catalog)) ? DB.catalog.find(x => x.id === currentModalModelId) : null;
+if (!m || typeof window.buildModelShareMarkdown !== "function") return;
+const text = window.buildModelShareMarkdown(m);
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(() => {
+const prev = btn.textContent;
+btn.textContent = "Скопировано";
+setTimeout(() => { btn.textContent = prev; }, 1600);
+}).catch(() => {});
+}
+});
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(mountW140Controls, 20));
+else setTimeout(mountW140Controls, 20);
+})();
+/* WINUI3_W145_COMPARE_AND_SIMILAR */
+function buildSimilar2025PlusHtml(r) {
+try {
+if (!r || typeof DB === "undefined" || !Array.isArray(DB.catalog)) return "";
+const diag = Number(r.diag) || 27;
+const resTag = /3840|4k/i.test(String(r.res || "")) ? "4k" : (/3440|5120|uwqhd/i.test(String(r.res || "")) ? "uw" : (/2560|qhd/i.test(String(r.res || "")) ? "qhd" : "fhd"));
+const isOled = /oled/i.test(String(r.ptype || ""));
+const isMini = /mini-led|miniled/i.test(String(r.ptype || "")) || (Number(r.zones) >= 300 && !isOled);
+const pool = DB.catalog.filter(x => {
+if (!x || x.id === r.id || Number(x.year || 0) < 2025) return false;
+if (Math.abs((Number(x.diag) || 0) - diag) > 1.5) return false;
+const xr = String(x.res || "");
+const xTag = /3840|4k/i.test(xr) ? "4k" : (/3440|5120|uwqhd/i.test(xr) ? "uw" : (/2560|qhd/i.test(xr) ? "qhd" : "fhd"));
+if (xTag !== resTag) return false;
+const xOled = /oled/i.test(String(x.ptype || ""));
+const xMini = /mini-led|miniled/i.test(String(x.ptype || "")) || (Number(x.zones) >= 300 && !xOled);
+if (isOled) return xOled;
+if (isMini) return xMini;
+return !xOled;
+}).slice(0, 4);
+if (!pool.length) return "";
+const btns = pool.map(x => `<div class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-[11px]"><button type="button" data-open-sim-id="${x.id}" class="text-left flex-1 hover:text-blue-600 dark:hover:text-sky-400 transition"><div class="font-semibold text-slate-900 dark:text-slate-100">${x.model}</div><div class="text-[10px] text-slate-500 dark:text-slate-400">${x.year} • ${x.hz} • ${x.ptype}</div></button>${(Array.isArray(x.stores) && x.stores.length) ? `<div class="sim-store-links-w200 flex flex-wrap gap-1 mt-1">${x.stores.slice(0, 3).map(s => `<a href="${String(s.url || "").replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-[9px] font-semibold text-blue-700 dark:text-sky-300 hover:underline">${String(s.name || "Магазин").replace(/</g, "&lt;")} ↗</a>`).join("")}</div>` : ""}<button type="button" data-cmp-sim-id="${x.id}" class="shrink-0 px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-600 hover:border-blue-500 text-[10px] font-semibold text-slate-700 dark:text-slate-200 transition" title="Добавить в сравнение">+ Сравнить</button></div>`).join("");
+return `<div id="divSimilar2025PlusCard" class="mb-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60 text-xs"><div class="font-bold text-slate-900 dark:text-slate-100 mb-1.5">Похожие модели 2025–2026 (тот же размер и класс матрицы)</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${btns}</div></div>`;
+} catch (e) { return ""; }
+}
+window.buildSimilar2025PlusHtml = buildSimilar2025PlusHtml;
+(function() {
+function getCompareModelsW145() {
+if (typeof compareIds === "undefined" || typeof DB === "undefined") return [];
+return Array.from(compareIds).map(id => DB.catalog.find(x => x.id === id)).filter(Boolean).slice(0, 4);
+}
+function exportCompareToMarkdownW145() {
+const items = getCompareModelsW145();
+if (!items.length) return "";
+const rows = [
+["Параметр", ...items.map(m => m.model)],
+["---", ...items.map(() => "---")],
+["Год / Тир", ...items.map(m => `${m.year || "—"} / ${m.tier || "—"}`)],
+["Экран", ...items.map(m => `${m.diag}″ ${m.res || ""}`)],
+["Частота", ...items.map(m => `${m.hz || "—"}`)],
+["Матрица", ...items.map(m => `${m.ptype || "—"}`)],
+["Покрытие", ...items.map(m => `${m.coat || "—"}`)],
+["HDR / Контраст", ...items.map(m => `${m.hdr || "—"} нит / ${m.cr >= 100000 ? "∞:1" : (m.cr || "—") + ":1"}`)],
+["Порты", ...items.map(m => `${m.ports || "—"}`)],
+["Прямые ссылки РФ", ...items.map(m => (Array.isArray(m.stores) && m.stores.length) ? m.stores.map(s => `[${s.name || "Магазин"}](${s.url})`).join(", ") : "—")],
+];
+return rows.map(r => "| " + r.join(" | ") + " |").join("\n");
+}
+function exportCompareToCsvW145() {
+const items = getCompareModelsW145();
+if (!items.length) return;
+const esc = v => '"' + String(v || "").replace(/"/g, '""') + '"';
+const hdr = ["Параметр", ...items.map(m => m.model)];
+const body = [
+["Год / Тир", ...items.map(m => `${m.year || ""} / ${m.tier || ""}`)],
+["Экран", ...items.map(m => `${m.diag}" ${m.res || ""}`)],
+["Частота", ...items.map(m => m.hz || "")],
+["Матрица", ...items.map(m => m.ptype || "")],
+["Покрытие", ...items.map(m => m.coat || "")],
+["HDR", ...items.map(m => m.hdr || "")],
+["Порты", ...items.map(m => m.ports || "")],
+["Прямые ссылки РФ", ...items.map(m => (Array.isArray(m.stores) && m.stores.length) ? m.stores.map(s => `${s.name || "Магазин"}: ${s.url}`).join(" | ") : "")],
+];
+const csv = "\uFEFF" + [hdr, ...body].map(r => r.map(esc).join(",")).join("\n");
+const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+const a = document.createElement("a");
+a.href = URL.createObjectURL(blob);
+a.download = "monitor_compare.csv";
+a.click();
+setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+document.addEventListener("click", ev => {
+const t = ev.target && ev.target.closest ? ev.target : null;
+if (!t) return;
+const simBtn = t.closest("[data-open-sim-id]");
+if (simBtn && typeof openModelModal === "function") {
+const id = Number(simBtn.getAttribute("data-open-sim-id"));
+if (id) openModelModal(id);
+return;
+}
+const mdBtn = t.closest("#btnExportCompareMdW145");
+if (mdBtn) {
+const md = exportCompareToMarkdownW145();
+if (md && navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(md).then(() => {
+const prev = mdBtn.textContent;
+mdBtn.textContent = "Скопировано";
+setTimeout(() => { mdBtn.textContent = prev; }, 1600);
+}).catch(() => {});
+}
+return;
+}
+if (t.closest("#btnExportCompareCsvW145")) {
+exportCompareToCsvW145();
+}
+});
+function bindW145HashSync() {
+const selCoat = document.getElementById("selCatCoatingW140");
+const selGen = document.getElementById("selCatOledGenW140");
+if (!selCoat || !selGen) return;
+try {
+const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+let changed = false;
+if (params.get("coat") && selCoat.value !== params.get("coat")) { selCoat.value = params.get("coat"); changed = true; }
+if (params.get("oledgen") && selGen.value !== params.get("oledgen")) { selGen.value = params.get("oledgen"); changed = true; }
+if (changed && typeof renderCatalog === "function") renderCatalog();
+} catch (e) {}
+const writeHash = () => {
+try {
+const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+if (selCoat.value && selCoat.value !== "all") params.set("coat", selCoat.value); else params.delete("coat");
+if (selGen.value && selGen.value !== "all") params.set("oledgen", selGen.value); else params.delete("oledgen");
+const s = params.toString();
+history.replaceState(null, "", s ? "#" + s : window.location.pathname + window.location.search);
+} catch (e) {}
+};
+selCoat.addEventListener("change", writeHash);
+selGen.addEventListener("change", writeHash);
+}
+setTimeout(bindW145HashSync, 80);
+})();
+/* WINUI3_W150_RISK_AND_ASPECT */
+function buildPanelRiskAndFaldHtml(r) {
+try {
+if (!r) return "";
+const pt = String(r.ptype || "").toLowerCase();
+const pg = String(r.panel_gen || "").toLowerCase();
+const zones = typeof r.zones === "number" ? r.zones : (parseInt(String(r.zones || "0").replace(/\D/g, ""), 10) || 0);
+let title = "Особенности матрицы и эксплуатации";
+let badge = "";
+let note = "";
+if (pt.includes("oled")) {
+title = "Риск выгорания и обслуживание OLED";
+if (pt.includes("tandem") || pg.includes("tandem") || pg.includes("gen 4") || pg.includes("5th-gen")) {
+badge = "Пониженный риск (Tandem / Gen 4–5)";
+note = "Новое поколение OLED с повышенным ресурсом и охлаждением; всё же рекомендуется скрывать панель задач и запускать Pixel Refresh.";
+} else {
+badge = "Умеренный риск при длительной статике";
+note = "Для офиса и кода включите автоскрытие панели задач, тёмную тему и режим Uniform Brightness; для игр и кино риск минимален.";
+}
+} else if (pt.includes("mini-led") || pt.includes("miniled") || zones >= 300) {
+title = "Оценка ореолов FALD (Blooming)";
+if (pt.includes("va") && zones >= 1000) {
+badge = `Минимальные ореолы (${zones} зон VA/HVA)`;
+note = "Высокий нативный контраст VA + плотная сетка FALD почти полностью скрывают ореолы в тёмных сценах HDR.";
+} else if (zones >= 1000) {
+badge = `Низкие/умеренные ореолы (${zones} зон IPS)`;
+note = "Отличная яркость и отсутствие тёмных шлейфов VA; лёгкий ореол заметен только на мелких белых субтитрах в полной темноте.";
+} else {
+badge = `Заметные ореолы (${zones || "300+"} зон FALD)`;
+note = "Хороший прирост HDR-контраста, но на рабочем столе лучше переводить Local Dimming в Low/Off.";
+}
+} else {
+badge = "Нет риска выгорания • Без FALD";
+note = "Классическая ЖК-подсветка: идеальна для 8–12 часов статики и текста, без ореолов FALD и без обслуживания пикселей.";
+}
+return `<div id="divPanelRiskFaldCard" class="mb-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60 text-xs">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+<span class="font-bold text-slate-900 dark:text-slate-100">${title}</span>
+<span class="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-[10px] font-semibold text-slate-700 dark:text-slate-200">${badge}</span>
+</div>
+<div class="text-[11px] text-slate-600 dark:text-slate-300">${note}</div>
+</div>`;
+} catch (e) { return ""; }
+}
+window.buildPanelRiskAndFaldHtml = buildPanelRiskAndFaldHtml;
+(function() {
+function mountW150Aspect() {
+const bar = document.getElementById("barQuickPresetsW135");
+if (!bar || document.getElementById("selCatAspectW150")) return;
+const sel = document.createElement("select");
+sel.id = "selCatAspectW150";
+sel.setAttribute("aria-label", "Соотношение сторон");
+sel.className = "px-2 py-1 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-[11px] font-medium";
+sel.innerHTML = '<option value="all">Формат: все</option><option value="16:9">16:9 (Стандарт)</option><option value="21:9">21:9 (Ultrawide)</option><option value="32:9">32:9 (SuperWide)</option>';
+sel.addEventListener("change", () => {
+if (typeof renderCatalog === "function") renderCatalog();
+try {
+const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+if (sel.value && sel.value !== "all") params.set("aspect", sel.value); else params.delete("aspect");
+const s = params.toString();
+history.replaceState(null, "", s ? "#" + s : window.location.pathname + window.location.search);
+} catch (e) {}
+});
+bar.appendChild(sel);
+try {
+const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+if (params.get("aspect") && sel.value !== params.get("aspect")) {
+sel.value = params.get("aspect");
+if (typeof renderCatalog === "function") renderCatalog();
+}
+} catch (e) {}
+const rst = document.getElementById("btnResetFilters");
+if (rst) rst.addEventListener("click", () => { sel.value = "all"; });
+}
+document.addEventListener("click", ev => {
+const btn = ev.target && ev.target.closest ? ev.target.closest("[data-cmp-sim-id]") : null;
+if (!btn || typeof compareIds === "undefined") return;
+const id = Number(btn.getAttribute("data-cmp-sim-id"));
+if (!id) return;
+if (!compareIds.has(id) && compareIds.size < 4) compareIds.add(id);
+btn.textContent = "В сравнении";
+if (typeof updateCompareBadge === "function") updateCompareBadge();
+if (typeof renderCompare === "function") renderCompare();
+});
+setTimeout(mountW150Aspect, 60);
+})();
+/* WINUI3_W155_COMPARE_VESA_SHARE */
+function buildCompareScenarioVerdictW155(items) {
+try {
+if (!Array.isArray(items) || items.length < 2) return "";
+const gameScore = m => (Number(m.max_hz) || parseInt(String(m.hz || "60"), 10) || 60) + (/oled/i.test(String(m.ptype || "")) ? 220 : 0) - (parseFloat(String(m.gtg80 || "4")) || 4) * 15;
+const workScore = m => (/5120|6016|3840|4k|5k|6k/i.test(String(m.res || "")) ? 200 : 100) + (/rgb stripe/i.test(String(m.subp || "")) ? 80 : 0) + (/usb-c|thunderbolt/i.test(String(m.ports || "")) ? 60 : 0) + (m.has_kvm ? 40 : 0);
+const hdrScore = m => (/oled/i.test(String(m.ptype || "")) ? 1200 : (Number(m.zones) >= 300 ? Math.min(1100, Number(m.zones) / 2) : 100)) + (Number(m.hdr) || 0) * 0.4;
+const bestGame = items.reduce((a, b) => gameScore(b) > gameScore(a) ? b : a, items[0]);
+const bestWork = items.reduce((a, b) => workScore(b) > workScore(a) ? b : a, items[0]);
+const bestHdr = items.reduce((a, b) => hdrScore(b) > hdrScore(a) ? b : a, items[0]);
+return `<span>Игры: <strong>${bestGame.model}</strong></span> <span>• Работа: <strong>${bestWork.model}</strong></span> <span>• HDR: <strong>${bestHdr.model}</strong></span>`;
+} catch (e) { return ""; }
+}
+window.buildCompareScenarioVerdictW155 = buildCompareScenarioVerdictW155;
+function buildVesaAndDeskHtmlW155(r) {
+try {
+if (!r) return "";
+const diag = Number(r.diag) || 27;
+const asp = String(r.aspect || "") + " " + String(r.res || "");
+const isSuperWide = /32:9|5120x1440|dqhd/i.test(asp) || diag >= 45;
+const isUltraWide = /21:9|3440|5120x2160|uwqhd/i.test(asp);
+const minDesk = diag <= 18.5 ? 45 : (diag <= 25.5 ? 60 : (diag <= 28.5 ? 65 : (isSuperWide ? 85 : (isUltraWide || diag >= 31.5 ? 75 : 70))));
+const ergo = String(r.ergo || "");
+const vesaMatch = ergo.match(/vesa\s*\d+\s*[xх×]\s*\d+/i);
+const vesaTxt = /без vesa|отсутствует/i.test(ergo) ? "Без крепления VESA (портативный / собственный стенд)" : (vesaMatch ? vesaMatch[0].toUpperCase() + " — подходит стандартный газлифт-кронштейн" : "VESA 100×100 (уточнить наличие адаптера в комплекте)");
+const armLoad = diag >= 34 ? "усиленный кронштейн от 9–12 кг" : (diag >= 27 ? "стандартный газлифт 4–9 кг" : "лёгкий кронштейн от 2–5 кг");
+return `<div id="divVesaDeskCardW155" class="mb-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60 text-xs">
+<div class="font-bold text-slate-900 dark:text-slate-100 mb-1">Кронштейн VESA и рекомендуемая глубина стола</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-slate-700 dark:text-slate-300">
+<div><span class="font-semibold text-slate-900 dark:text-slate-100">Глубина стола:</span> от <strong>${minDesk} см</strong> (комфортно ${minDesk + 10} см)</div>
+<div><span class="font-semibold text-slate-900 dark:text-slate-100">Крепление:</span> ${vesaTxt} (${armLoad})</div>
+</div>
+</div>`;
+} catch (e) { return ""; }
+}
+window.buildVesaAndDeskHtmlW155 = buildVesaAndDeskHtmlW155;
+(function() {
+function mountW155ShareAndCount() {
+const bar = document.getElementById("barQuickPresetsW135");
+if (!bar || document.getElementById("btnShareFilterUrlW155")) return;
+const badge = document.createElement("span");
+badge.id = "spnActiveFilterCountW155";
+badge.className = "ml-auto px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-[10px] font-semibold text-slate-700 dark:text-slate-200";
+badge.textContent = "Фильтры: 0";
+const btn = document.createElement("button");
+btn.type = "button";
+btn.id = "btnShareFilterUrlW155";
+btn.className = "px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:border-blue-500 text-slate-800 dark:text-slate-200 font-semibold transition";
+btn.textContent = "Поделиться подборкой";
+btn.addEventListener("click", () => {
+const url = window.location.href;
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(url).then(() => {
+btn.textContent = "Ссылка скопирована";
+setTimeout(() => { btn.textContent = "Поделиться подборкой"; }, 1600);
+}).catch(() => {});
+}
+});
+bar.appendChild(badge);
+bar.appendChild(btn);
+function refreshCount() {
+let c = 0;
+const s = document.getElementById("fltSearch");
+if (s && s.value.trim()) c++;
+["chkCatOnly2026","chkCatTrueHdr","chkCatNoDsc","chkCatActive2024Plus","chkCatWorkMac","chkCatDirectFirst","chkCatRgbStripe","chkCat5kPlus","chkCatDualMode","chkCatDp21"].forEach(id => {
+const el = document.getElementById(id);
+if (el && el.checked) c++;
+});
+["selCatCoatingW140","selCatOledGenW140","selCatAspectW150"].forEach(id => {
+const el = document.getElementById(id);
+if (el && el.value && el.value !== "all") c++;
+});
+badge.textContent = `Фильтры: ${c}`;
+}
+document.addEventListener("change", refreshCount);
+document.addEventListener("input", ev => { if (ev.target && ev.target.id === "fltSearch") refreshCount(); });
+const rst = document.getElementById("btnResetFilters");
+if (rst) rst.addEventListener("click", () => setTimeout(refreshCount, 30));
+refreshCount();
+}
+setTimeout(mountW155ShareAndCount, 120);
+})();
+/* WINUI3_W160_MY_MONITOR_AND_RESETS */
+const MY_MON_KEY_W160 = "monitor_db_my_current_v1";
+function buildVsMyMonitorHtmlW160(r) {
+try {
+if (!r || typeof localStorage === "undefined" || typeof DB === "undefined" || !Array.isArray(DB.catalog)) return "";
+const myId = Number(localStorage.getItem(MY_MON_KEY_W160) || 0);
+if (!myId) return "";
+if (myId === r.id) {
+return `<div id="divVsMyMonitorCardW160" class="mb-2.5 p-2.5 rounded-xl border border-blue-300 dark:border-sky-700 bg-blue-50/70 dark:bg-sky-950/30 text-xs font-semibold text-blue-900 dark:text-sky-200">Отмечен как ваш текущий монитор — откройте любую другую модель, чтобы увидеть прирост при апгрейде.</div>`;
+}
+const mine = DB.catalog.find(x => x.id === myId);
+if (!mine) return "";
+const gNew = typeof computePhysicalSizeAndRetina === "function" ? computePhysicalSizeAndRetina(r) : null;
+const gOld = typeof computePhysicalSizeAndRetina === "function" ? computePhysicalSizeAndRetina(mine) : null;
+const dPpi = (gNew && gOld) ? (gNew.ppi - gOld.ppi) : 0;
+const hzNew = Number(r.max_hz) || parseInt(String(r.hz || "60"), 10) || 60;
+const hzOld = Number(mine.max_hz) || parseInt(String(mine.hz || "60"), 10) || 60;
+const dHz = hzNew - hzOld;
+const hdrNew = Number(r.hdr) || 0;
+const hdrOld = Number(mine.hdr) || 0;
+const dHdr = hdrNew - hdrOld;
+const fmt = (v, unit) => v > 0 ? `+${v} ${unit}` : (v < 0 ? `${v} ${unit}` : `без изменений (${unit})`);
+return `<div id="divVsMyMonitorCardW160" class="mb-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60 text-xs">
+<div class="flex items-center justify-between gap-2 mb-1"><span class="font-bold text-slate-900 dark:text-slate-100">Апгрейд vs ваш монитор (${mine.model})</span><div class="flex items-center gap-1.5"><button type="button" id="btnCompareWithMyMonitorW175" data-my-id="${mine.id}" data-cur-id="${r.id}" class="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-semibold transition" title="Открыть прямое сравнение этой модели с вашим текущим монитором">Сравнить с моим</button><button type="button" id="btnClearMyMonitorW165" class="px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-600 text-[10px] font-semibold text-slate-600 dark:text-slate-300 hover:border-rose-500 transition">Сбросить мой монитор</button></div></div>
+<div class="flex flex-wrap gap-3 text-[11px] text-slate-700 dark:text-slate-300">
+<span>Чёткость: <strong>${fmt(dPpi, "PPI")}</strong></span>
+<span>Частота: <strong>${fmt(dHz, "Гц")}</strong></span>
+<span>Пик HDR: <strong>${fmt(dHdr, "нит")}</strong></span>
+<span>Матрица: <strong>${mine.ptype} → ${r.ptype}</strong></span>
+</div>
+${(Array.isArray(mine.stores) && mine.stores.length) ? `<div class="mt-1.5 flex flex-wrap items-center gap-1 text-[10px]"><span class="text-slate-500 dark:text-slate-400">Мой монитор в РФ:</span>${mine.stores.slice(0, 3).map(s => `<a href="${String(s.url || "").replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer" class="winui-store-btn px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-semibold text-blue-700 dark:text-blue-300 hover:underline">${String(s.name || "Магазин").replace(/</g, "&lt;")}</a>`).join("")}</div>` : ""}
+</div>`;
+} catch (e) { return ""; }
+}
+window.buildVsMyMonitorHtmlW160 = buildVsMyMonitorHtmlW160;
+(function() {
+document.addEventListener("click", ev => {
+const t = ev.target && ev.target.closest ? ev.target : null;
+if (!t) return;
+const setBtn = t.closest("#btnSetMyMonitorW160");
+if (setBtn && typeof currentModalModelId !== "undefined" && currentModalModelId) {
+try {
+localStorage.setItem(MY_MON_KEY_W160, String(currentModalModelId));
+setBtn.textContent = "Запомнен";
+if (typeof openModelModal === "function") openModelModal(currentModalModelId);
+} catch (e) {}
+return;
+}
+if (t.closest("#btnClearCompareW160") && typeof compareIds !== "undefined") {
+compareIds.clear();
+if (typeof updateCompareBadge === "function") updateCompareBadge();
+if (typeof renderCompare === "function") renderCompare();
+return;
+}
+if (t.closest("#btnResetFinderW160")) {
+const tab = document.getElementById("tab-finder");
+if (tab) {
+tab.querySelectorAll("select").forEach(s => { s.selectedIndex = 0; });
+tab.querySelectorAll("input[type='checkbox']").forEach(c => { c.checked = false; });
+tab.querySelectorAll("input[type='number'], input[type='text']").forEach(i => { i.value = ""; });
+}
+if (typeof renderFinder === "function") renderFinder();
+}
+});
+})();
+/* WINUI3_W165_HIDE_ZERO_PRICE_CONTROLS */
+(function() {
+function hideObsoleteZeroPriceControlsW165() {
+try {
+if (typeof DB === "undefined" || !Array.isArray(DB.catalog)) return;
+const anyPriced = DB.catalog.some(m => Number(m.hand || 0) > 0 || Number(m.rub || 0) > 0);
+if (anyPriced) return;
+if (!document.getElementById("cssHideZeroPriceW165")) {
+const st = document.createElement("style");
+st.id = "cssHideZeroPriceW165";
+st.textContent = "label:has(#chkCatPricedOnly), label:has(#chkCatOnlyPriced), label:has(#chkFinderPricedOnly) { display: none !important; }";
+document.head.appendChild(st);
+}
+["chkCatPricedOnly", "chkCatOnlyPriced", "chkFinderPricedOnly"].forEach(id => {
+const el = document.getElementById(id);
+const lbl = el && el.closest ? el.closest("label") : null;
+if (lbl) lbl.style.display = "none";
+});
+const bSel = document.getElementById("fltBudget");
+if (bSel && bSel.parentElement) bSel.parentElement.style.display = "none";
+} catch (e) {}
+}
+document.addEventListener("click", ev => {
+const t = ev.target && ev.target.closest ? ev.target : null;
+if (!t) return;
+if (t.closest("#btnClearMyMonitorW165")) {
+try { localStorage.removeItem("monitor_db_my_current_v1"); } catch (e) {}
+if (typeof currentModalModelId !== "undefined" && currentModalModelId && typeof openModelModal === "function") {
+openModelModal(currentModalModelId);
+}
+return;
+}
+if (t.closest("#btnFilterBrandW165") && typeof currentModalModelId !== "undefined" && currentModalModelId && typeof DB !== "undefined") {
+const m = DB.catalog.find(x => x.id === currentModalModelId);
+if (!m) return;
+const closeBtn = document.getElementById("btnCloseModal");
+if (closeBtn) closeBtn.click();
+const rst = document.getElementById("btnResetFilters");
+if (rst) rst.click();
+const s = document.getElementById("fltSearch");
+if (s) s.value = String(m.brand || "").split("(")[0].trim();
+if (typeof switchTab === "function") switchTab("catalog");
+if (typeof renderCatalog === "function") renderCatalog();
+return;
+}
+const shBtn = t.closest("#btnShareCompareUrlW165");
+if (shBtn && typeof compareIds !== "undefined" && compareIds.size > 0) {
+const ids = Array.from(compareIds).slice(0, 4).join(",");
+const url = `https://tapocket.github.io/monitor_full_database/#compare=${ids}`;
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(url).then(() => {
+const prev = shBtn.textContent;
+shBtn.textContent = "Скопировано";
+setTimeout(() => { shBtn.textContent = prev; }, 1600);
+}).catch(() => {});
+}
+}
+});
+setTimeout(hideObsoleteZeroPriceControlsW165, 90);
+})();
+/* WINUI3_W170_UX_AND_SORT_CLEANUP */
+(function() {
+function initW170SortAndFooterStats() {
+try {
+if (typeof DB === "undefined" || !Array.isArray(DB.catalog)) return;
+const anyPriced = DB.catalog.some(m => Number(m.hand || 0) > 0 || Number(m.rub || 0) > 0);
+if (!anyPriced) {
+const sel = document.getElementById("selCatalogSort");
+if (sel && sel.options) {
+Array.from(sel.options).forEach(opt => {
+const t = String(opt.textContent || "").toLowerCase();
+const v = String(opt.value || "").toLowerCase();
+if (t.includes("дешев") || t.includes("дорож") || v.includes("price") || v.includes("hand")) {
+opt.hidden = true;
+opt.disabled = true;
+}
+});
+}
+}
+const ftr = document.getElementById("ftrCommunityFeedback");
+if (ftr && !document.getElementById("divFooterDbStatsW170")) {
+const total = DB.catalog.length;
+const oled = DB.catalog.filter(m => /oled/i.test(String(m.ptype || ""))).length;
+const mini = DB.catalog.filter(m => /mini-led|miniled/i.test(String(m.ptype || ""))).length;
+const direct = DB.catalog.filter(m => Array.isArray(m.stores) && m.stores.length > 0).length;
+const strip = document.createElement("div");
+strip.id = "divFooterDbStatsW170";
+strip.className = "mt-2 pt-2 border-t border-slate-200 dark:border-slate-700 text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap gap-x-3 gap-y-1";
+/* WINUI3_W215_FINDER_COMPARE_DOMAIN_STATS */
+const dnsCnt = DB.catalog.filter(m => (m.stores || []).some(s => /dns-shop\.ru/i.test(String(s.url || "")))).length;
+const citiCnt = DB.catalog.filter(m => (m.stores || []).some(s => /citilink\.ru/i.test(String(s.url || "")))).length;
+const otherRfCnt = DB.catalog.filter(m => (m.stores || []).some(s => s && s.url && !/dns-shop\.ru|citilink\.ru/i.test(String(s.url)))).length;
+strip.innerHTML = `<span>Статистика базы: <strong>${total.toLocaleString("ru-RU")}</strong> моделей</span><span>• OLED: <strong>${oled}</strong></span><span>• Mini-LED: <strong>${mini}</strong></span><span>• Прямые карточки РФ: <strong>${direct.toLocaleString("ru-RU")}</strong> (${total ? (direct * 100 / total).toFixed(1) : "0"}% • DNS: ${dnsCnt}, Ситилинк: ${citiCnt}${otherRfCnt ? ", др.: " + otherRfCnt : ""})</span><span>• Релиз: <strong>Wave 245</strong></span>`;
+ftr.appendChild(strip);
+}
+} catch (e) {}
+}
+document.addEventListener("click", ev => {
+const t = ev.target && ev.target.closest ? ev.target : null;
+if (!t) return;
+if (t.closest("#btnSwapCompareW170") && typeof compareIds !== "undefined" && compareIds.size >= 2) {
+const arr = Array.from(compareIds);
+arr.push(arr.shift());
+compareIds.clear();
+arr.forEach(id => compareIds.add(id));
+if (typeof renderCompare === "function") renderCompare();
+}
+});
+setTimeout(initW170SortAndFooterStats, 130);
+})();
+/* WINUI3_W175_NAV_BADGES_AND_COMPARE */
+(function() {
+window._w175CurrentMdlId = 0;
+document.addEventListener("click", ev => {
+const t = ev.target && ev.target.closest ? ev.target : null;
+if (!t) return;
+const openBtn = t.closest(".mdl-open-btn[data-mdl-id]");
+if (openBtn) {
+const id = Number(openBtn.dataset.mdlId || 0);
+if (id) window._w175CurrentMdlId = id;
+}
+const cmpBtn = t.closest("#btnCompareWithMyMonitorW175");
+if (cmpBtn && typeof compareIds !== "undefined") {
+const myId = Number(cmpBtn.dataset.myId || 0);
+const curId = Number(cmpBtn.dataset.curId || 0);
+if (myId && curId) {
+compareIds.clear();
+compareIds.add(myId);
+compareIds.add(curId);
+const mdl = document.getElementById("mdlDetail");
+if (mdl) {
+mdl.classList.add("hidden");
+mdl.classList.remove("flex");
+}
+if (typeof switchTab === "function") switchTab("compare");
+if (typeof renderCompare === "function") renderCompare();
+}
+}
+}, true);
+document.addEventListener("keydown", ev => {
+if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+const tag = (document.activeElement && document.activeElement.tagName || "").toUpperCase();
+if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+const mdl = document.getElementById("mdlDetail");
+if (!mdl || mdl.classList.contains("hidden")) return;
+const btns = Array.from(document.querySelectorAll("#tblCatalogBody .mdl-open-btn[data-mdl-id]"));
+if (btns.length < 2) return;
+let curId = Number(window._w175CurrentMdlId || 0);
+if (!curId) {
+const myBtn = document.getElementById("btnSetMyMonitorW160");
+if (myBtn && myBtn.dataset && myBtn.dataset.mdlId) curId = Number(myBtn.dataset.mdlId);
+}
+const idx = btns.findIndex(b => Number(b.dataset.mdlId || 0) === curId);
+if (idx === -1) return;
+const nextIdx = ev.key === "ArrowRight" ? idx + 1 : idx - 1;
+if (nextIdx < 0 || nextIdx >= btns.length) return;
+ev.preventDefault();
+const targetBtn = btns[nextIdx];
+window._w175CurrentMdlId = Number(targetBtn.dataset.mdlId || 0);
+targetBtn.click();
+});
+})();
+/* WINUI3_W180_REVIEW_FILTER_NAV_AND_SHARE */
+(function() {
+function updateW180ModalPosition() {
+try {
+const spn = document.getElementById("spnMdlPosW180");
+const prevBtn = document.getElementById("btnMdlPrevW180");
+const nextBtn = document.getElementById("btnMdlNextW180");
+if (!spn) return;
+const btns = Array.from(document.querySelectorAll("#tblCatalogBody .mdl-open-btn[data-mdl-id]"));
+let curId = Number(window._w175CurrentMdlId || 0);
+if (!curId) {
+const cp = document.getElementById("btnCopyModelUrlW180");
+if (cp && cp.dataset && cp.dataset.mdlId) curId = Number(cp.dataset.mdlId);
+}
+const idx = btns.findIndex(b => Number(b.dataset.mdlId || 0) === curId);
+if (idx === -1 || btns.length === 0) {
+spn.textContent = "—";
+if (prevBtn) prevBtn.disabled = true;
+if (nextBtn) nextBtn.disabled = true;
+return;
+}
+spn.textContent = `${idx + 1} / ${btns.length}`;
+if (prevBtn) prevBtn.disabled = idx <= 0;
+if (nextBtn) nextBtn.disabled = idx >= btns.length - 1;
+} catch (e) {}
+}
+function stepW180Modal(delta) {
+const btns = Array.from(document.querySelectorAll("#tblCatalogBody .mdl-open-btn[data-mdl-id]"));
+if (btns.length < 2) return;
+let curId = Number(window._w175CurrentMdlId || 0);
+if (!curId) {
+const cp = document.getElementById("btnCopyModelUrlW180");
+if (cp && cp.dataset && cp.dataset.mdlId) curId = Number(cp.dataset.mdlId);
+}
+const idx = btns.findIndex(b => Number(b.dataset.mdlId || 0) === curId);
+if (idx === -1) return;
+const nextIdx = idx + delta;
+if (nextIdx < 0 || nextIdx >= btns.length) return;
+const target = btns[nextIdx];
+window._w175CurrentMdlId = Number(target.dataset.mdlId || 0);
+target.click();
+setTimeout(updateW180ModalPosition, 30);
+}
+document.addEventListener("click", ev => {
+const t = ev.target && ev.target.closest ? ev.target : null;
+if (!t) return;
+if (t.closest(".mdl-open-btn[data-mdl-id]")) {
+setTimeout(updateW180ModalPosition, 40);
+}
+if (t.closest("#btnMdlPrevW180")) {
+ev.preventDefault();
+stepW180Modal(-1);
+}
+if (t.closest("#btnMdlNextW180")) {
+ev.preventDefault();
+stepW180Modal(1);
+}
+const cpBtn = t.closest("#btnCopyModelUrlW180");
+if (cpBtn) {
+const mid = Number(cpBtn.dataset.mdlId || window._w175CurrentMdlId || 0);
+if (mid) {
+const shareUrl = `${window.location.origin}${window.location.pathname}#model=${mid}`;
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(shareUrl).catch(() => {});
+}
+const orig = cpBtn.textContent;
+cpBtn.textContent = "Ссылка скопирована";
+setTimeout(() => { cpBtn.textContent = orig; }, 1600);
+}
+}
+});
+document.addEventListener("keydown", ev => {
+if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") {
+setTimeout(updateW180ModalPosition, 50);
+}
+});
+function initW180Controls() {
+const chk = document.getElementById("chkCatReviewedOnlyW180");
+if (chk && !chk.dataset.w180Bound) {
+chk.dataset.w180Bound = "1";
+chk.addEventListener("change", () => {
+if (typeof renderCatalog === "function") renderCatalog();
+});
+}
+const rst = document.getElementById("btnResetFilters");
+if (rst && !rst.dataset.w180Bound) {
+rst.dataset.w180Bound = "1";
+rst.addEventListener("click", () => {
+const c = document.getElementById("chkCatReviewedOnlyW180");
+if (c) c.checked = false;
+});
+}
+try {
+const m = String(window.location.hash || "").match(/model=(\d+)/);
+if (m) {
+const targetId = Number(m[1]);
+const btn = document.querySelector(`#tblCatalogBody .mdl-open-btn[data-mdl-id="${targetId}"]`);
+if (btn) {
+window._w175CurrentMdlId = targetId;
+btn.click();
+}
+}
+} catch (e) {}
+}
+setTimeout(initW180Controls, 220);
+})();
+/* WINUI3_W185_FAV_SPEAKERS_AND_VESA */
+(function() {
+function syncW185FavCount() {
+try {
+const spn = document.getElementById("spnFavCountW185");
+if (spn && typeof favoriteIds !== "undefined") {
+spn.textContent = String(favoriteIds.size || 0);
+}
+} catch (e) {}
+}
+document.addEventListener("click", ev => {
+const t = ev.target && ev.target.closest ? ev.target : null;
+if (!t) return;
+if (t.closest(".fav-btn") || t.closest("#btnModalFavToggle")) {
+setTimeout(syncW185FavCount, 30);
+}
+});
+function initW185Controls() {
+["chkCatFavoritesOnlyW185", "chkCatHasSpeakersW185"].forEach(id => {
+const el = document.getElementById(id);
+if (el && !el.dataset.w185Bound) {
+el.dataset.w185Bound = "1";
+el.addEventListener("change", () => {
+if (typeof renderCatalog === "function") renderCatalog();
+});
+}
+});
+const rst = document.getElementById("btnResetFilters");
+if (rst && !rst.dataset.w185Bound) {
+rst.dataset.w185Bound = "1";
+rst.addEventListener("click", () => {
+["chkCatFavoritesOnlyW185", "chkCatHasSpeakersW185"].forEach(id => {
+const el = document.getElementById(id);
+if (el) el.checked = false;
+});
+});
+}
+syncW185FavCount();
+}
+setTimeout(initW185Controls, 240);
+})();
+/* WINUI3_W190_KVM_FAV_MODAL_AND_CLEAR */
+(function() {
+function getCurMdlIdW190() {
+let curId = Number(window._w175CurrentMdlId || 0);
+if (!curId) {
+const cp = document.getElementById("btnCopyModelUrlW180");
+if (cp && cp.dataset && cp.dataset.mdlId) curId = Number(cp.dataset.mdlId);
+}
+return curId;
+}
+function syncW190FavUi() {
+try {
+const hasFavSet = typeof favoriteIds !== "undefined";
+const favSize = hasFavSet ? (favoriteIds.size || 0) : 0;
+const spn = document.getElementById("spnFavCountW185");
+if (spn) spn.textContent = String(favSize);
+const clr = document.getElementById("btnClearFavoritesW190");
+if (clr) {
+if (favSize > 0) clr.classList.remove("hidden");
+else clr.classList.add("hidden");
+}
+const mBtn = document.getElementById("btnModalFavToggleW190");
+if (mBtn && hasFavSet) {
+const curId = getCurMdlIdW190();
+const isFav = curId && favoriteIds.has(curId);
+mBtn.textContent = isFav ? "В избранном" : "В избранное";
+mBtn.classList.toggle("border-amber-400", Boolean(isFav));
+mBtn.classList.toggle("text-amber-300", Boolean(isFav));
+}
+} catch (e) {}
+}
+document.addEventListener("click", ev => {
+const t = ev.target && ev.target.closest ? ev.target : null;
+if (!t) return;
+if (t.closest(".mdl-open-btn[data-mdl-id]") || t.closest("#btnMdlPrevW180") || t.closest("#btnMdlNextW180") || t.closest(".fav-btn")) {
+setTimeout(syncW190FavUi, 45);
+}
+if (t.closest("#btnModalFavToggleW190") && typeof favoriteIds !== "undefined") {
+const curId = getCurMdlIdW190();
+if (curId) {
+if (favoriteIds.has(curId)) favoriteIds.delete(curId);
+else favoriteIds.add(curId);
+try {
+if (typeof saveFavorites === "function") saveFavorites();
+else localStorage.setItem("mon_db_favs_v1", JSON.stringify(Array.from(favoriteIds)));
+} catch (e) {}
+syncW190FavUi();
+if (typeof renderCatalog === "function") renderCatalog();
+}
+}
+if (t.closest("#btnClearFavoritesW190") && typeof favoriteIds !== "undefined") {
+favoriteIds.clear();
+try {
+if (typeof saveFavorites === "function") saveFavorites();
+else localStorage.setItem("mon_db_favs_v1", "[]");
+} catch (e) {}
+const chkFav = document.getElementById("chkCatFavoritesOnlyW185");
+if (chkFav) chkFav.checked = false;
+syncW190FavUi();
+if (typeof renderCatalog === "function") renderCatalog();
+}
+});
+function initW190Controls() {
+const kvm = document.getElementById("chkCatHasKvmW190");
+if (kvm && !kvm.dataset.w190Bound) {
+kvm.dataset.w190Bound = "1";
+kvm.addEventListener("change", () => {
+if (typeof renderCatalog === "function") renderCatalog();
+});
+}
+const rst = document.getElementById("btnResetFilters");
+if (rst && !rst.dataset.w190Bound) {
+rst.dataset.w190Bound = "1";
+rst.addEventListener("click", () => {
+const k = document.getElementById("chkCatHasKvmW190");
+if (k) k.checked = false;
+});
+}
+syncW190FavUi();
+}
+setTimeout(initW190Controls, 260);
+})();
+/* WINUI3_W195_DIRECT_LINKS_CARD_AND_FILTER */
+function buildModalDirectLinksCardW195(r) {
+try {
+if (!r) return "";
+const stores = Array.isArray(r.stores)
+? r.stores.filter(s => s && typeof s.url === "string" && /^https?:\/\//i.test(s.url.trim()))
+: [];
+const revUrl = (typeof r.rev_url === "string" && /^https?:\/\//i.test(r.rev_url.trim())) ? r.rev_url.trim() : "";
+if (!stores.length && !revUrl) return "";
+const storeBtns = stores.map(s => {
+const safeName = String(s.name || "Магазин").replace(/</g, "&lt;");
+const safeUrl = String(s.url || "").trim().replace(/"/g, "&quot;");
+return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="winui-store-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:border-blue-500 transition" title="${safeUrl}">${safeName} ↗</a>`;
+}).join("");
+const revBtn = revUrl
+? `<a href="${revUrl.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 hover:underline transition">Обзор: ${(String(r.rev_auth || "Открыть")).replace(/</g, "&lt;")} ↗</a>`
+: "";
+const cntBadge = stores.length > 0
+? `<span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-[10px] font-semibold text-slate-700 dark:text-slate-200">${stores.length} магаз.</span>`
+: "";
+return `<div id="divModalDirectLinksW195" class="mb-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/90 dark:bg-slate-800/70">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+<span class="text-xs font-bold text-slate-900 dark:text-slate-100">Прямые проверенные ссылки на модель</span>
+<div class="flex items-center gap-1.5">${cntBadge}<button type="button" id="btnCopyModelStoresW200" data-mdl-id="${r.id}" class="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-[10px] font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-500 transition" title="Скопировать все проверенные ссылки этой модели">Копировать ссылки</button></div>
+</div>
+<div class="flex flex-wrap items-center gap-1.5">${storeBtns}${revBtn}</div>
+</div>`;
+} catch (e) {
+return "";
+}
+}
+(function() {
+function initW195DirectRfControls() {
+try {
+const spn = document.getElementById("spnDirectRfCountW195");
+if (spn && typeof DB !== "undefined" && Array.isArray(DB.catalog)) {
+const cnt = DB.catalog.filter(m => Array.isArray(m.stores) && m.stores.length > 0).length;
+spn.textContent = cnt.toLocaleString("ru-RU");
+}
+const chk = document.getElementById("chkCatDirectRfOnlyW195");
+if (chk && !chk.dataset.w195Bound) {
+chk.dataset.w195Bound = "1";
+chk.addEventListener("change", () => {
+if (typeof renderCatalog === "function") renderCatalog();
+});
+}
+const rst = document.getElementById("btnResetFilters");
+if (rst && !rst.dataset.w195Bound) {
+rst.dataset.w195Bound = "1";
+rst.addEventListener("click", () => {
+const c = document.getElementById("chkCatDirectRfOnlyW195");
+if (c) c.checked = false;
+});
+}
+} catch (e) {}
+}
+setTimeout(initW195DirectRfControls, 280);
+})();
+/* WINUI3_W200_LINKS_COPY_AND_COMPARE_BADGES */
+(function() {
+document.addEventListener("click", ev => {
+const t = ev.target && ev.target.closest ? ev.target : null;
+if (!t) return;
+const cp = t.closest("#btnCopyModelStoresW200");
+if (cp && typeof DB !== "undefined" && Array.isArray(DB.catalog)) {
+const mid = Number(cp.dataset.mdlId || window._w175CurrentMdlId || 0);
+const rec = DB.catalog.find(x => x.id === mid);
+if (rec) {
+const lines = [`${rec.brand} ${rec.model}:`];
+(rec.stores || []).forEach(s => {
+if (s && s.url) lines.push(`- ${s.name || "Магазин"}: ${s.url}`);
+});
+if (rec.rev_url) lines.push(`- Обзор (${rec.rev_auth || "Ссылка"}): ${rec.rev_url}`);
+const payload = lines.join("\n");
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(payload).catch(() => {});
+}
+const orig = cp.textContent;
+cp.textContent = "Скопировано";
+setTimeout(() => { cp.textContent = orig; }, 1600);
+}
+}
+});
+function annotateCompareHeaderStoreBadgesW200() {
+try {
+const box = document.getElementById("divCompareContent");
+if (!box || typeof compareIds === "undefined" || typeof DB === "undefined") return;
+const ths = Array.from(box.querySelectorAll("thead th"));
+if (ths.length < 2) return;
+const items = Array.from(compareIds).map(id => DB.catalog.find(x => x.id === id)).filter(Boolean);
+items.forEach((it, idx) => {
+const th = ths[idx + 1];
+if (!th || th.querySelector(".cmp-store-cnt-w200")) return;
+const cnt = Array.isArray(it.stores) ? it.stores.length : 0;
+if (cnt > 0) {
+const b = document.createElement("span");
+b.className = "cmp-store-cnt-w200 inline-block ml-1 px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[10px] font-semibold text-slate-700 dark:text-slate-200 align-middle";
+b.textContent = `${cnt} магаз.`;
+th.appendChild(b);
+const pills = document.createElement("div");
+pills.className = "cmp-store-links-w215 flex flex-wrap gap-1 mt-1";
+pills.innerHTML = it.stores.slice(0, 3).map(s => `<a href="${String(s.url || "").replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer" class="winui-store-btn px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-[10px] font-semibold text-blue-700 dark:text-blue-300 hover:underline">${String(s.name || "Магазин").replace(/</g, "&lt;")}</a>`).join("");
+th.appendChild(pills);
+}
+});
+} catch (e) {}
+}
+function initW200Observer() {
+const box = document.getElementById("divCompareContent");
+if (box && typeof MutationObserver !== "undefined" && !box.dataset.w200Obs) {
+box.dataset.w200Obs = "1";
+new MutationObserver(() => annotateCompareHeaderStoreBadgesW200()).observe(box, { childList: true, subtree: true });
+annotateCompareHeaderStoreBadgesW200();
+}
+}
+setTimeout(initW200Observer, 300);
+})();
+/* WINUI3_W205_FINDER_LINKS_AND_STORE_FILTER */
+(function() {
+function initW205StoreFilter() {
+const sel = document.getElementById("selCatStoreW205");
+if (sel && !sel.dataset.w205Bound) {
+sel.dataset.w205Bound = "1";
+sel.addEventListener("change", () => {
+if (typeof renderCatalog === "function") renderCatalog();
+});
+}
+const rst = document.getElementById("btnResetFilters");
+if (rst && !rst.dataset.w205Bound) {
+rst.dataset.w205Bound = "1";
+rst.addEventListener("click", () => {
+const s = document.getElementById("selCatStoreW205");
+if (s) s.value = "all";
+});
+}
+}
+setTimeout(initW205StoreFilter, 320);
+/* WINUI3_W230_MULTISTORE_FINDER_BRAND_RF */
+function initW230Enhancements() {
+try {
+if (typeof DB !== "undefined" && Array.isArray(DB.catalog)) {
+const multiCnt = DB.catalog.filter(m => Array.isArray(m.stores) && m.stores.length >= 2).length;
+const spn = document.getElementById("spnMultiStoreCntW230");
+if (spn) spn.textContent = multiCnt;
+const selSt = document.getElementById("selCatStoreW205");
+if (selSt && !selSt.dataset.w230Cnt) {
+selSt.dataset.w230Cnt = "1";
+Array.from(selSt.options).forEach(opt => {
+if (opt.value && opt.value !== "all") {
+const c = DB.catalog.filter(m => (m.stores || []).some(s => String(s.url || "").toLowerCase().includes(opt.value))).length;
+if (c > 0 && !opt.textContent.includes("(")) opt.textContent = `${opt.textContent} (${c})`;
+}
+});
+}
+const brandCounts = {};
+DB.catalog.forEach(m => {
+if (Array.isArray(m.stores) && m.stores.length) {
+const b = String(m.brand || "");
+if (b) brandCounts[b] = (brandCounts[b] || 0) + 1;
+}
+});
+document.querySelectorAll('#selCatBrandW165 option, #fltCatBrand option').forEach(opt => {
+const b = opt.value;
+if (b && b !== "all" && brandCounts[b] && !opt.textContent.includes("РФ:")) {
+opt.textContent = `${opt.textContent} [РФ: ${brandCounts[b]}]`;
+}
+});
+}
+const chkM = document.getElementById("chkCatMultiStoreW230");
+if (chkM && !chkM.dataset.w230Bound) {
+chkM.dataset.w230Bound = "1";
+chkM.addEventListener("change", () => { if (typeof renderCatalog === "function") renderCatalog(); });
+}
+const rst = document.getElementById("btnResetFilters");
+if (rst && !rst.dataset.w230Reset) {
+rst.dataset.w230Reset = "1";
+rst.addEventListener("click", () => {
+const c = document.getElementById("chkCatMultiStoreW230");
+if (c) c.checked = false;
+});
+}
+} catch (e) {}
+}
+document.addEventListener("click", ev => {
+const btn = ev.target && ev.target.closest ? ev.target.closest("#btnCopyFinderStoresW230") : null;
+if (!btn) return;
+try {
+const pool = Array.isArray(window.__lastFinderFiltered) ? window.__lastFinderFiltered : [];
+const lines = [];
+pool.filter(m => Array.isArray(m.stores) && m.stores.length).slice(0, 10).forEach(m => {
+const sts = m.stores.filter(s => s && s.url);
+if (sts.length) lines.push(`${m.model}: ` + sts.map(s => `${s.name || "РФ"} — ${s.url}`).join(" | "));
+});
+if (!lines.length) {
+if (typeof showToast === "function") showToast("В текущей подборке нет моделей с прямыми ссылками РФ");
+return;
+}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(lines.join("\n")).then(() => {
+if (typeof showToast === "function") showToast(`Скопированы прямые ссылки для Топ-${lines.length} моделей подборки`);
+});
+}
+} catch (e) {}
+});
+setTimeout(initW230Enhancements, 360);
+/* WINUI3_W235_REV_DIRECT_RF_PCT */
+function initW235Enhancements() {
+try {
+if (typeof DB !== "undefined" && Array.isArray(DB.catalog)) {
+const revRfCnt = DB.catalog.filter(m => Boolean(m.rev_url) && Array.isArray(m.stores) && m.stores.length > 0).length;
+const spn = document.getElementById("spnRevDirectRfCntW235");
+if (spn) spn.textContent = revRfCnt;
+}
+const chk = document.getElementById("chkCatReviewedDirectRfW235");
+if (chk && !chk.dataset.w235Bound) {
+chk.dataset.w235Bound = "1";
+chk.addEventListener("change", () => { if (typeof renderCatalog === "function") renderCatalog(); });
+}
+const rst = document.getElementById("btnResetFilters");
+if (rst && !rst.dataset.w235Reset) {
+rst.dataset.w235Reset = "1";
+rst.addEventListener("click", () => {
+const c = document.getElementById("chkCatReviewedDirectRfW235");
+if (c) c.checked = false;
+});
+}
+} catch (e) {}
+}
+setTimeout(initW235Enhancements, 380);
+/* WINUI3_W240_RANDOM_USBC_MOBILE_LINKS */
+function initW240Enhancements() {
+try {
+if (typeof DB !== "undefined" && Array.isArray(DB.catalog)) {
+const usbcRfCnt = DB.catalog.filter(m => /usb-c|type-c/i.test(String(m.ports || "")) && Array.isArray(m.stores) && m.stores.length > 0).length;
+const spn = document.getElementById("spnUsbcDirectRfCntW240");
+if (spn) spn.textContent = usbcRfCnt;
+}
+const chk = document.getElementById("chkCatUsbcDirectRfW240");
+if (chk && !chk.dataset.w240Bound) {
+chk.dataset.w240Bound = "1";
+chk.addEventListener("change", () => { if (typeof renderCatalog === "function") renderCatalog(); });
+}
+const rst = document.getElementById("btnResetFilters");
+if (rst && !rst.dataset.w240Reset) {
+rst.dataset.w240Reset = "1";
+rst.addEventListener("click", () => {
+const c = document.getElementById("chkCatUsbcDirectRfW240");
+if (c) c.checked = false;
+});
+}
+if (!document.getElementById("styMobileStoreBtnsW240")) {
+const st = document.createElement("style");
+st.id = "styMobileStoreBtnsW240";
+st.textContent = "@media (max-width: 640px) { .winui-store-btn { padding: 2px 6px !important; font-size: 10px !important; } }";
+document.head.appendChild(st);
+}
+} catch (e) {}
+}
+document.addEventListener("click", ev => {
+const btn = ev.target && ev.target.closest ? ev.target.closest("#btnRandomDirectRfW240") : null;
+if (!btn || typeof DB === "undefined" || !Array.isArray(DB.catalog)) return;
+const pool = DB.catalog.filter(m => Array.isArray(m.stores) && m.stores.length > 0);
+if (!pool.length) return;
+const pick = pool[Math.floor(Math.random() * pool.length)];
+if (pick && typeof openModelModal === "function") openModelModal(Number(pick.id));
+});
+setTimeout(initW240Enhancements, 400);
+/* WINUI3_W245_NEW2526_STORE_CNT_COMPARE_EXPORT */
+function initW245Enhancements() {
+try {
+if (typeof DB !== "undefined" && Array.isArray(DB.catalog)) {
+const new2526RfCnt = DB.catalog.filter(m => Number(m.year || 0) >= 2025 && Array.isArray(m.stores) && m.stores.length > 0).length;
+const spn = document.getElementById("spnNew2526DirectRfCntW245");
+if (spn) spn.textContent = new2526RfCnt;
+}
+const chk = document.getElementById("chkCatNew2526DirectRfW245");
+if (chk && !chk.dataset.w245Bound) {
+chk.dataset.w245Bound = "1";
+chk.addEventListener("change", () => { if (typeof renderCatalog === "function") renderCatalog(); });
+}
+const rst = document.getElementById("btnResetFilters");
+if (rst && !rst.dataset.w245Reset) {
+rst.dataset.w245Reset = "1";
+rst.addEventListener("click", () => {
+const c = document.getElementById("chkCatNew2526DirectRfW245");
+if (c) c.checked = false;
+});
+}
+if (!document.getElementById("styPrintCompareLinksW245")) {
+const st = document.createElement("style");
+st.id = "styPrintCompareLinksW245";
+st.textContent = "@media print { .cmp-store-links-w215 a::after { content: ' (' attr(href) ')'; font-size: 8px; color: #475569; word-break: break-all; } }";
+document.head.appendChild(st);
+}
+} catch (e) {}
+}
+setTimeout(initW245Enhancements, 420);
 })();

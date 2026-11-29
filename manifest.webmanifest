@@ -1,7 +1,7 @@
 {
   "name": "monitor_full_database — База мониторов",
   "short_name": "Monitor DB",
-  "description": "Автономный каталог 3 304 мониторов, калькуляторы, сравнение и офлайн Тест-Лаборатория для ПВЗ.",
+  "description": "Автономный каталог 3 404 мониторов, калькуляторы, сравнение и офлайн Тест-Лаборатория для ПВЗ.",
   "start_url": "./monitor_full_database.html",
   "display": "standalone",
   "background_color": "#202020",

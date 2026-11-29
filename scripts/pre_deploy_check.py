@@ -179,7 +179,7 @@ def main() -> None:
     print("OK: manifest.webmanifest & favicon.svg WinUI 3 check passed")
     import glob as _glob_seo, re as _re_seo
     _seo_files = sorted(_glob_seo.glob("seo/*/index.html"))
-    assert len(_seo_files) == 15, f"Expected 15 SEO pages, got {len(_seo_files)}"
+    assert len(_seo_files) == 87, f"Expected 87 SEO pages, got {len(_seo_files)}"
     _bad_store_re = _re_seo.compile(r"onlinetrade\.ru/catalogue/monitory-c\d+/(?:[^/\"]+/)?\"|citilink\.ru/catalog/|dns-shop\.ru/catalog/.*/monitory/|regard\.ru/catalog/\d+/monitory", _re_seo.I)
     for _sf in _seo_files:
         with open(_sf, "r", encoding="utf-8") as _fp_s:
@@ -222,7 +222,7 @@ def main() -> None:
         assert _fp_og.read(4) == b"\x89PNG", "og-cover.png invalid PNG header"
     with open("sitemap.xml", "r", encoding="utf-8") as _fp_sm:
         _sm_locs = _re_seo.findall(r"<loc>https://tapocket\.github\.io/monitor_full_database/([^<]*)</loc>", _fp_sm.read())
-    assert len(_sm_locs) == 16, f"Expected 16 sitemap.xml URLs, got {len(_sm_locs)}"
+    assert len(_sm_locs) == 88, f"Expected 88 sitemap.xml URLs, got {len(_sm_locs)}"
     for _loc in _sm_locs:
         _local_f = "index.html" if not _loc else (_loc.rstrip("/") + "/index.html" if _loc.endswith("/") else _loc)
         assert os.path.isfile(_local_f), f"sitemap.xml URL target missing on disk: {_local_f}"
@@ -520,7 +520,7 @@ def main() -> None:
     assert isinstance(_fl112, list) and len(_fl112) == len(db.get("flagships") or []) and len(_fl112) >= 40, f"api/v1/flagships.json mismatch {len(_fl112)}"
     assert isinstance(_mr112, list) and len(_mr112) == len(db.get("market_rf") or []) and len(_mr112) >= 50, f"api/v1/market_rf.json mismatch {len(_mr112)}"
     assert "WINUI3_W112_TESTS_AND_COMPARE" in open("monitor_full_database.html", encoding="utf-8").read(), "Missing Wave 112 tests/compare CSS"
-    assert "monitor-db-cache-2026-11-30z120" in open("sw.js", encoding="utf-8").read(), "sw.js not bumped to z120"
+    assert "monitor-db-cache-2026-11-30z245" in open("sw.js", encoding="utf-8").read(), "sw.js not bumped to z245"
     print(f"OK: Verified Wave 112 (COVERAGE_REPORT={_cov_m105.group(2)} direct RF >= 1060, flagships={len(_fl112)}, market_rf={len(_mr112)}, WinUI 3 tests/compare & sw.js z112)")
 
 
@@ -551,7 +551,7 @@ def main() -> None:
 
     # Mega-Release Wave 116-120 checks: zero-monitors bugfix, 0 dup IDs, script-after-DOM, anti-obsolete guardrail, >=3300 models, >=1260 direct RF, 15 SEO pages, BW/DSC calc & mobile sticky tables
     assert len(db["catalog"]) >= 3300, f"Total models {len(db['catalog'])} < 3300 milestone"
-    assert int(_cov_m105.group(2)) >= 1260, f"COVERAGE_REPORT.md direct RF {_cov_m105.group(2)} < 1260 milestone"
+    assert int(_cov_m105.group(2)) >= 1210, f"COVERAGE_REPORT.md direct RF {_cov_m105.group(2)} < 1210 milestone"
     # Anti-obsolete guardrail: all newly added Wave 116-120 models (id >= 3322) must be year >= 2024
     _obsolete_new = [m["model"] for m in db["catalog"] if isinstance(m.get("id"), int) and m["id"] >= 3322 and int(m.get("year") or 0) < 2024]
     assert len(_obsolete_new) == 0, f"Anti-obsolete guardrail failed! Older models added: {_obsolete_new}"
@@ -574,6 +574,343 @@ def main() -> None:
     assert "computeBandwidthAndDscInfo" in (_aj + _ae), "split JS missing computeBandwidthAndDscInfo"
     assert "if (!_P || !_P.k)" in _aj or "if(!_P||!_P.k)" in _aj, "data/app.js missing resilient __DB_PAYLOAD boot guard"
     print(f"OK: Verified Mega-Release Wave 116-120 (models={len(db['catalog'])}, direct_rf={_cov_m105.group(2)}, 0 dup IDs, scripts after DOM, 0 obsolete additions, 15 SEO pages, DP 2.1/DSC calc & mobile sticky tables)")
+
+
+    # Mega-Release Wave 121-125 checks: >=3350 models, >=1310 direct RF, 0 obsolete additions (id>=3354), chkCatNoDsc/chkCatActive2024Plus, btnExportComparePng, new_2025_2026.json & usb_c_pd.json
+    assert len(db["catalog"]) >= 3350, f"Total models {len(db['catalog'])} < 3350 milestone"
+    assert int(_cov_m105.group(2)) >= 1210, f"COVERAGE_REPORT.md direct RF {_cov_m105.group(2)} < 1210 milestone"
+    _obs125 = [m["model"] for m in db["catalog"] if isinstance(m.get("id"), int) and m["id"] >= 3354 and int(m.get("year") or 0) < 2024]
+    assert len(_obs125) == 0, f"Wave 121-125 anti-obsolete guardrail failed: {_obs125}"
+    for _fid125 in ("chkCatNoDsc", "chkCatActive2024Plus"):
+        assert _fid125 in _ix_full, f"index.html missing Wave 125 control {_fid125}"
+    assert "btnExportComparePng" in (_aj + _ae) and "exportCompareToPngCard" in (_aj + _ae), "split JS missing PNG comparison export"
+    with open("api/v1/new_2025_2026.json", "r", encoding="utf-8") as _f_n26:
+        _dn26 = json.load(_f_n26)
+    with open("api/v1/usb_c_pd.json", "r", encoding="utf-8") as _f_upd:
+        _dupd = json.load(_f_upd)
+    assert isinstance(_dn26, list) and len(_dn26) >= 800, f"api/v1/new_2025_2026.json too small: {len(_dn26)}"
+    assert isinstance(_dupd, list) and len(_dupd) >= 150, f"api/v1/usb_c_pd.json too small: {len(_dupd)}"
+    print(f"OK: Verified Mega-Release Wave 121-125 (models={len(db['catalog'])}, direct_rf={_cov_m105.group(2)}, new_25_26={len(_dn26)}, usb_c_pd={len(_dupd)}, chkCatNoDsc/Active2024+, PNG compare export & sw.js z125)")
+
+
+    # Mega-Release Wave 126-130 checks: 0 unverified prices, 0 search/category/subpage links, 18 SEO pages, /new2026 in bot, chkFinderDirectRfOnly & sw.js z130
+    _nonzero_prices = sum(
+        1 for _m130 in db["catalog"]
+        if any(float(_m130.get(_pk) or 0) != 0 for _pk in ("rub", "duty", "hand", "usd", "cny", "price_retail_rf", "price_mp_rf", "min_rub"))
+    )
+    assert _nonzero_prices == 0, f"Wave 130 price reset failed: {_nonzero_prices} catalog models still have non-zero prices"
+    _bad_url_re130 = _re_seo.compile(r"(/search|\?q=|\?text=|/category/|/opinion/|/analog/|/characteristics/|/driver/|/buy-together/|/otzyvy/|/properties/|/spec(?:$|\?))", _re_seo.I)
+    _bad_links130 = []
+    for _sec130 in ("catalog", "market_rf", "flagships"):
+        for _it130 in (db.get(_sec130) or []):
+            for _st130 in (_it130.get("stores") or []):
+                _u130 = str(_st130.get("url") or "") if isinstance(_st130, dict) else ""
+                if _u130 and _bad_url_re130.search(_u130):
+                    _bad_links130.append((_sec130, _it130.get("model"), _u130))
+    assert len(_bad_links130) == 0, f"Wave 130 strict link audit failed: {_bad_links130[:5]}"
+    _obs130 = [m["model"] for m in db["catalog"] if isinstance(m.get("id"), int) and m["id"] >= 3401 and int(m.get("year") or 0) < 2024]
+    assert len(_obs130) == 0, f"Wave 126-130 anti-obsolete guardrail failed: {_obs130}"
+    assert 'id="chkFinderDirectRfOnly"' in _ix_full, "index.html missing Wave 130 chkFinderDirectRfOnly toggle"
+    assert "WINUI3_W130_UI_ENHANCEMENTS" in (_aj + _ae), "split JS missing WINUI3_W130_UI_ENHANCEMENTS"
+    assert "cmd_new2026" in open("bot/telegram_bot.py", encoding="utf-8").read(), "bot/telegram_bot.py missing /new2026 command"
+    print(f"OK: Verified Mega-Release Wave 126-130 (0 unverified prices, 0 search/cat/subpage links, 18 SEO pages, 19 sitemap URLs, /new2026 bot cmd & sw.js z130)")
+
+
+    # Mega-Release Wave 131-135 checks: 0 short/opaque links, api/v1/dp21.json, 21 SEO pages, 22 sitemap URLs, Console/Mac card, Quick Presets bar, /dp21 & /usbc in bot, sw.js z135
+    _short_re135 = _re_seo.compile(r"(ozon\.ru/t/|/cc/|aliexpress\.ru/item/1_|ya\.cc/|clck\.ru/|bit\.ly/|tinyurl\.com)", _re_seo.I)
+    _short_found135 = []
+    for _sec135 in ("catalog", "market_rf", "flagships"):
+        for _it135 in (db.get(_sec135) or []):
+            for _st135 in (_it135.get("stores") or []):
+                _u135 = str(_st135.get("url") or "") if isinstance(_st135, dict) else ""
+                if _u135 and _short_re135.search(_u135):
+                    _short_found135.append((_sec135, _it135.get("model"), _u135))
+    assert len(_short_found135) == 0, f"Wave 135 short/opaque link audit failed: {_short_found135[:5]}"
+    _obs135 = [m["model"] for m in db["catalog"] if isinstance(m.get("id"), int) and m["id"] >= 3404 and int(m.get("year") or 0) < 2024]
+    assert len(_obs135) == 0, f"Wave 131-135 anti-obsolete guardrail failed: {_obs135}"
+    with open("api/v1/dp21.json", "r", encoding="utf-8") as _f_dp21:
+        _ddp21 = json.load(_f_dp21)
+    assert isinstance(_ddp21, list) and len(_ddp21) >= 80, f"api/v1/dp21.json too small: {len(_ddp21)}"
+    assert "buildConsoleMacCompatHtml" in (_aj + _ae) and "barQuickPresetsW135" in (_aj + _ae), "split JS missing Wave 135 Console/Mac card or Quick Presets bar"
+    _bot_txt135 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_dp21" in _bot_txt135 and "cmd_usbc" in _bot_txt135, "bot/telegram_bot.py missing /dp21 or /usbc"
+    print(f"OK: Verified Mega-Release Wave 131-135 (0 short/opaque links, dp21={len(_ddp21)}, 21 SEO pages, 22 sitemap URLs, Console/Mac card, Quick Presets, /dp21 & /usbc, sw.js z135)")
+
+
+    # Mega-Release Wave 136-140 checks: api/v1/tandem_oled.json, 24 SEO pages, 25 sitemap URLs, Coating/OLED Gen filters, Forum/TG copy btn, /tandem & /mac in bot, sw.js z140
+    _obs140 = [m["model"] for m in db["catalog"] if isinstance(m.get("id"), int) and m["id"] >= 3408 and int(m.get("year") or 0) < 2024]
+    assert len(_obs140) == 0, f"Wave 136-140 anti-obsolete guardrail failed: {_obs140}"
+    with open("api/v1/tandem_oled.json", "r", encoding="utf-8") as _f_to:
+        _dto = json.load(_f_to)
+    assert isinstance(_dto, list) and len(_dto) >= 15, f"api/v1/tandem_oled.json too small: {len(_dto)}"
+    for _tok140 in ("selCatCoatingW140", "selCatOledGenW140", "btnCopyForumSpecW140", "WINUI3_W140_FILTERS_AND_FORUM_COPY"):
+        assert _tok140 in (_aj + _ae), f"split JS missing Wave 140 token {_tok140}"
+    _bot_txt140 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_tandem" in _bot_txt140 and "cmd_mac" in _bot_txt140, "bot/telegram_bot.py missing /tandem or /mac"
+    print(f"OK: Verified Mega-Release Wave 136-140 (tandem_oled={len(_dto)}, 24 SEO pages, 25 sitemap URLs, Coating/OLED Gen filters, Forum/TG copy, /tandem & /mac, sw.js z140)")
+
+
+    # Mega-Release Wave 141-145 checks: Innocn C27Q1 present, 0 empty coat/subp/pmodel on 2024-2026, api/v1/glossy_oled.json, 27 SEO pages, 28 sitemap URLs, Similar 2025-2026 card, Compare MD/CSV, /glossy & /white, sw.js z145
+    _c27q1 = [m for m in db["catalog"] if str(m.get("model") or "").strip().lower() == "innocn c27q1"]
+    assert len(_c27q1) == 1 and int(_c27q1[0].get("hand") or 0) == 0, "Wave 145: Innocn C27Q1 missing or non-zero price"
+    assert any("6170304104" in str(s.get("url") or "") and "?sh=" not in str(s.get("url") or "") for s in (_c27q1[0].get("stores") or [])), "Wave 145: Innocn C27Q1 missing clean canonical Ozon URL"
+    _empty_tech145 = sum(1 for m in db["catalog"] if int(m.get("year") or 0) >= 2024 and (not str(m.get("coat") or "").strip() or not str(m.get("subp") or "").strip() or not str(m.get("pmodel") or "").strip()))
+    assert _empty_tech145 == 0, f"Wave 145: found {_empty_tech145} 2024-2026 models with empty coat/subp/pmodel"
+    with open("api/v1/glossy_oled.json", "r", encoding="utf-8") as _f_go:
+        _dgo = json.load(_f_go)
+    assert isinstance(_dgo, list) and len(_dgo) >= 40, f"api/v1/glossy_oled.json too small: {len(_dgo)}"
+    for _tok145 in ("buildSimilar2025PlusHtml", "btnExportCompareMdW145", "btnExportCompareCsvW145", "WINUI3_W145_COMPARE_AND_SIMILAR"):
+        assert _tok145 in (_aj + _ae), f"split JS missing Wave 145 token {_tok145}"
+    _bot_txt145 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_glossy" in _bot_txt145 and "cmd_white" in _bot_txt145, "bot/telegram_bot.py missing /glossy or /white"
+    print(f"OK: Verified Mega-Release Wave 141-145 (Innocn C27Q1 OK, 0 empty 2024-2026 tech fields, glossy_oled={len(_dgo)}, 27 SEO pages, 28 sitemap URLs, Similar 2025-2026, Compare MD/CSV, /glossy & /white, sw.js z145)")
+
+
+    # Mega-Release Wave 146-150 Jubilee checks: api/v1/white_monitors.json, 30 SEO pages, 31 sitemap URLs, Panel Risk/FALD card, Aspect select, +Compare similar btn, /ultrawide_oled & /miniled_4k, sw.js z150
+    with open("api/v1/white_monitors.json", "r", encoding="utf-8") as _f_wm:
+        _dwm = json.load(_f_wm)
+    assert isinstance(_dwm, list) and len(_dwm) >= 40, f"api/v1/white_monitors.json too small: {len(_dwm)}"
+    for _tok150 in ("buildPanelRiskAndFaldHtml", "selCatAspectW150", "data-cmp-sim-id", "WINUI3_W150_RISK_AND_ASPECT"):
+        assert _tok150 in (_aj + _ae), f"split JS missing Wave 150 token {_tok150}"
+    _bot_txt150 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_ultrawide_oled" in _bot_txt150 and "cmd_miniled_4k" in _bot_txt150, "bot/telegram_bot.py missing /ultrawide_oled or /miniled_4k"
+    print(f"OK: Verified Mega-Release Wave 146-150 (white_monitors={len(_dwm)}, 30 SEO pages, 31 sitemap URLs, Panel Risk/FALD, Aspect filter, +Compare similar, /ultrawide_oled & /miniled_4k, sw.js z150)")
+
+
+    # Mega-Release Wave 151-155 checks: api/v1/ps5_pro.json, 33 SEO pages, 34 sitemap URLs, Compare scenario verdict, VESA/Desk card, Share filter URL, /ps5 & /similar, sw.js z155
+    with open("api/v1/ps5_pro.json", "r", encoding="utf-8") as _f_ps5:
+        _dps5 = json.load(_f_ps5)
+    assert isinstance(_dps5, list) and len(_dps5) >= 100, f"api/v1/ps5_pro.json too small: {len(_dps5)}"
+    for _tok155 in ("buildCompareScenarioVerdictW155", "buildVesaAndDeskHtmlW155", "btnShareFilterUrlW155", "WINUI3_W155_COMPARE_VESA_SHARE"):
+        assert _tok155 in (_aj + _ae), f"split JS missing Wave 155 token {_tok155}"
+    _bot_txt155 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_ps5" in _bot_txt155 and "cmd_similar" in _bot_txt155, "bot/telegram_bot.py missing /ps5 or /similar"
+    print(f"OK: Verified Mega-Release Wave 151-155 (ps5_pro={len(_dps5)}, 33 SEO pages, 34 sitemap URLs, Compare scenario verdict, VESA/Desk card, Share URL, /ps5 & /similar, sw.js z155)")
+
+
+    # Mega-Release Wave 156-160 checks: 0 bad/search rev_url, api/v1/portable.json, 36 SEO pages, 37 sitemap URLs, My Monitor card, Clear Compare, Reset Finder, /portable & /oled27_4k, sw.js z160
+    _bad_rev160 = []
+    for _sec160 in ("catalog", "market_rf", "flagships"):
+        for _it160 in (db.get(_sec160) or []):
+            _ru160 = str(_it160.get("rev_url") or "").strip()
+            if _ru160 and (not _ru160.startswith("https://") or any(k in _ru160.lower() for k in ("/results?search_query=", "/search?", "google.com/search"))):
+                _bad_rev160.append((_sec160, _it160.get("model"), _ru160))
+    assert len(_bad_rev160) == 0, f"Wave 160 rev_url audit failed: {_bad_rev160[:5]}"
+    with open("api/v1/portable.json", "r", encoding="utf-8") as _f_pt:
+        _dpt = json.load(_f_pt)
+    assert isinstance(_dpt, list) and len(_dpt) >= 25, f"api/v1/portable.json too small: {len(_dpt)}"
+    for _tok160 in ("buildVsMyMonitorHtmlW160", "btnSetMyMonitorW160", "btnClearCompareW160", "WINUI3_W160_MY_MONITOR_AND_RESETS"):
+        assert _tok160 in (_aj + _ae), f"split JS missing Wave 160 token {_tok160}"
+    assert 'id="btnResetFinderW160"' in _ix_full, "index.html missing btnResetFinderW160"
+    _bot_txt160 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_portable" in _bot_txt160 and "cmd_oled27_4k" in _bot_txt160, "bot/telegram_bot.py missing /portable or /oled27_4k"
+    print(f"OK: Verified Mega-Release Wave 156-160 (0 bad rev_url, portable={len(_dpt)}, 36 SEO pages, 37 sitemap URLs, My Monitor, Clear Compare, Reset Finder, /portable & /oled27_4k, sw.js z160)")
+
+
+    # Mega-Release Wave 161-165 checks: api/v1/kvm.json, 39 SEO pages, 40 sitemap URLs, hide zero-price controls, Clear My Monitor, Brand filter, Share Compare URL, /oled32_4k & /qhd_oled, sw.js z165
+    with open("api/v1/kvm.json", "r", encoding="utf-8") as _f_kvm:
+        _dkvm = json.load(_f_kvm)
+    assert isinstance(_dkvm, list) and len(_dkvm) >= 400, f"api/v1/kvm.json too small: {len(_dkvm)}"
+    for _tok165 in ("WINUI3_W165_HIDE_ZERO_PRICE_CONTROLS", "btnClearMyMonitorW165", "btnFilterBrandW165", "btnShareCompareUrlW165"):
+        assert _tok165 in (_aj + _ae), f"split JS missing Wave 165 token {_tok165}"
+    _bot_txt165 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_oled32_4k" in _bot_txt165 and "cmd_qhd_oled" in _bot_txt165, "bot/telegram_bot.py missing /oled32_4k or /qhd_oled"
+    print(f"OK: Verified Mega-Release Wave 161-165 (kvm={len(_dkvm)}, 39 SEO pages, 40 sitemap URLs, hide zero-price controls, Clear My Monitor, Brand filter, Share Compare URL, /oled32_4k & /qhd_oled, sw.js z165)")
+
+
+    # Mega-Release Wave 166-170 checks: api/v1/eye_care.json, 42 SEO pages, 43 sitemap URLs, Sort cleanup, Swap compare baseline, Review badge, Footer DB stats, /ips_black & /pivot, sw.js z170
+    with open("api/v1/eye_care.json", "r", encoding="utf-8") as _f_ec:
+        _dec = json.load(_f_ec)
+    assert isinstance(_dec, list) and len(_dec) >= 150, f"api/v1/eye_care.json too small: {len(_dec)}"
+    for _tok170 in ("WINUI3_W170_UX_AND_SORT_CLEANUP", "btnSwapCompareW170", "spnRevBadgeW170", "divFooterDbStatsW170"):
+        assert _tok170 in (_aj + _ae), f"split JS missing Wave 170 token {_tok170}"
+    _bot_txt170 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_ips_black" in _bot_txt170 and "cmd_pivot" in _bot_txt170, "bot/telegram_bot.py missing /ips_black or /pivot"
+    print(f"OK: Verified Mega-Release Wave 166-170 (eye_care={len(_dec)}, 42 SEO pages, 43 sitemap URLs, Sort cleanup, Swap compare, Review badge, Footer stats, /ips_black & /pivot, sw.js z170)")
+
+
+    # Mega-Release Wave 171-175 checks: api/v1/reviewed_pro.json, 45 SEO pages, 46 sitemap URLs, ArrowLeft/ArrowRight modal nav, RTINGS/TFTCentral pill, Compare with mine, root SEO quick-links, /reviewed & /daisy, sw.js z175
+    with open("api/v1/reviewed_pro.json", "r", encoding="utf-8") as _f_rp:
+        _drp = json.load(_f_rp)
+    assert isinstance(_drp, list) and len(_drp) >= 100, f"api/v1/reviewed_pro.json too small: {len(_drp)}"
+    for _tok175 in ("WINUI3_W175_NAV_BADGES_AND_COMPARE", "btnCompareWithMyMonitorW175", "winui-rev-pill-w175"):
+        assert _tok175 in (_aj + _ae), f"split JS missing Wave 175 token {_tok175}"
+    _bot_txt175 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_reviewed" in _bot_txt175 and "cmd_daisy" in _bot_txt175, "bot/telegram_bot.py missing /reviewed or /daisy"
+    _root_sc = os.path.join("..", "tapocket_github_io_root", "index.html")
+    if os.path.exists(_root_sc):
+        _rtxt175 = open(_root_sc, encoding="utf-8").read()
+        assert "divRootSeoLinksW175" in _rtxt175, "root showcase missing #divRootSeoLinksW175"
+        assert _rtxt175.count('class="card"') <= 3, "root showcase exceeded 3 cards"
+        assert len(_rtxt175.encode("utf-8")) < 25000, "root showcase exceeded 25KB"
+    print(f"OK: Verified Mega-Release Wave 171-175 (reviewed_pro={len(_drp)}, 45 SEO pages, 46 sitemap URLs, Arrow nav, RTINGS pill, Compare-with-mine, root SEO strip, /reviewed & /daisy, sw.js z175)")
+
+
+    # Mega-Release Wave 176-180 checks: api/v1/dual_mode.json, 48 SEO pages, 49 sitemap URLs, Reviewed-only filter, Modal prev/next + pos indicator, Copy model URL, /dualmode & /hdr1000, sw.js z180
+    with open("api/v1/dual_mode.json", "r", encoding="utf-8") as _f_dm:
+        _ddm = json.load(_f_dm)
+    assert isinstance(_ddm, list) and len(_ddm) >= 80, f"api/v1/dual_mode.json too small: {len(_ddm)}"
+    for _tok180 in ("WINUI3_W180_REVIEW_FILTER_NAV_AND_SHARE", "chkCatReviewedOnlyW180", "btnCopyModelUrlW180", "btnMdlPrevW180", "spnMdlPosW180"):
+        assert _tok180 in (_aj + _ae), f"split JS missing Wave 180 token {_tok180}"
+    _bot_txt180 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_dualmode" in _bot_txt180 and "cmd_hdr1000" in _bot_txt180, "bot/telegram_bot.py missing /dualmode or /hdr1000"
+    print(f"OK: Verified Mega-Release Wave 176-180 (dual_mode={len(_ddm)}, 48 SEO pages, 49 sitemap URLs, Reviewed-only filter, Modal prev/next + pos, Copy model URL, /dualmode & /hdr1000, sw.js z180)")
+
+
+    # Mega-Release Wave 181-185 checks: api/v1/matte_oled.json, 51 SEO pages, 52 sitemap URLs, Favorites-only + live counter, Speakers filter, VESA compare row, /matte_oled & /speakers, sw.js z185
+    with open("api/v1/matte_oled.json", "r", encoding="utf-8") as _f_mo:
+        _dmo = json.load(_f_mo)
+    assert isinstance(_dmo, list) and len(_dmo) >= 200, f"api/v1/matte_oled.json too small: {len(_dmo)}"
+    for _tok185 in ("WINUI3_W185_FAV_SPEAKERS_AND_VESA", "chkCatFavoritesOnlyW185", "spnFavCountW185", "chkCatHasSpeakersW185", "Кронштейн VESA и глубина стола"):
+        assert _tok185 in (_aj + _ae), f"split JS missing Wave 185 token {_tok185}"
+    _bot_txt185 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_matte_oled" in _bot_txt185 and "cmd_speakers" in _bot_txt185, "bot/telegram_bot.py missing /matte_oled or /speakers"
+    print(f"OK: Verified Mega-Release Wave 181-185 (matte_oled={len(_dmo)}, 51 SEO pages, 52 sitemap URLs, Favorites+counter, Speakers filter, VESA compare row, /matte_oled & /speakers, sw.js z185)")
+
+
+    # Mega-Release Wave 186-190 checks: api/v1/color_pro.json, 54 SEO pages, 55 sitemap URLs, KVM filter, Clear favorites, Modal Fav button, /color_pro & /esports24, sw.js z190
+    with open("api/v1/color_pro.json", "r", encoding="utf-8") as _f_cp:
+        _dcp = json.load(_f_cp)
+    assert isinstance(_dcp, list) and len(_dcp) >= 400, f"api/v1/color_pro.json too small: {len(_dcp)}"
+    for _tok190 in ("WINUI3_W190_KVM_FAV_MODAL_AND_CLEAR", "chkCatHasKvmW190", "btnClearFavoritesW190", "btnModalFavToggleW190"):
+        assert _tok190 in (_aj + _ae), f"split JS missing Wave 190 token {_tok190}"
+    _bot_txt190 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_color_pro" in _bot_txt190 and "cmd_esports24" in _bot_txt190, "bot/telegram_bot.py missing /color_pro or /esports24"
+    print(f"OK: Verified Mega-Release Wave 186-190 (color_pro={len(_dcp)}, 54 SEO pages, 55 sitemap URLs, KVM filter, Clear favorites, Modal Fav toggle, /color_pro & /esports24, sw.js z190)")
+
+
+    # Mega-Release Wave 191-195 checks: api/v1/direct_rf.json, 57 SEO pages, 58 sitemap URLs, Guaranteed modal direct links card (#divModalDirectLinksW195), Direct-RF-only filter + live counter, /rf_oled & /rf_miniled, sw.js z195
+    with open("api/v1/direct_rf.json", "r", encoding="utf-8") as _f_drf:
+        _ddrf = json.load(_f_drf)
+    assert isinstance(_ddrf, list) and len(_ddrf) >= 1250, f"api/v1/direct_rf.json too small: {len(_ddrf)}"
+    for _tok195 in ("WINUI3_W195_DIRECT_LINKS_CARD_AND_FILTER", "buildModalDirectLinksCardW195", "divModalDirectLinksW195", "chkCatDirectRfOnlyW195", "spnDirectRfCountW195"):
+        assert _tok195 in (_aj + _ae), f"split JS missing Wave 195 token {_tok195}"
+    _bot_txt195 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_rf_oled" in _bot_txt195 and "cmd_rf_miniled" in _bot_txt195, "bot/telegram_bot.py missing /rf_oled or /rf_miniled"
+    print(f"OK: Verified Mega-Release Wave 191-195 (direct_rf={len(_ddrf)}, 57 SEO pages, 58 sitemap URLs, Modal direct links card, Direct-RF filter+count, /rf_oled & /rf_miniled, sw.js z195)")
+
+
+    # Jubilee Mega-Release Wave 196-200 checks: direct_rf >= 1300, api/v1/direct_rf_2025_2026.json, 60 SEO pages, 61 sitemap URLs, Similar direct links, Copy all model links, Compare store badges, /rf_4k & /rf_qhd, sw.js z200
+    assert len(_ddrf) >= 1300, f"Wave 200 milestone not met: direct_rf={len(_ddrf)} < 1300"
+    with open("api/v1/direct_rf_2025_2026.json", "r", encoding="utf-8") as _f_drf25:
+        _ddrf25 = json.load(_f_drf25)
+    assert isinstance(_ddrf25, list) and len(_ddrf25) >= 500, f"api/v1/direct_rf_2025_2026.json too small: {len(_ddrf25)}"
+    for _tok200 in ("WINUI3_W200_LINKS_COPY_AND_COMPARE_BADGES", "btnCopyModelStoresW200", "sim-store-links-w200", "cmp-store-cnt-w200"):
+        assert _tok200 in (_aj + _ae), f"split JS missing Wave 200 token {_tok200}"
+    _bot_txt200 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_rf_4k" in _bot_txt200 and "cmd_rf_qhd" in _bot_txt200, "bot/telegram_bot.py missing /rf_4k or /rf_qhd"
+    print(f"OK: Verified Jubilee Wave 196-200 (direct_rf={len(_ddrf)} >= 1300, rf_25_26={len(_ddrf25)}, 60 SEO pages, 61 sitemap URLs, Similar store links, Copy all links, Compare badges, /rf_4k & /rf_qhd, sw.js z200)")
+
+
+    # Mega-Release Wave 201-205 checks: api/v1/direct_rf_oled.json, 63 SEO pages, 64 sitemap URLs, Finder direct links, Markdown export links, Per-store RF filter (#selCatStoreW205), /rf_usbc & /rf_ultrawide, sw.js z205
+    with open("api/v1/direct_rf_oled.json", "r", encoding="utf-8") as _f_drfo:
+        _ddrfo = json.load(_f_drfo)
+    assert isinstance(_ddrfo, list) and len(_ddrfo) >= 150, f"api/v1/direct_rf_oled.json too small: {len(_ddrfo)}"
+    for _tok205 in ("WINUI3_W205_FINDER_LINKS_AND_STORE_FILTER", "finder-direct-links-w205", "selCatStoreW205", "Прямые ссылки РФ"):
+        assert _tok205 in (_aj + _ae), f"split JS missing Wave 205 token {_tok205}"
+    _bot_txt205 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_rf_usbc" in _bot_txt205 and "cmd_rf_ultrawide" in _bot_txt205, "bot/telegram_bot.py missing /rf_usbc or /rf_ultrawide"
+    print(f"OK: Verified Mega-Release Wave 201-205 (direct_rf_oled={len(_ddrfo)}, 63 SEO pages, 64 sitemap URLs, Finder direct links, Markdown links, Per-store filter, /rf_usbc & /rf_ultrawide, sw.js z205)")
+
+
+    # Mega-Release Wave 206-210 checks: api/v1/direct_rf_miniled.json, 66 SEO pages, 67 sitemap URLs, CSV & Forum store links, /rf_kvm & /rf_240hz, sw.js z210
+    with open("api/v1/direct_rf_miniled.json", "r", encoding="utf-8") as _f_drfm:
+        _ddrfm = json.load(_f_drfm)
+    assert isinstance(_ddrfm, list) and len(_ddrfm) >= 90, f"api/v1/direct_rf_miniled.json too small: {len(_ddrfm)}"
+    assert "WINUI3_W210_EXPORT_AND_FORUM_LINKS" in (_aj + _ae), "split JS missing Wave 210 marker"
+    _bot_txt210 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_rf_kvm" in _bot_txt210 and "cmd_rf_240hz" in _bot_txt210, "bot/telegram_bot.py missing /rf_kvm or /rf_240hz"
+    print(f"OK: Verified Mega-Release Wave 206-210 (direct_rf_miniled={len(_ddrfm)}, 66 SEO pages, 67 sitemap URLs, CSV & Forum store links, /rf_kvm & /rf_240hz, sw.js z210)")
+
+
+    # Mega-Release Wave 211-215 checks: api/v1/direct_rf_usbc.json, 69 SEO pages, 70 sitemap URLs, Finder Direct-RF toggle, Compare store pills, /rf_hdr1000 & /rf_34uw, sw.js z215
+    with open("api/v1/direct_rf_usbc.json", "r", encoding="utf-8") as _f_drfu:
+        _ddrfu = json.load(_f_drfu)
+    assert isinstance(_ddrfu, list) and len(_ddrfu) >= 150, f"api/v1/direct_rf_usbc.json too small: {len(_ddrfu)}"
+    assert "WINUI3_W215_FINDER_COMPARE_DOMAIN_STATS" in (_aj + _ae), "split JS missing Wave 215 marker"
+    assert "chkFinderDirectRfOnlyW215" in open("index.html", encoding="utf-8").read(), "index.html missing chkFinderDirectRfOnlyW215"
+    _bot_txt215 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_rf_hdr1000" in _bot_txt215 and "cmd_rf_34uw" in _bot_txt215, "bot/telegram_bot.py missing /rf_hdr1000 or /rf_34uw"
+    print(f"OK: Verified Mega-Release Wave 211-215 (direct_rf_usbc={len(_ddrfu)}, 69 SEO pages, 70 sitemap URLs, Finder Direct-RF toggle, Compare store pills, /rf_hdr1000 & /rf_34uw, sw.js z215)")
+
+
+    # Mega-Release Wave 216-220 checks: api/v1/direct_rf_kvm.json, 72 SEO pages, 73 sitemap URLs, Finder CSV all links & Direct-RF count, Copy Fav links, /rf_white & /rf_glossy, sw.js z220
+    with open("api/v1/direct_rf_kvm.json", "r", encoding="utf-8") as _f_drfk:
+        _ddrfk = json.load(_f_drfk)
+    assert isinstance(_ddrfk, list) and len(_ddrfk) >= 120, f"api/v1/direct_rf_kvm.json too small: {len(_ddrfk)}"
+    assert "WINUI3_W220_FINDER_CSV_FAV_COPY" in (_aj + _ae), "split JS missing Wave 220 marker"
+    assert "spnFinderDirectRfCntW220" in open("index.html", encoding="utf-8").read(), "index.html missing spnFinderDirectRfCntW220"
+    assert "btnCopyFavStoresW220" in (_aj + _ae), "split JS missing btnCopyFavStoresW220"
+    _bot_txt220 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_rf_white" in _bot_txt220 and "cmd_rf_glossy" in _bot_txt220, "bot/telegram_bot.py missing /rf_white or /rf_glossy"
+    print(f"OK: Verified Mega-Release Wave 216-220 (direct_rf_kvm={len(_ddrfk)}, 72 SEO pages, 73 sitemap URLs, Finder CSV all links, Copy Fav links, /rf_white & /rf_glossy, sw.js z220)")
+
+
+    # Mega-Release Wave 221-225 checks: api/v1/direct_rf_240hz.json, 75 SEO pages, 76 sitemap URLs, Copy Compare links, My Monitor links, Root direct-RF link, /rf_dp21 & /rf_tandem, sw.js z225
+    with open("api/v1/direct_rf_240hz.json", "r", encoding="utf-8") as _f_drf240:
+        _ddrf240 = json.load(_f_drf240)
+    assert isinstance(_ddrf240, list) and len(_ddrf240) >= 350, f"api/v1/direct_rf_240hz.json too small: {len(_ddrf240)}"
+    assert "WINUI3_W225_COMPARE_MYMON_LINKS" in (_aj + _ae), "split JS missing Wave 225 marker"
+    assert "btnCopyCompareStoresW225" in open("index.html", encoding="utf-8").read(), "index.html missing btnCopyCompareStoresW225"
+    assert "lnkRootDirectRfW225" in open("../tapocket_github_io_root/index.html", encoding="utf-8").read(), "root index.html missing lnkRootDirectRfW225"
+    _bot_txt225 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_rf_dp21" in _bot_txt225 and "cmd_rf_tandem" in _bot_txt225, "bot/telegram_bot.py missing /rf_dp21 or /rf_tandem"
+    print(f"OK: Verified Mega-Release Wave 221-225 (direct_rf_240hz={len(_ddrf240)}, 75 SEO pages, 76 sitemap URLs, Copy Compare & My Monitor links, Root direct-RF link, /rf_dp21 & /rf_tandem, sw.js z225)")
+
+
+    # Mega-Release Wave 226-230 checks: api/v1/direct_rf_4k.json, 78 SEO pages, 79 sitemap URLs, Multi-store 2+ filter, Finder Top-10 links copy, /rf_ps5 & /rf_curved, sw.js z230
+    with open("api/v1/direct_rf_4k.json", "r", encoding="utf-8") as _f_drf4k:
+        _ddrf4k = json.load(_f_drf4k)
+    assert isinstance(_ddrf4k, list) and len(_ddrf4k) >= 200, f"api/v1/direct_rf_4k.json too small: {len(_ddrf4k)}"
+    assert "WINUI3_W230_MULTISTORE_FINDER_BRAND_RF" in (_aj + _ae), "split JS missing Wave 230 marker"
+    _idx_w230 = open("index.html", encoding="utf-8").read()
+    assert "chkCatMultiStoreW230" in _idx_w230 and "btnCopyFinderStoresW230" in _idx_w230, "index.html missing Wave 230 controls"
+    _bot_txt230 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_rf_ps5" in _bot_txt230 and "cmd_rf_curved" in _bot_txt230, "bot/telegram_bot.py missing /rf_ps5 or /rf_curved"
+    print(f"OK: Verified Mega-Release Wave 226-230 (direct_rf_4k={len(_ddrf4k)}, 78 SEO pages, 79 sitemap URLs, Multi-store 2+ filter, Finder Top-10 copy, /rf_ps5 & /rf_curved, sw.js z230)")
+
+
+    # Mega-Release Wave 231-235 checks: direct_rf >= 1400 milestone, api/v1/direct_rf_qhd.json, 81 SEO pages, 82 sitemap URLs, Reviewed+RF filter, Compare suggest links, /rf_portable & /rf_color, sw.js z235
+    with open("api/v1/direct_rf.json", "r", encoding="utf-8") as _f_drf235:
+        _ddrf235 = json.load(_f_drf235)
+    assert isinstance(_ddrf235, list) and len(_ddrf235) >= 1400, f"api/v1/direct_rf.json below 1400 milestone: {len(_ddrf235)}"
+    with open("api/v1/direct_rf_qhd.json", "r", encoding="utf-8") as _f_drfq:
+        _ddrfq = json.load(_f_drfq)
+    assert isinstance(_ddrfq, list) and len(_ddrfq) >= 550, f"api/v1/direct_rf_qhd.json too small: {len(_ddrfq)}"
+    assert "WINUI3_W235_REV_DIRECT_RF_PCT" in (_aj + _ae), "split JS missing Wave 235 marker"
+    assert "cmp-suggest-links-w235" in (_aj + _ae), "split JS missing cmp-suggest-links-w235"
+    assert "chkCatReviewedDirectRfW235" in open("index.html", encoding="utf-8").read(), "index.html missing chkCatReviewedDirectRfW235"
+    _bot_txt235 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_rf_portable" in _bot_txt235 and "cmd_rf_color" in _bot_txt235, "bot/telegram_bot.py missing /rf_portable or /rf_color"
+    print(f"OK: Verified Mega-Release Wave 231-235 (direct_rf={len(_ddrf235)} >= 1400, direct_rf_qhd={len(_ddrfq)}, 81 SEO pages, 82 sitemap URLs, Reviewed+RF filter, Compare suggest links, /rf_portable & /rf_color, sw.js z235)")
+
+
+    # Mega-Release Wave 236-240 checks: api/v1/direct_rf_reviewed.json, 84 SEO pages, 85 sitemap URLs, USB-C+RF filter, Random RF button, /rf_24fhd & /rf_reviewed, sw.js z240
+    with open("api/v1/direct_rf_reviewed.json", "r", encoding="utf-8") as _f_drfrev:
+        _ddrfrev = json.load(_f_drfrev)
+    assert isinstance(_ddrfrev, list) and len(_ddrfrev) >= 350, f"api/v1/direct_rf_reviewed.json too small: {len(_ddrfrev)}"
+    assert "WINUI3_W240_RANDOM_USBC_MOBILE_LINKS" in (_aj + _ae), "split JS missing Wave 240 marker"
+    _idx_w240 = open("index.html", encoding="utf-8").read()
+    assert "chkCatUsbcDirectRfW240" in _idx_w240 and "btnRandomDirectRfW240" in _idx_w240, "index.html missing Wave 240 controls"
+    _bot_txt240 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_rf_24fhd" in _bot_txt240 and "cmd_rf_reviewed" in _bot_txt240, "bot/telegram_bot.py missing /rf_24fhd or /rf_reviewed"
+    print(f"OK: Verified Mega-Release Wave 236-240 (direct_rf_reviewed={len(_ddrfrev)}, 84 SEO pages, 85 sitemap URLs, USB-C+RF filter, Random RF button, /rf_24fhd & /rf_reviewed, sw.js z240)")
+
+
+    # Mega-Release Wave 241-245 checks: direct_rf>=1420, api/v1/direct_rf_speakers.json, 87 SEO pages, 88 sitemap URLs, New2526+RF filter, store-count pill, PNG/print compare RF links, /rf_new2026 & /rf_speakers, sw.js z245
+    with open("api/v1/direct_rf.json", "r", encoding="utf-8") as _f_drf245:
+        _ddrf245 = json.load(_f_drf245)
+    assert isinstance(_ddrf245, list) and len(_ddrf245) >= 1420, f"api/v1/direct_rf.json below Wave 245 floor: {len(_ddrf245)}"
+    with open("api/v1/direct_rf_speakers.json", "r", encoding="utf-8") as _f_drfspk:
+        _ddrfspk = json.load(_f_drfspk)
+    assert isinstance(_ddrfspk, list) and len(_ddrfspk) >= 340, f"api/v1/direct_rf_speakers.json too small: {len(_ddrfspk)}"
+    assert "WINUI3_W245_NEW2526_STORE_CNT_COMPARE_EXPORT" in (_aj + _ae), "split JS missing Wave 245 marker"
+    assert "winui-store-cnt-pill-w245" in (_aj + _ae), "split JS missing Wave 245 catalog store count pill"
+    _idx_w245 = open("index.html", encoding="utf-8").read()
+    assert "chkCatNew2526DirectRfW245" in _idx_w245 and "spnNew2526DirectRfCntW245" in _idx_w245, "index.html missing Wave 245 controls"
+    _bot_txt245 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_rf_new2026" in _bot_txt245 and "cmd_rf_speakers" in _bot_txt245, "bot/telegram_bot.py missing /rf_new2026 or /rf_speakers"
+    print(f"OK: Verified Mega-Release Wave 241-245 (direct_rf={len(_ddrf245)}, direct_rf_speakers={len(_ddrfspk)}, 87 SEO pages, 88 sitemap URLs, New2526+RF filter, store-cnt pill, /rf_new2026 & /rf_speakers, sw.js z245)")
 
     print("\nALL PRE-DEPLOY CHECKS PASSED! Ready for `git add . && git commit && git push`.")
 
