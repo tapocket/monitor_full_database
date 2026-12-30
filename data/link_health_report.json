@@ -1,15 +1,22 @@
 {
-  "checked_at": "2026-11-28T15:17:00.919118Z",
+  "checked_at": "2026-12-30T13:53:27.694095Z",
   "total_checked": 120,
-  "ok": 81,
-  "restricted": 36,
-  "dead": 2,
-  "error": 1,
+  "ok": 68,
+  "restricted": 49,
+  "dead": 3,
+  "error": 0,
   "dead_urls": [
     {
       "model": "ASUS TUF Gaming VG27UQEL5A",
       "kind": "store",
       "url": "https://www.regard.ru/product/798417/monitor-asus-27-vg27uqel5a-tuf-gaming",
+      "status": 410,
+      "state": "dead"
+    },
+    {
+      "model": "ASUS ROG Swift Pro PG248QP",
+      "kind": "store",
+      "url": "https://www.regard.ru/product/664454/monitor-asus-24-pg248qp-rog-swift-pro",
       "status": 410,
       "state": "dead"
     },

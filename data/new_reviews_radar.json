@@ -1,6 +1,175 @@
 {
-  "checked_at": "2026-11-23T20:17:41.591524Z",
-  "scanned": 0,
-  "new_unlinked": 0,
-  "items": []
+  "checked_at": "2026-12-30T13:53:01.742297Z",
+  "scanned": 30,
+  "new_unlinked": 28,
+  "items": [
+    {
+      "source": "TFTCentral",
+      "title": "Samsung Announce Their New Odyssey Gaming Monitor Line-up for CES 2027",
+      "url": "https://tftcentral.co.uk/news/samsung-announce-their-new-odyssey-gaming-monitor-line-up-for-ces-2027",
+      "date": "Tue, 29 Dec 2026 23:00:00 +0000"
+    },
+    {
+      "source": "TFTCentral",
+      "title": "Samsung Display Announce New QD-OLED Panels Reaching Up to 1,100Hz and 5K",
+      "url": "https://tftcentral.co.uk/news/samsung-display-announce-new-qd-oled-panels-reaching-up-to-1100hz-and-5k",
+      "date": "Tue, 29 Dec 2026 09:38:05 +0000"
+    },
+    {
+      "source": "TFTCentral",
+      "title": "Z-EDGE AG34P",
+      "url": "https://tftcentral.co.uk/best-settings/z-edge-ag34p-2",
+      "date": "Mon, 28 Dec 2026 16:34:41 +0000"
+    },
+    {
+      "source": "TFTCentral",
+      "title": "Philips Evnia 27M4N6500U Unveiled with 27″ 1440p 320Hz Penta Tandem QD-OLED Panel",
+      "url": "https://tftcentral.co.uk/news/philips-evnia-27m4n6500u-unveiled-with-27-1440p-320hz-penta-tandem-qd-oled-panel",
+      "date": "Mon, 28 Dec 2026 16:28:49 +0000"
+    },
+    {
+      "source": "TFTCentral",
+      "title": "ASRock Announce Two New Displays Ahead of CES 2027",
+      "url": "https://tftcentral.co.uk/news/asrock-announce-two-new-displays-ahead-of-ces-2027",
+      "date": "Mon, 28 Dec 2026 11:09:43 +0000"
+    },
+    {
+      "source": "TFTCentral",
+      "title": "The Definitive OLED Frequently Asked Questions (FAQ)",
+      "url": "https://tftcentral.co.uk/articles/the-definitive-oled-frequently-asked-questions-faq",
+      "date": "Sun, 27 Dec 2026 11:46:36 +0000"
+    },
+    {
+      "source": "TFTCentral",
+      "title": "Samsung Display Announce 5,200 Nits QD-OLED TV Panels for CES 2027",
+      "url": "https://tftcentral.co.uk/news/samsung-display-announce-5200-nits-qd-oled-tv-panels-for-ces-2027",
+      "date": "Wed, 23 Dec 2026 07:23:00 +0000"
+    },
+    {
+      "source": "TFTCentral",
+      "title": "Z-EDGE AG34P",
+      "url": "https://tftcentral.co.uk/reviews/z-edge-ag34p",
+      "date": "Tue, 22 Dec 2026 09:42:14 +0000"
+    },
+    {
+      "source": "TFTCentral",
+      "title": "Asus ROG Announce a Range of Exciting New OLED Monitors for CES 2027",
+      "url": "https://tftcentral.co.uk/articles/asus-rog-announce-a-range-of-exciting-new-oled-monitors-for-ces-2027",
+      "date": "Tue, 22 Dec 2026 02:00:00 +0000"
+    },
+    {
+      "source": "TFTCentral",
+      "title": "MSI Unveil Their New Range of Multi-Mode OLED Monitors for CES 2027",
+      "url": "https://tftcentral.co.uk/news/msi-unveil-their-new-range-of-multi-mode-oled-monitors-for-ces-2027",
+      "date": "Fri, 18 Dec 2026 07:24:35 +0000"
+    },
+    {
+      "source": "TFTCentral",
+      "title": "Samsung Odyssey G60H",
+      "url": "https://tftcentral.co.uk/best-settings/samsung-odyssey-g60h-2",
+      "date": "Thu, 17 Dec 2026 14:41:49 +0000"
+    },
+    {
+      "source": "TFTCentral",
+      "title": "The LG UltraGear evo 45GX950C Brings Tandem WOLED to the 45″ OLED Market",
+      "url": "https://tftcentral.co.uk/news/the-lg-ultragear-evo-45gx950c-brings-tandem-woled-to-the-45-oled-market",
+      "date": "Thu, 17 Dec 2026 07:20:39 +0000"
+    },
+    {
+      "source": "TFTCentral",
+      "title": "MSI MPG OLED 322URDX36",
+      "url": "https://tftcentral.co.uk/reviews/msi-mpg-oled-322urdx36",
+      "date": "Wed, 16 Dec 2026 13:26:51 +0000"
+    },
+    {
+      "source": "TFTCentral",
+      "title": "TCL Unleash the FFALCON 32U8B, a 32″ Mini-LED 4K Display with Dual-Mode",
+      "url": "https://tftcentral.co.uk/news/tcl-unleash-the-ffalcon-32u8b-a-32-mini-led-4k-display-with-dual-mode",
+      "date": "Mon, 14 Dec 2026 12:33:11 +0000"
+    },
+    {
+      "source": "Джун (YouTube/TG)",
+      "title": "Видеообзор на канале «Джун»",
+      "url": "https://youtu.be/Z8rs_atsDHI",
+      "date": ""
+    },
+    {
+      "source": "Джун (YouTube/TG)",
+      "title": "Видеообзор на канале «Джун»",
+      "url": "https://youtu.be/KHGrA-lA6JI",
+      "date": ""
+    },
+    {
+      "source": "Джун (YouTube/TG)",
+      "title": "Видеообзор на канале «Джун»",
+      "url": "https://youtu.be/EikzaSf7Vj4",
+      "date": ""
+    },
+    {
+      "source": "Джун (YouTube/TG)",
+      "title": "Видеообзор на канале «Джун»",
+      "url": "https://youtu.be/s54QsqB1j1g",
+      "date": ""
+    },
+    {
+      "source": "Джун (YouTube/TG)",
+      "title": "Видеообзор на канале «Джун»",
+      "url": "https://youtu.be/fMYCpEWNhZA",
+      "date": ""
+    },
+    {
+      "source": "Джун (YouTube/TG)",
+      "title": "Видеообзор на канале «Джун»",
+      "url": "https://youtu.be/1PwX3a6i80E",
+      "date": ""
+    },
+    {
+      "source": "Джун (YouTube/TG)",
+      "title": "Видеообзор на канале «Джун»",
+      "url": "https://youtu.be/cN5IIxghcVE",
+      "date": ""
+    },
+    {
+      "source": "Джун (YouTube/TG)",
+      "title": "Видеообзор на канале «Джун»",
+      "url": "https://youtu.be/x0Kr3ADGweo",
+      "date": ""
+    },
+    {
+      "source": "Джун (YouTube/TG)",
+      "title": "Видеообзор на канале «Джун»",
+      "url": "https://youtu.be/Zf-0IDetPbs",
+      "date": ""
+    },
+    {
+      "source": "Джун (YouTube/TG)",
+      "title": "Видеообзор на канале «Джун»",
+      "url": "https://youtu.be/Oyo46pzAmes",
+      "date": ""
+    },
+    {
+      "source": "Джун (YouTube/TG)",
+      "title": "Видеообзор на канале «Джун»",
+      "url": "https://youtu.be/pA93ty2JPXs",
+      "date": ""
+    },
+    {
+      "source": "Джун (YouTube/TG)",
+      "title": "Видеообзор на канале «Джун»",
+      "url": "https://youtu.be/we5mYFV-OIM",
+      "date": ""
+    },
+    {
+      "source": "Джун (YouTube/TG)",
+      "title": "Видеообзор на канале «Джун»",
+      "url": "https://www.youtube.com/watch?v=cPNs2AuFxBY",
+      "date": ""
+    },
+    {
+      "source": "Джун (YouTube/TG)",
+      "title": "Видеообзор на канале «Джун»",
+      "url": "https://youtu.be/_46d5_Qqioo",
+      "date": ""
+    }
+  ]
 }
