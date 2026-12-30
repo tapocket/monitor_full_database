@@ -2961,6 +2961,7 @@ return cur < Math.max(...vals);
 }
 function injectPriceDropFilterPill() {
 if (document.getElementById("chkCatPriceHistory")) return;
+if (typeof DB === "undefined" || !DB.price_history || Object.keys(DB.price_history).length === 0) return;
 const onlyRuChk = document.getElementById("chkCatOnlyRu");
 const host = onlyRuChk && onlyRuChk.closest("label") && onlyRuChk.closest("label").parentNode;
 if (!host) return;
@@ -3202,7 +3203,7 @@ function buildSelectionCsv(rows) {
 const headers = [
 "ID", "Бренд", "Модель", "Тир", "Диагональ", "Разрешение", "Частота (Гц)",
 "Матрица", "Покрытие", "Зоны FALD", "Контраст", "HDR (нит)",
-"Цена на руки (₽)", "Розница РФ (₽)", "Порты", "Обзор", "Прямые ссылки РФ"
+"Цена на руки (₽)", "Розница РФ (₽)", "Цена РФ пров. (₽)", "Дата пров. цены", "Магазин цены", "Пред. цена РФ (₽)", "Порты", "Обзор", "Прямые ссылки РФ"
 ];
 const esc = (v) => {
 const s = String(v == null ? "" : v).replace(/\r?\n/g, " ").replace(/"/g, '""');
@@ -4443,7 +4444,7 @@ if (isMini) return xMini;
 return !xOled;
 }).slice(0, 4);
 if (!pool.length) return "";
-const btns = pool.map(x => `<div class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-[11px]"><button type="button" data-open-sim-id="${x.id}" class="text-left flex-1 hover:text-blue-600 dark:hover:text-sky-400 transition"><div class="font-semibold text-slate-900 dark:text-slate-100">${x.model}</div><div class="text-[10px] text-slate-500 dark:text-slate-400">${x.year} • ${x.hz} • ${x.ptype}</div></button>${(Array.isArray(x.stores) && x.stores.length) ? `<div class="sim-store-links-w200 flex flex-wrap gap-1 mt-1">${x.stores.slice(0, 3).map(s => `<a href="${String(s.url || "").replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-[9px] font-semibold text-blue-700 dark:text-sky-300 hover:underline">${String(s.name || "Магазин").replace(/</g, "&lt;")} ↗</a>`).join("")}</div>` : ""}<button type="button" data-cmp-sim-id="${x.id}" class="shrink-0 px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-600 hover:border-blue-500 text-[10px] font-semibold text-slate-700 dark:text-slate-200 transition" title="Добавить в сравнение">+ Сравнить</button></div>`).join("");
+const btns = pool.map(x => `<div class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-[11px]"><button type="button" data-open-sim-id="${x.id}" class="text-left flex-1 hover:text-blue-600 dark:hover:text-sky-400 transition"><div class="font-semibold text-slate-900 dark:text-slate-100">${x.model}${Array.isArray(x.stores) && x.stores.length ? `<span class="winui-sim-store-cnt-w255 inline-block ml-1 px-1 py-0.5 rounded border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-[9px] font-semibold">${x.stores.length} маг.</span>` : ""}${(Number(x.price_verified_rub || 0) > 0 && Array.isArray(x.stores) && x.stores.length) ? `<span class="winui-sim-vp-w277 inline-block ml-1 px-1 py-0.5 rounded border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-[9px] font-semibold">${Number(x.price_verified_rub).toLocaleString("ru-RU")} ₽${(Number(x.price_prev_rub || 0) > 0 && Number(x.price_prev_rub) !== Number(x.price_verified_rub)) ? (Number(x.price_verified_rub) < Number(x.price_prev_rub) ? " ↓" : " ↑") : ""}</span>` : ""}</div><div class="text-[10px] text-slate-500 dark:text-slate-400">${x.year} • ${x.hz} • ${x.ptype}</div></button>${(Array.isArray(x.stores) && x.stores.length) ? `<div class="sim-store-links-w200 flex flex-wrap gap-1 mt-1">${x.stores.slice(0, 3).map(s => `<a href="${String(s.url || "").replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-[9px] font-semibold text-blue-700 dark:text-sky-300 hover:underline">${String(s.name || "Магазин").replace(/</g, "&lt;")} ↗</a>`).join("")}</div>` : ""}<button type="button" data-cmp-sim-id="${x.id}" class="shrink-0 px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-600 hover:border-blue-500 text-[10px] font-semibold text-slate-700 dark:text-slate-200 transition" title="Добавить в сравнение">+ Сравнить</button></div>`).join("");
 return `<div id="divSimilar2025PlusCard" class="mb-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60 text-xs"><div class="font-bold text-slate-900 dark:text-slate-100 mb-1.5">Похожие модели 2025–2026 (тот же размер и класс матрицы)</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${btns}</div></div>`;
 } catch (e) { return ""; }
 }
@@ -4466,6 +4467,7 @@ const rows = [
 ["Покрытие", ...items.map(m => `${m.coat || "—"}`)],
 ["HDR / Контраст", ...items.map(m => `${m.hdr || "—"} нит / ${m.cr >= 100000 ? "∞:1" : (m.cr || "—") + ":1"}`)],
 ["Порты", ...items.map(m => `${m.ports || "—"}`)],
+["Цена РФ (дата)", ...items.map(m => { const pr = Number(m.price_verified_rub || 0); if (!pr) return "По ссылке"; const pv = Number(m.price_prev_rub || 0); const dl = (pv > 0 && pv !== pr) ? (pr < pv ? " ↓" : " ↑") : ""; const dt = String(m.price_checked_at || ""); return `${pr.toLocaleString("ru-RU")} ₽${dl}${dt ? " (" + dt + ")" : ""}`; })],
 ["Прямые ссылки РФ", ...items.map(m => (Array.isArray(m.stores) && m.stores.length) ? m.stores.map(s => `[${s.name || "Магазин"}](${s.url})`).join(", ") : "—")],
 ];
 return rows.map(r => "| " + r.join(" | ") + " |").join("\n");
@@ -4483,6 +4485,7 @@ const body = [
 ["Покрытие", ...items.map(m => m.coat || "")],
 ["HDR", ...items.map(m => m.hdr || "")],
 ["Порты", ...items.map(m => m.ports || "")],
+["Цена РФ (дата)", ...items.map(m => { const pr = Number(m.price_verified_rub || 0); if (!pr) return "По ссылке"; const pv = Number(m.price_prev_rub || 0); const dl = (pv > 0 && pv !== pr) ? (pr < pv ? " ↓" : " ↑") : ""; const dt = String(m.price_checked_at || ""); return `${pr} ₽${dl}${dt ? " (" + dt + ")" : ""}`; })],
 ["Прямые ссылки РФ", ...items.map(m => (Array.isArray(m.stores) && m.stores.length) ? m.stores.map(s => `${s.name || "Магазин"}: ${s.url}`).join(" | ") : "")],
 ];
 const csv = "\uFEFF" + [hdr, ...body].map(r => r.map(esc).join(",")).join("\n");
@@ -4741,7 +4744,7 @@ return `<div id="divVsMyMonitorCardW160" class="mb-2.5 p-3 rounded-xl border bor
 <span>Пик HDR: <strong>${fmt(dHdr, "нит")}</strong></span>
 <span>Матрица: <strong>${mine.ptype} → ${r.ptype}</strong></span>
 </div>
-${(Array.isArray(mine.stores) && mine.stores.length) ? `<div class="mt-1.5 flex flex-wrap items-center gap-1 text-[10px]"><span class="text-slate-500 dark:text-slate-400">Мой монитор в РФ:</span>${mine.stores.slice(0, 3).map(s => `<a href="${String(s.url || "").replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer" class="winui-store-btn px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-semibold text-blue-700 dark:text-blue-300 hover:underline">${String(s.name || "Магазин").replace(/</g, "&lt;")}</a>`).join("")}</div>` : ""}
+${(Array.isArray(mine.stores) && mine.stores.length) ? `<div class="mt-1.5 flex flex-wrap items-center gap-1 text-[10px]"><span class="text-slate-500 dark:text-slate-400">Мой монитор в РФ:</span>${(Number(mine.price_verified_rub || 0) > 0) ? `<span class="winui-mine-vp-w277 px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 font-semibold text-slate-800 dark:text-slate-100">${Number(mine.price_verified_rub).toLocaleString("ru-RU")} ₽${mine.price_checked_at ? " (" + String(mine.price_checked_at).split("-").reverse().join(".") + ")" : ""}</span>` : ""}${mine.stores.slice(0, 3).map(s => `<a href="${String(s.url || "").replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer" class="winui-store-btn px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-semibold text-blue-700 dark:text-blue-300 hover:underline">${String(s.name || "Магазин").replace(/</g, "&lt;")}</a>`).join("")}</div>` : ""}
 </div>`;
 } catch (e) { return ""; }
 }
@@ -4868,7 +4871,7 @@ strip.className = "mt-2 pt-2 border-t border-slate-200 dark:border-slate-700 tex
 const dnsCnt = DB.catalog.filter(m => (m.stores || []).some(s => /dns-shop\.ru/i.test(String(s.url || "")))).length;
 const citiCnt = DB.catalog.filter(m => (m.stores || []).some(s => /citilink\.ru/i.test(String(s.url || "")))).length;
 const otherRfCnt = DB.catalog.filter(m => (m.stores || []).some(s => s && s.url && !/dns-shop\.ru|citilink\.ru/i.test(String(s.url)))).length;
-strip.innerHTML = `<span>Статистика базы: <strong>${total.toLocaleString("ru-RU")}</strong> моделей</span><span>• OLED: <strong>${oled}</strong></span><span>• Mini-LED: <strong>${mini}</strong></span><span>• Прямые карточки РФ: <strong>${direct.toLocaleString("ru-RU")}</strong> (${total ? (direct * 100 / total).toFixed(1) : "0"}% • DNS: ${dnsCnt}, Ситилинк: ${citiCnt}${otherRfCnt ? ", др.: " + otherRfCnt : ""})</span><span>• Релиз: <strong>Wave 245</strong></span>`;
+strip.innerHTML = `<span>Статистика базы: <strong>${total.toLocaleString("ru-RU")}</strong> моделей</span><span>• OLED: <strong>${oled}</strong></span><span>• Mini-LED: <strong>${mini}</strong></span><span>• Прямые карточки РФ: <strong>${direct.toLocaleString("ru-RU")}</strong> (${total ? (direct * 100 / total).toFixed(1) : "0"}% • DNS: ${dnsCnt}, Ситилинк: ${citiCnt}${otherRfCnt ? ", др.: " + otherRfCnt : ""})</span><span>• Релиз: <strong>Wave 292</strong></span>`;
 ftr.appendChild(strip);
 }
 } catch (e) {}
@@ -5464,4 +5467,282 @@ document.head.appendChild(st);
 } catch (e) {}
 }
 setTimeout(initW245Enhancements, 420);
+/* WINUI3_W250_STORES_SORT_OLED_RF_JUBILEE */
+function initW250Enhancements() {
+try {
+if (typeof DB !== "undefined" && Array.isArray(DB.catalog)) {
+const oledRfCnt = DB.catalog.filter(m => /oled/i.test(String(m.ptype || "") + " " + String(m.panel || "")) && Array.isArray(m.stores) && m.stores.length > 0).length;
+const spn = document.getElementById("spnOledDirectRfCntW250");
+if (spn) spn.textContent = oledRfCnt;
+}
+const chk = document.getElementById("chkCatOledDirectRfW250");
+if (chk && !chk.dataset.w250Bound) {
+chk.dataset.w250Bound = "1";
+chk.addEventListener("change", () => { if (typeof renderCatalog === "function") renderCatalog(); });
+}
+const rst = document.getElementById("btnResetFilters");
+if (rst && !rst.dataset.w250Reset) {
+rst.dataset.w250Reset = "1";
+rst.addEventListener("click", () => {
+const c = document.getElementById("chkCatOledDirectRfW250");
+if (c) c.checked = false;
+});
+}
+} catch (e) {}
+}
+setTimeout(initW250Enhancements, 440);
+/* WINUI3_W255_MINILED_RF_TOP10_COPY_SIM_CNT */
+function initW255Enhancements() {
+try {
+if (typeof DB !== "undefined" && Array.isArray(DB.catalog)) {
+const mlRfCnt = DB.catalog.filter(m => (/mini-led/i.test(String(m.ptype || "")) || (Number(m.zones || 0) >= 300 && !/oled/i.test(String(m.ptype || "")))) && Array.isArray(m.stores) && m.stores.length > 0).length;
+const spn = document.getElementById("spnMiniLedDirectRfCntW255");
+if (spn) spn.textContent = mlRfCnt;
+}
+const chk = document.getElementById("chkCatMiniLedDirectRfW255");
+if (chk && !chk.dataset.w255Bound) {
+chk.dataset.w255Bound = "1";
+chk.addEventListener("change", () => { if (typeof renderCatalog === "function") renderCatalog(); });
+}
+const rst = document.getElementById("btnResetFilters");
+if (rst && !rst.dataset.w255Reset) {
+rst.dataset.w255Reset = "1";
+rst.addEventListener("click", () => {
+const c = document.getElementById("chkCatMiniLedDirectRfW255");
+if (c) c.checked = false;
+});
+}
+} catch (e) {}
+}
+document.addEventListener("click", ev => {
+const btn = ev.target && ev.target.closest ? ev.target.closest("#btnCopyCatalogTop10StoresW255") : null;
+if (!btn) return;
+const src = Array.isArray(window._lastFilteredCatalog) ? window._lastFilteredCatalog : (typeof DB !== "undefined" && Array.isArray(DB.catalog) ? DB.catalog : []);
+const top10 = src.filter(m => Array.isArray(m.stores) && m.stores.length > 0).slice(0, 10);
+if (!top10.length) return;
+const lines = ["Топ-10 моделей каталога с прямыми карточками РФ:"];
+top10.forEach((m, idx) => {
+const links = m.stores.map(s => `${s.name}: ${s.url}`).join(" | ");
+lines.push(`${idx + 1}. ${m.model} (${m.diag}" ${m.res}, ${m.hz}) — ${links}`);
+});
+const out = lines.join("\n");
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(out).then(() => {
+const orig = btn.textContent;
+btn.textContent = "Скопировано (" + top10.length + ")";
+setTimeout(() => { btn.textContent = orig; }, 1600);
+}).catch(() => {});
+}
+});
+setTimeout(initW255Enhancements, 460);
+/* WINUI3_W256_MENU_CLEANUP_REVIEW_UNIFY */
+function initW256MenuCleanup() {
+try {
+if (!document.getElementById("styCleanMenuW256")) {
+const st = document.createElement("style");
+st.id = "styCleanMenuW256";
+st.textContent = [
+"#selCatStoreW205 { display: none !important; }",
+"#selCatalogSort option[value='hand_asc'], #selCatalogSort option[value='hand_desc'] { display: none !important; }"
+].join("\n");
+document.head.appendChild(st);
+}
+["chkCatOnlyFav", "chkCatPricedOnly", "chkCatOnlyPriced", "chkCatOnlyRu", "chkCatDirectRfFirst", "chkCat2025Plus", "chkCatPriceHistory"].forEach(id => {
+const el = document.getElementById(id);
+if (!el) return;
+const lbl = el.closest("label");
+if (lbl) lbl.style.display = "none";
+});
+const selSort = document.getElementById("selCatalogSort");
+if (selSort) {
+["hand_asc", "hand_desc"].forEach(v => {
+const opt = selSort.querySelector(`option[value="${v}"]`);
+if (opt) { opt.hidden = true; opt.disabled = true; }
+});
+}
+} catch (e) {}
+}
+setTimeout(initW256MenuCleanup, 120);
+setTimeout(initW256MenuCleanup, 600);
+/* WINUI3_W257_CALM_ADV_FILTERS */
+function initW257AdvFiltersCleanup() {
+try {
+if (!document.getElementById("styCalmAdvFiltersW257")) {
+const st = document.createElement("style");
+st.id = "styCalmAdvFiltersW257";
+st.textContent = [
+"#dtlEngFiltersUnified label { color: #334155 !important; font-weight: 600 !important; }",
+".dark #dtlEngFiltersUnified label { color: #cbd5e1 !important; }",
+"#dtlEngFiltersUnified > div { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important; gap: 8px 14px !important; align-items: center !important; }",
+"#dtlEngFiltersUnified > div > div { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; background: transparent !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; }",
+"#dtlEngFiltersUnified select { flex: 1 1 auto !important; min-width: 0 !important; max-width: 100% !important; }"
+].join("\n");
+document.head.appendChild(st);
+}
+const hideIds = [
+"fltCatDeskDepth", "fltCatPsuType", "fltCatHeightErgo",
+"fltCatDimmingNight", "fltCatArmWeightTier", "fltCatOsdControlType",
+"fltCatColorBitDepth", "fltCatEmitterType", "fltCatStandBaseShape",
+"fltCatBundledCable", "fltCatSimRigTier", "fltCatSmartAutonomous",
+"fltCatPortOrientation"
+];
+hideIds.forEach(id => {
+const el = document.getElementById(id);
+if (!el) return;
+const wrap = el.closest("div");
+if (wrap && wrap.parentElement && wrap.parentElement.closest("#dtlEngFiltersUnified")) {
+wrap.style.setProperty("display", "none", "important");
+}
+});
+const det = document.getElementById("dtlEngFiltersUnified");
+if (det) {
+det.querySelectorAll("div").forEach(div => {
+const lbl = div.querySelector("label");
+if (!lbl) return;
+const t = (lbl.textContent || "").trim();
+if (t.startsWith("Тип ссылки") || t.startsWith("Гарантия и СЦ")) {
+div.style.setProperty("display", "none", "important");
+}
+});
+}
+} catch (e) {}
+}
+setTimeout(initW257AdvFiltersCleanup, 140);
+setTimeout(initW257AdvFiltersCleanup, 650);
+/* WINUI3_W262_VERIFIED_PRICE_DATE_COMPACT_BAR */
+function initW262CompactFilterBar() {
+try {
+if (!document.getElementById("styCompactFilterBarW262")) {
+const st = document.createElement("style");
+st.id = "styCompactFilterBarW262";
+st.textContent = [
+"#secCatalog label.inline-flex { padding: 3px 8px !important; font-size: 11px !important; border-radius: 6px !important; }",
+"#btnRandomDirectRfW240, #btnCopyCatalogTop10StoresW255 { padding: 3px 9px !important; font-size: 11px !important; border-radius: 6px !important; }"
+].join("\n");
+document.head.appendChild(st);
+}
+} catch (e) {}
+}
+setTimeout(initW262CompactFilterBar, 160);
+/* WINUI3_W267_PRICE_DELTA_MODAL_FILTER */
+function initW267VerifiedPriceFilter() {
+try {
+if (typeof DB !== "undefined" && Array.isArray(DB.catalog)) {
+const vpCnt = DB.catalog.filter(m => Number(m.price_verified_rub || 0) > 0 && Array.isArray(m.stores) && m.stores.length > 0).length;
+const spn = document.getElementById("spnVerifiedPriceCntW267");
+if (spn) spn.textContent = vpCnt;
+}
+const chk = document.getElementById("chkCatVerifiedPriceW267");
+if (chk && !chk.dataset.w267Bound) {
+chk.dataset.w267Bound = "1";
+chk.addEventListener("change", () => { if (typeof renderCatalog === "function") renderCatalog(); });
+}
+const rst = document.getElementById("btnResetFilters");
+if (rst && !rst.dataset.w267Bound) {
+rst.dataset.w267Bound = "1";
+rst.addEventListener("click", () => {
+const c = document.getElementById("chkCatVerifiedPriceW267");
+if (c) c.checked = false;
+});
+}
+} catch (e) {}
+}
+setTimeout(initW267VerifiedPriceFilter, 180);
+setTimeout(initW267VerifiedPriceFilter, 600);
+/* WINUI3_W272_PRICE_DROPS_COMPARE_FINDER */
+function fmtVerifiedPricePillW272(m) {
+const pr = Number(m && m.price_verified_rub || 0);
+if (!pr || !Array.isArray(m.stores) || !m.stores.length) return "";
+const pv = Number(m.price_prev_rub || 0);
+const dtRaw = String(m.price_checked_at || "");
+const dtFmt = /^\d{4}-\d{2}-\d{2}$/.test(dtRaw) ? dtRaw.split("-").reverse().join(".") : dtRaw;
+const stName = String(m.price_store || m.stores[0].name || "РФ");
+const delta = (pv > 0 && pv !== pr)
+? (pr < pv
+? `<span class="text-emerald-600 dark:text-emerald-400 font-semibold ml-0.5" title="Снижение (было ${pv.toLocaleString("ru-RU")} ₽)">↓</span>`
+: `<span class="text-slate-500 dark:text-slate-400 font-semibold ml-0.5" title="Повышение (было ${pv.toLocaleString("ru-RU")} ₽)">↑</span>`)
+: "";
+return `<span class="winui-vp-pill-w272 inline-flex items-center gap-0.5 text-[10px] font-semibold text-slate-800 dark:text-slate-100 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded px-1.5 py-0.5 mt-1">${pr.toLocaleString("ru-RU")} ₽${delta}<span class="font-normal text-slate-500 dark:text-slate-400">(${stName}${dtFmt ? " • " + dtFmt : ""})</span></span>`;
+}
+function annotateFinderAndComparePricesW272() {
+try {
+if (typeof DB === "undefined" || !Array.isArray(DB.catalog)) return;
+document.querySelectorAll(".fnd-open-btn[data-fnd-id]").forEach(btn => {
+if (btn.nextElementSibling && btn.nextElementSibling.classList && btn.nextElementSibling.classList.contains("winui-vp-pill-w272")) return;
+const m = DB.catalog.find(x => x.id === Number(btn.dataset.fndId));
+const pillHtml = fmtVerifiedPricePillW272(m);
+if (pillHtml) btn.insertAdjacentHTML("afterend", pillHtml);
+});
+const cmpBox = document.getElementById("divCompareContent");
+if (cmpBox && typeof getCompareModelsW145 === "function") {
+const items = getCompareModelsW145();
+const ths = cmpBox.querySelectorAll("table thead th");
+if (ths.length >= items.length + 1) {
+items.forEach((m, i) => {
+const th = ths[i + 1];
+if (!th || th.querySelector(".winui-vp-pill-w272")) return;
+const pillHtml = fmtVerifiedPricePillW272(m);
+if (pillHtml) th.insertAdjacentHTML("beforeend", "<div>" + pillHtml + "</div>");
+});
+}
+}
+} catch (e) {}
+}
+function initW272PriceDropFilter() {
+try {
+if (typeof DB !== "undefined" && Array.isArray(DB.catalog)) {
+const dropCnt = DB.catalog.filter(m => Number(m.price_verified_rub || 0) > 0 && Number(m.price_prev_rub || 0) > 0 && Number(m.price_verified_rub || 0) < Number(m.price_prev_rub || 0)).length;
+const spn = document.getElementById("spnPriceDropCntW272");
+if (spn) spn.textContent = dropCnt;
+}
+const chk = document.getElementById("chkCatPriceDropW272");
+if (chk && !chk.dataset.w272Bound) {
+chk.dataset.w272Bound = "1";
+chk.addEventListener("change", () => { if (typeof renderCatalog === "function") renderCatalog(); });
+}
+const rst = document.getElementById("btnResetFilters");
+if (rst && !rst.dataset.w272Bound) {
+rst.dataset.w272Bound = "1";
+rst.addEventListener("click", () => {
+const c = document.getElementById("chkCatPriceDropW272");
+if (c) c.checked = false;
+});
+}
+if (!window.__w272OrigRenderFinder && typeof renderFinder === "function") {
+window.__w272OrigRenderFinder = renderFinder;
+renderFinder = function() {
+window.__w272OrigRenderFinder.apply(this, arguments);
+annotateFinderAndComparePricesW272();
+};
+}
+if (!window.__w272OrigRenderCompare && typeof renderCompare === "function") {
+window.__w272OrigRenderCompare = renderCompare;
+renderCompare = function() {
+window.__w272OrigRenderCompare.apply(this, arguments);
+annotateFinderAndComparePricesW272();
+};
+}
+annotateFinderAndComparePricesW272();
+} catch (e) {}
+}
+setTimeout(initW272PriceDropFilter, 220);
+setTimeout(initW272PriceDropFilter, 700);
+/* WINUI3_W277_SIM_MYMON_PRICES */
+/* WINUI3_W282_FRESHNESS_BADGE_CSV_EXPORT */
+function initW282FreshnessBadge() {
+try {
+const el = document.getElementById("spnVerifiedFreshnessW282");
+if (!el || typeof DB === "undefined" || !Array.isArray(DB.catalog)) return;
+const priced = DB.catalog.filter(m => Number(m.price_verified_rub || 0) > 0 && Array.isArray(m.stores) && m.stores.length > 0);
+if (!priced.length) { el.classList.add("hidden"); return; }
+const dates = priced.map(m => String(m.price_checked_at || "")).filter(Boolean).sort();
+const latest = dates.length ? dates[dates.length - 1] : "";
+const fmtDt = /^\d{4}-\d{2}-\d{2}$/.test(latest) ? latest.split("-").reverse().join(".") : latest;
+el.textContent = `Цены РФ: ${priced.length} мод.${fmtDt ? " (обн. " + fmtDt + ")" : ""}`;
+el.title = "Количество моделей с последней зафиксированной ценой РФ и датой проверки";
+el.classList.remove("hidden");
+} catch (e) {}
+}
+setTimeout(initW282FreshnessBadge, 240);
+setTimeout(initW282FreshnessBadge, 750);
 })();

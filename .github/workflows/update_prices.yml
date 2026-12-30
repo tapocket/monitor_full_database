@@ -1,0 +1,47 @@
+name: Update Verified RF Prices
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Max product pages to check per run"
+        required: false
+        default: "120"
+  schedule:
+    # Weekly on Monday at 05:00 UTC (08:00 MSK)
+    - cron: "0 5 * * 1"
+
+permissions:
+  contents: write
+
+jobs:
+  update-prices:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install build dependencies
+        run: pip install openpyxl pillow
+
+      - name: Fetch verified RF prices and rebuild portal
+        run: |
+          LIMIT="${{ github.event.inputs.limit || '120' }}"
+          python3 scripts/update_verified_prices.py --fetch-live --limit "$LIMIT" --delay 1.5 --rebuild
+
+      - name: Commit and push updated prices
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet data/verified_prices.json database_master.json; then
+            git add data/verified_prices.json database_master.json index.html monitor_full_database.html data/db_payload.js api/v1/ seo/ sitemap.xml monitor_full_database.csv monitor_full_database.xlsx
+            git commit -m "chore(prices): auto-update verified RF prices ($(date +%Y-%m-%d))"
+            git push
+          else
+            echo "No price changes detected."
+          fi

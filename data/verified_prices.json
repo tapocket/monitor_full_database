@@ -1,0 +1,196 @@
+{
+  "updated_at": "2026-12-24",
+  "note": "Реестр последних зафиксированных цен РФ в рублях с датой проверки. Обновляется скриптом scripts/update_verified_prices.py (--fetch-live) или GitHub Actions (.github/workflows/update_prices.yml). Нулевые/отсутствующие записи отображаются как 'Цена в магазине по ссылке'.",
+  "prices": [
+    {
+      "model": "AOC 25G4S",
+      "price_rub": 17620,
+      "store": "Ситилинк",
+      "checked_at": "2026-11-29",
+      "url": "",
+      "prev_price_rub": 0,
+      "min_price_rub": 17620,
+      "max_price_rub": 17620
+    },
+    {
+      "model": "AOC Q27E4CV",
+      "price_rub": 23220,
+      "store": "Ситилинк",
+      "checked_at": "2026-11-29",
+      "url": "https://www.citilink.ru/product/monitor-aoc-27-u27e4cv-ips-4k-cher-hdmi-dp-usb-m-m-has-piv-60hz-400cd-2155491/",
+      "prev_price_rub": 0,
+      "min_price_rub": 23220,
+      "max_price_rub": 23220
+    },
+    {
+      "model": "AOC Q27G40ZDF",
+      "price_rub": 46720,
+      "prev_price_rub": 0,
+      "min_price_rub": 46720,
+      "max_price_rub": 46720,
+      "store": "Ситилинк",
+      "checked_at": "2026-12-23",
+      "url": "https://www.regard.ru/product/794426/monitor-aoc-27-q27g40zdf"
+    },
+    {
+      "model": "AOC Q27G41XMN",
+      "price_rub": 33821,
+      "store": "РФ розница",
+      "checked_at": "2026-11-29",
+      "url": "",
+      "prev_price_rub": 0,
+      "min_price_rub": 33821,
+      "max_price_rub": 33821
+    },
+    {
+      "model": "AOC Q27G4XF",
+      "price_rub": 19460,
+      "prev_price_rub": 0,
+      "min_price_rub": 19460,
+      "max_price_rub": 19460,
+      "store": "Ситилинк",
+      "checked_at": "2026-12-23",
+      "url": "https://www.citilink.ru/product/monitor-aoc-27-q27g4xf-fast-ips-2k-cher-0-5ms-hdmi-dp-has-piv-180hz-30-2135466/"
+    },
+    {
+      "model": "ASUS ROG Swift OLED PG34WCDN",
+      "price_rub": 153420,
+      "prev_price_rub": 0,
+      "min_price_rub": 153420,
+      "max_price_rub": 153420,
+      "store": "Ситилинк",
+      "checked_at": "2026-12-23",
+      "url": "https://www.citilink.ru/product/monitor-asus-34-pg34wcdn-qd-oled-2k-cher-hdmi-dp-usb-has-piv-360hz-130-2173199/"
+    },
+    {
+      "model": "ASUS TUF Gaming VG279Q5A",
+      "price_rub": 14290,
+      "prev_price_rub": 0,
+      "min_price_rub": 14290,
+      "max_price_rub": 14290,
+      "store": "Ситилинк",
+      "checked_at": "2026-12-23",
+      "url": "https://www.citilink.ru/product/monitor-asus-27-vg279q5a-ips-fhd-cher-1ms-hdmi-dp-m-m-200hz-300cd-2143173/"
+    },
+    {
+      "model": "ASUS TUF Gaming VG27AQ5A",
+      "price_rub": 22420,
+      "prev_price_rub": 0,
+      "min_price_rub": 22420,
+      "max_price_rub": 22420,
+      "store": "Ситилинк",
+      "checked_at": "2026-12-23",
+      "url": "https://www.dns-shop.ru/product/7ba73f6b7738d9cb/27-monitor-asus-tuf-gaming-vg27aq5a-cernyj/"
+    },
+    {
+      "model": "Dahua DHI-LM32-E330CA",
+      "price_rub": 21350,
+      "store": "Ситилинк",
+      "checked_at": "2026-11-29",
+      "url": "https://www.citilink.ru/product/monitor-dahua-31-5-dhi-lm32-e330ca-va-2k-cher-1ms-hdmi-dp-has-180hz-30-2149330/",
+      "prev_price_rub": 0,
+      "min_price_rub": 21350,
+      "max_price_rub": 21350
+    },
+    {
+      "model": "LG UltraGear 32G600A-B",
+      "price_rub": 23300,
+      "prev_price_rub": 0,
+      "min_price_rub": 23300,
+      "max_price_rub": 23300,
+      "store": "Ситилинк",
+      "checked_at": "2026-12-24",
+      "url": "https://www.citilink.ru/product/monitor-lg-32-32g600a-b-va-2k-cher-1ms-hdmi-has-piv-300cd-ex-2169913/"
+    },
+    {
+      "model": "MSI MAG 274QF X24",
+      "price_rub": 38065,
+      "store": "Ситилинк",
+      "checked_at": "2026-11-29",
+      "url": "https://www.citilink.ru/product/monitor-msi-27-274qf-x24-ips-quad-2k-1440p-cher-hdmi-dp-usb-has-piv-24-2109598/",
+      "prev_price_rub": 0,
+      "min_price_rub": 38065,
+      "max_price_rub": 38065
+    },
+    {
+      "model": "MSI MPG 341CQR QD-OLED X36",
+      "price_rub": 102360,
+      "prev_price_rub": 0,
+      "min_price_rub": 102360,
+      "max_price_rub": 102360,
+      "store": "Ситилинк",
+      "checked_at": "2026-12-23",
+      "url": "https://www.citilink.ru/product/monitor-msi-34-341cqr-qd-oled-x36-qd-oled-uw-cher-hdmi-dp-usb-has-360h-2185524/"
+    },
+    {
+      "model": "Philips Evnia 27M2N8800",
+      "price_rub": 89990,
+      "prev_price_rub": 0,
+      "min_price_rub": 89990,
+      "max_price_rub": 89990,
+      "store": "Ситилинк",
+      "checked_at": "2026-12-23",
+      "url": "https://www.citilink.ru/product/monitor-philips-27-27m2n8800-qd-oled-2k-bel-0-03ms-hdmi-dp-usb-has-240-2117195/"
+    },
+    {
+      "model": "Samsung Odyssey 3D LS27FG900XIXCI",
+      "price_rub": 79990,
+      "prev_price_rub": 0,
+      "min_price_rub": 79990,
+      "max_price_rub": 79990,
+      "store": "Ситилинк",
+      "checked_at": "2026-12-23",
+      "url": "https://www.citilink.ru/product/monitor-samsung-27-ls27fg900xixci-ips-4k-cher-1ms-hdmi-dp-m-m-has-piv-2106383/"
+    },
+    {
+      "model": "Samsung Odyssey OLED G5 S27FG502SI",
+      "price_rub": 46570,
+      "prev_price_rub": 0,
+      "min_price_rub": 46570,
+      "max_price_rub": 46570,
+      "store": "Регард",
+      "checked_at": "2026-12-23",
+      "url": "https://www.citilink.ru/product/monitor-samsung-27-s27fg502sixci-oled-quad-hd-2k-1440p-cher-1ms-hdmi-d-2159986/"
+    },
+    {
+      "model": "TCL 32G64",
+      "price_rub": 31990,
+      "prev_price_rub": 0,
+      "min_price_rub": 31990,
+      "max_price_rub": 31990,
+      "store": "Ситилинк",
+      "checked_at": "2026-12-23",
+      "url": "https://www.citilink.ru/product/monitor-tcl-31-5-32g64-va-qhd-cher-1ms-hdmi-dp-m-m-has-piv-180hz-600cd-2089921/"
+    },
+    {
+      "model": "Xiaomi G Pro 27i",
+      "price_rub": 30010,
+      "store": "Ситилинк",
+      "checked_at": "2026-11-29",
+      "url": "",
+      "prev_price_rub": 0,
+      "min_price_rub": 30010,
+      "max_price_rub": 30010
+    },
+    {
+      "model": "Xiaomi G Pro 27Qi 2026",
+      "price_rub": 31700,
+      "prev_price_rub": 0,
+      "min_price_rub": 31700,
+      "max_price_rub": 31700,
+      "store": "Ситилинк",
+      "checked_at": "2026-12-23",
+      "url": "https://www.citilink.ru/product/monitor-xiaomi-27-g-pro-27i-2026-ips-2k-cher-hdmi-dp-has-piv-180hz-200-2185870/"
+    },
+    {
+      "model": "Xiaomi Redmi G Pro 27i",
+      "price_rub": 30010,
+      "store": "Ситилинк",
+      "checked_at": "2026-11-29",
+      "url": "",
+      "prev_price_rub": 0,
+      "min_price_rub": 30010,
+      "max_price_rub": 30010
+    }
+  ]
+}

@@ -1266,6 +1266,10 @@ def build_static_api(master: dict, outdir: str) -> None:
             "direct_rf_qhd": "api/v1/direct_rf_qhd.json",
             "direct_rf_reviewed": "api/v1/direct_rf_reviewed.json",
             "direct_rf_speakers": "api/v1/direct_rf_speakers.json",
+            "direct_rf_ultrawide": "api/v1/direct_rf_ultrawide.json",
+            "direct_rf_pivot": "api/v1/direct_rf_pivot.json",
+            "verified_prices": "api/v1/verified_prices.json",
+            "price_drops": "api/v1/price_drops.json",
         },
     }
 
@@ -1334,6 +1338,45 @@ def build_static_api(master: dict, outdir: str) -> None:
     dump_j("direct_rf_reviewed.json", direct_rf_reviewed_rows)
     direct_rf_speakers_rows = [m for m in direct_rf_rows if bool(m.get("has_spk"))]
     dump_j("direct_rf_speakers.json", direct_rf_speakers_rows)
+    direct_rf_ultrawide_rows = [m for m in direct_rf_rows if any(x in str(m.get("res") or "").lower() for x in ("3440", "3840x1600", "5120x1440", "5120x2160", "2560x1080"))]
+    dump_j("direct_rf_ultrawide.json", direct_rf_ultrawide_rows)
+    direct_rf_pivot_rows = [m for m in direct_rf_rows if re.search(r"pivot|портрет|поворот\s*на\s*90", str(m.get("ergo") or ""), re.I)]
+    dump_j("direct_rf_pivot.json", direct_rf_pivot_rows)
+    verified_price_rows = [
+        {
+            "id": m.get("id"),
+            "brand": m.get("brand"),
+            "model": m.get("model"),
+            "year": m.get("year"),
+            "price_verified_rub": int(m.get("price_verified_rub") or 0),
+            "price_prev_rub": int(m.get("price_prev_rub") or 0),
+            "price_checked_at": m.get("price_checked_at") or "",
+            "price_store": m.get("price_store") or "",
+            "stores": m.get("stores") or [],
+        }
+        for m in cat
+        if int(m.get("price_verified_rub") or 0) > 0 and isinstance(m.get("stores"), list) and len(m.get("stores")) > 0
+    ]
+    verified_price_rows.sort(key=lambda x: x["price_verified_rub"])
+    dump_j("verified_prices.json", {
+        "updated_at": summary.get("generated_at") or "",
+        "count": len(verified_price_rows),
+        "items": verified_price_rows,
+    })
+    price_drop_rows = [
+        {
+            **row,
+            "drop_rub": int(row["price_prev_rub"]) - int(row["price_verified_rub"]),
+        }
+        for row in verified_price_rows
+        if int(row.get("price_prev_rub") or 0) > 0 and int(row.get("price_verified_rub") or 0) < int(row.get("price_prev_rub") or 0)
+    ]
+    price_drop_rows.sort(key=lambda x: -x["drop_rub"])
+    dump_j("price_drops.json", {
+        "updated_at": summary.get("generated_at") or "",
+        "count": len(price_drop_rows),
+        "items": price_drop_rows,
+    })
     print(f"[API]  Built static JSON API in {api_dir} (summary, oled={len(oled_rows)}, miniled={len(miniled_rows)}, market_rf, flagships, brands)")
 
 
@@ -2099,6 +2142,195 @@ def build_seo_landing_pages(master: dict, out_dir: str) -> None:
             sorted([r for r in cat if "oled" in (str(r.get("ptype") or "") + " " + str(r.get("panel") or "")).lower() and 31.0 <= float(r.get("diag") or 0) <= 32.5 and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
         ),
         (
+            "direct-rf-ultrawide-34",
+            "Ультраширокие мониторы 21:9 и 32:9 (34″–49″) с прямыми карточками РФ (2026)",
+            "Топ-25 ультрашироких мониторов UWQHD и DQHD для многозадачности, монтажа и игр с проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if any(x in str(r.get("res") or "").lower() for x in ("3440", "3840x1600", "5120x1440", "5120x2160", "2560x1080")) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-180hz-qhd",
+            "Игровые QHD мониторы 180–500 Гц (2560×1440) с прямыми карточками РФ (2026)",
+            "Топ-25 быстрых QHD мониторов от 180 Гц (IPS, Mini-LED, OLED) с проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if "2560" in str(r.get("res") or "") and int(r.get("max_hz") or 0) >= 180 and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-usbc-90w",
+            "Мониторы с USB-C Power Delivery 90–140 Вт и прямыми карточками РФ (2026)",
+            "Топ-25 мониторов с мощной зарядкой ноутбука по одному кабелю USB-C (90W–140W) и проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if re.search(r'(?:90|95|96|98|100|120|140)\s*w', str(r.get("ports") or ""), re.I) and re.search(r'usb-c|type-c|thunderbolt', str(r.get("ports") or ""), re.I) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-pivot-ergo",
+            "Эргономичные мониторы с Pivot (портретный поворот 90°) и прямыми карточками РФ (2026)",
+            "Топ-25 мониторов с регулировкой высоты и портретным режимом Pivot для кода, документов и работы с проверенными ссылками РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if re.search(r"pivot|портрет|поворот\s*на\s*90", str(r.get("ergo") or ""), re.I) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-100hz-office",
+            "Офисные и домашние мониторы 100–144 Гц с защитой зрения и прямыми карточками РФ (2026)",
+            "Топ-25 плавных 100–144 Гц мониторов для комфортной работы с текстом и дома с проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if 100 <= int(r.get("max_hz") or 0) <= 144 and re.search(r"офис|дом|работа|eye-care", str(r.get("use") or ""), re.I) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-360hz-esports",
+            "Киберспортивные мониторы 360–610 Гц с прямыми карточками РФ (2026)",
+            "Топ-25 сверхбыстрых киберспортивных мониторов 360 Гц, 480 Гц, 500 Гц и 610 Гц с проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if int(r.get("max_hz") or 0) >= 360 and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-macbook-hidpi",
+            "HiDPI мониторы 4K / 5K с USB-C для MacBook и прямыми карточками РФ (2026)",
+            "Топ-25 чётких 4K и 5K мониторов с подключением и зарядкой по USB-C для macOS с проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if ("3840" in str(r.get("res") or "") or "5120" in str(r.get("res") or "")) and re.search(r"usb-c|type-c|thunderbolt", str(r.get("ports") or ""), re.I) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-240hz-oled",
+            "OLED мониторы 240–500 Гц (QD-OLED и WOLED) с прямыми карточками РФ (2026)",
+            "Топ-25 высокогерцовых OLED мониторов от 240 Гц с откликом 0.03 мс и проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if "oled" in (str(r.get("ptype") or "") + " " + str(r.get("panel") or "")).lower() and int(r.get("max_hz") or 0) >= 240 and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-budget-fhd",
+            "Доступные Full HD мониторы 100–200 Гц (24″–27″) с прямыми карточками РФ (2026)",
+            "Топ-25 популярных FHD IPS/VA мониторов 100–200 Гц для дома, учёбы и игр с проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if "1920" in str(r.get("res") or "") and 100 <= int(r.get("max_hz") or 0) <= 200 and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-32-4k-ips",
+            "Мониторы 32″ 4K IPS с прямыми карточками магазинов РФ (2026)",
+            "Топ-25 31.5–32″ 4K UHD IPS мониторов для работы, цвета и универсальных игр с проверенными прямыми ссылками РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if 31.0 <= float(r.get("diag_num") or 0) <= 32.5 and "3840" in str(r.get("res") or "") and "ips" in str(r.get("panel") or "").lower() and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-27-qhd-ips",
+            "Мониторы 27″ QHD IPS 144–240 Гц с прямыми карточками РФ (2026)",
+            "Топ-25 золотого стандарта 27″ 2560×1440 Fast IPS / IPS 144–240 Гц с проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if 26.5 <= float(r.get("diag_num") or 0) <= 27.5 and "2560" in str(r.get("res") or "") and "ips" in str(r.get("panel") or "").lower() and 144 <= int(r.get("max_hz") or 0) <= 240 and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-white-setup",
+            "Белые и серебристые мониторы с прямыми карточками РФ (2026)",
+            "Топ-25 мониторов в белом или серебристом корпусе для светлых рабочих и игровых сетапов с проверенными ссылками РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if any(w in (str(r.get("model") or "") + " " + str(r.get("ergo") or "") + " " + str(r.get("comm") or "") + " " + str(r.get("use") or "")).lower() for w in ("white", "белый", "белом", "бел.", "silver", "серебр")) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-34-oled-uw",
+            "Широкоформатные 34″ OLED мониторы (3440×1440) с прямыми карточками РФ (2026)",
+            "Топ-25 сверхшироких 34″ UWQHD QD-OLED и WOLED мониторов 21:9 с проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if 33.5 <= float(r.get("diag_num") or 0) <= 35.0 and "oled" in (str(r.get("panel") or "") + " " + str(r.get("ptype") or "")).lower() and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-240hz-ips",
+            "Игровые IPS мониторы 240 Гц+ с прямыми карточками РФ (2026)",
+            "Топ-25 быстрых Fast IPS / IPS мониторов с частотой 240 Гц и выше для киберспорта и динамичных игр с прямыми ссылками РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if "ips" in str(r.get("panel") or "").lower() and "oled" not in str(r.get("panel") or "").lower() and int(r.get("max_hz") or 0) >= 240 and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-miniled-qhd",
+            "Mini-LED QHD мониторы (27″–32″) с прямыми карточками РФ (2026)",
+            "Топ-25 QHD мониторов с локальным затемнением Mini-LED для HDR-игр и фильмов с проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if "2560" in str(r.get("res") or "") and any(k in (str(r.get("panel") or "") + " " + str(r.get("ptype") or "") + " " + str(r.get("use") or "")).lower() for k in ("mini-led", "miniled", "mini led", "fald")) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-49-dqhd",
+            "Сверхширокие 49″ DQHD мониторы (5120×1440) с прямыми карточками РФ (2026)",
+            "Топ-25 мониторов формата 32:9 (49″ 5120×1440) OLED и VA для симуляторов, работы и игр с проверенными ссылками РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if float(r.get("diag_num") or 0) >= 48.0 and "5120" in str(r.get("res") or "") and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-4k-120hz-plus",
+            "Игровые 4K мониторы 120 Гц+ с прямыми карточками РФ (2026)",
+            "Топ-25 4K UHD (3840×2160) мониторов с частотой 120 Гц и выше для ПК и консолей с проверенными прямыми ссылками РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if "3840" in str(r.get("res") or "") and int(r.get("max_hz") or 0) >= 120 and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-usbc-kvm",
+            "Мониторы с USB-C и KVM для работы и двух ПК с прямыми карточками РФ (2026)",
+            "Топ-25 рабочих и универсальных мониторов с USB-C и встроенным KVM-переключателем с проверенными прямыми ссылками РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if "usb-c" in (str(r.get("ports") or "") + " " + str(r.get("comm") or "") + " " + str(r.get("use") or "")).lower() and "kvm" in (str(r.get("ports") or "") + " " + str(r.get("comm") or "") + " " + str(r.get("use") or "")).lower() and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-27-4k-60hz",
+            "Мониторы 27″ 4K 60 Гц для работы, текста и MacBook с прямыми карточками РФ (2026)",
+            "Топ-25 чётких 27″ 4K UHD (163 PPI) мониторов 60 Гц для офиса, кода и работы с цветом с проверенными ссылками РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if 26.5 <= float(r.get("diag_num") or 0) <= 27.5 and "3840" in str(r.get("res") or "") and int(r.get("max_hz") or 0) <= 75 and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-oled-glossy",
+            "Глянцевые OLED мониторы (Glossy QD-OLED / WOLED) с прямыми карточками РФ (2026)",
+            "Топ-25 OLED мониторов с глянцевым покрытием для максимальной контрастности и глубины чёрного с проверенными ссылками РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if "oled" in (str(r.get("panel") or "") + " " + str(r.get("ptype") or "")).lower() and any(w in (str(r.get("coat") or "") + " " + str(r.get("panel") or "") + " " + str(r.get("use") or "")).lower() for w in ("glossy", "глянц", "semi-gloss")) and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-va-curved-180hz",
+            "Изогнутые VA мониторы 165–240 Гц с прямыми карточками РФ (2026)",
+            "Топ-25 контрастных изогнутых VA мониторов 165–240 Гц для тёмных комнат и погружения в игры с проверенными ссылками РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if "va" in str(r.get("panel") or "").lower() and "изогн" in (str(r.get("ergo") or "") + " " + str(r.get("use") or "") + " " + str(r.get("panel") or "")).lower() and int(r.get("max_hz") or 0) >= 165 and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-24-fhd-ips",
+            "Мониторы 24″ Full HD IPS с прямыми карточками РФ (2026)",
+            "Топ-25 популярных 23.8–24.5″ FHD IPS мониторов для игр, офиса и учёбы с проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if 23.5 <= float(r.get("diag_num") or 0) <= 25.0 and "1920" in str(r.get("res") or "") and "ips" in str(r.get("panel") or "").lower() and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-32-qhd-165hz",
+            "Мониторы 32″ QHD 165–240 Гц с прямыми карточками РФ (2026)",
+            "Топ-25 крупных 31.5–32″ QHD (2560×1440) игровых мониторов 165–240 Гц с проверенными прямыми ссылками РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if 31.0 <= float(r.get("diag_num") or 0) <= 32.5 and "2560" in str(r.get("res") or "") and int(r.get("max_hz") or 0) >= 165 and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-hdr1000-miniled",
+            "Mini-LED мониторы с яркостью HDR 1000+ нит и прямыми карточками РФ (2026)",
+            "Топ-25 Mini-LED мониторов с пиковой яркостью 1000+ нит для настоящего HDR с проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if any(k in (str(r.get("panel") or "") + " " + str(r.get("ptype") or "") + " " + str(r.get("use") or "")).lower() for k in ("mini-led", "miniled", "mini led", "fald")) and int((re.search(r"\d+", str(r.get("hdr") or "")) or [0])[0]) >= 1000 and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-27-oled-240hz",
+            "27″ OLED мониторы 240+ Гц с прямыми карточками РФ (2026)",
+            "Топ-25 игровых 26.5–27″ OLED / QD-OLED мониторов с частотой 240 Гц и выше и проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if 26.0 <= float(str(r.get("diag_num") if r.get("diag_num") is not None else (r.get("diag") or 0)).replace(",", ".") or 0) <= 27.6 and "oled" in str(r.get("ptype") or "").lower() and int(r.get("max_hz") or 0) >= 240 and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-34-va-165hz",
+            "34″ ультраширокие VA мониторы 165+ Гц с прямыми карточками РФ (2026)",
+            "Топ-25 ультрашироких 34″ VA мониторов с частотой 165 Гц и выше и проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if 33.5 <= float(str(r.get("diag_num") if r.get("diag_num") is not None else (r.get("diag") or 0)).replace(",", ".") or 0) <= 35.0 and "va" in str(r.get("ptype") or "").lower() and int(r.get("max_hz") or 0) >= 165 and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
+            "direct-rf-usb-c-65w",
+            "Мониторы с USB-C Power Delivery 65 Вт+ и прямыми карточками РФ (2026)",
+            "Топ-25 мониторов с USB-C и зарядкой ноутбука 65–100 Вт+ (PD) с проверенными прямыми ссылками магазинов РФ.",
+            f"{base_url}/#active24=1",
+            sorted([r for r in cat if any(k in (str(r.get("ports") or "") + " " + str(r.get("use") or "") + " " + str(r.get("extra") or "")).lower() for k in ("65w", "65 вт", "90w", "90 вт", "96w", "96 вт", "100w", "pd 65", "pd 90")) and "usb-c" in (str(r.get("ports") or "") + " " + str(r.get("use") or "") + " " + str(r.get("extra") or "")).lower() and isinstance(r.get("stores"), list) and len(r.get("stores")) > 0], key=sort_key)[:25],
+        ),
+        (
             "tests",
             "Онлайн-тест монитора на битые пиксели, засветы, UFO и HDR (26 HiDPI-стендов)",
             "Бесплатный офлайн-набор из 26 HiDPI-тестов для проверки монитора в ПВЗ и дома: битые пиксели, IPS Glow, 9-зонный тинт, UFO Ghosting, VRR Flicker и резкость 1:1.",
@@ -2126,7 +2358,11 @@ def build_seo_landing_pages(master: dict, out_dir: str) -> None:
                 nm = _html.escape(f"{r.get('brand', '')} {r.get('model', '')}".strip())
                 spec = _html.escape(f"{r.get('diag', '')}″ • {r.get('res', '')} • {r.get('hz', '')} Гц")
                 pan = _html.escape(str(r.get("ptype") or ""))
-                pr = (f"{int(r.get('hand') or 0):,}".replace(",", " ") + " ₽") if int(r.get("hand") or 0) > 0 else "Уточняется"
+                _vpr = int(r.get("price_verified_rub") or 0)
+                _vpdt = str(r.get("price_checked_at") or "")
+                _vpdt_fmt = ".".join(_vpdt.split("-")[::-1]) if len(_vpdt) == 10 and "-" in _vpdt else _vpdt
+                _vpst = _html.escape(str(r.get("price_store") or "РФ"))
+                pr = (f"{_vpr:,}".replace(",", " ") + f" ₽ ({_vpst}{(' • ' + _vpdt_fmt) if _vpdt_fmt else ''})") if _vpr > 0 else ((f"{int(r.get('hand') or 0):,}".replace(",", " ") + " ₽") if int(r.get('hand') or 0) > 0 else "Уточняется")
                 tier = _html.escape(str(r.get("tier") or ""))
                 mdl_link = f"{base_url}/#model={r.get('id')}"
                 direct_btns = []

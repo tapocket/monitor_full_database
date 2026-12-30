@@ -2430,6 +2430,326 @@ async def cmd_rf_speakers(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     await update.message.reply_text("\n".join(lines))
 
 
+
+
+async def cmd_rf_180qhd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 180Hz+ QHD monitors with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if "2560" in str(r.get("res") or "")
+        and int(r.get("max_hz") or 0) >= 180
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("max_hz") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Игровые QHD 180+ Гц мониторы с прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ QHD 180+ Гц мониторов с прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_rf_usbc90(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top monitors with USB-C PD 90W+ and verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if re.search(r'(?:90|95|96|98|100|120|140)\s*w', str(r.get("ports") or ""), re.I)
+        and re.search(r'usb-c|type-c|thunderbolt', str(r.get("ports") or ""), re.I)
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Мониторы с USB-C PD 90+ Вт и прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ мониторов с USB-C PD 90+ Вт и прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_rf_pivot(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top Pivot/ergonomic monitors with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if re.search(r"pivot|портрет|поворот\s*на\s*90", str(r.get("ergo") or ""), re.I)
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Мониторы с Pivot и прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ эргономичных мониторов с Pivot и прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_rf_360hz(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 360Hz+ esports monitors with verified direct RF store links."""
+    pool = [
+        r for r in CATALOG
+        if int(r.get("max_hz") or 0) >= 360
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (-int(x.get("max_hz") or 0), TIER_RANK.get(str(x.get("tier") or "").split()[0], 9)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Киберспортивные 360+ Гц мониторы с прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ киберспортивных 360–610 Гц мониторов с прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_rf_macbook(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 4K/5K USB-C HiDPI monitors for MacBook with verified direct RF links."""
+    pool = [
+        r for r in CATALOG
+        if ("3840" in str(r.get("res") or "") or "5120" in str(r.get("res") or ""))
+        and re.search(r"usb-c|type-c|thunderbolt", str(r.get("ports") or ""), re.I)
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("year") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Мониторы для MacBook (4K/5K + USB-C) с прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ HiDPI 4K/5K мониторов с USB-C для MacBook (прямые карточки РФ):"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        vp = int(m.get("price_verified_rub") or 0)
+        pstr = f" • {vp:,} ₽ (пров. {m.get('price_checked_at')})".replace(",", " ") if vp > 0 else ""
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}{pstr}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+async def cmd_rf_budget(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show top 100-200Hz Full HD monitors with verified direct RF links."""
+    pool = [
+        r for r in CATALOG
+        if "1920" in str(r.get("res") or "")
+        and 100 <= int(r.get("max_hz") or 0) <= 200
+        and isinstance(r.get("stores"), list)
+        and len(r.get("stores")) > 0
+    ]
+    pool.sort(key=lambda x: (-int(x.get("year") or 0), TIER_RANK.get(str(x.get("tier") or "").split()[0], 9), -int(x.get("max_hz") or 0)))
+    top = pool[:8]
+    if not top:
+        await update.message.reply_text("Доступные Full HD 100–200 Гц мониторы с прямыми ссылками РФ не найдены.")
+        return
+    lines = ["Топ доступных Full HD 100–200 Гц мониторов с прямыми карточками РФ:"]
+    for i, m in enumerate(top, 1):
+        st = m["stores"][0]
+        vp = int(m.get("price_verified_rub") or 0)
+        pstr = f" • {vp:,} ₽ (пров. {m.get('price_checked_at')})".replace(",", " ") if vp > 0 else ""
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}{pstr}) — {st.get('name')}: {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_rf_price(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show last verified RF RUB price, check date, delta, and direct RF links for a model."""
+    q = " ".join(context.args).strip().lower() if context.args else ""
+    if not q:
+        priced = [m for m in CATALOG if int(m.get("price_verified_rub") or 0) > 0 and isinstance(m.get("stores"), list) and len(m.get("stores")) > 0]
+        priced.sort(key=lambda x: int(x.get("price_verified_rub") or 0))
+        if not priced:
+            await update.message.reply_text("Укажите модель: /rf_price <модель> (например, /rf_price AOC Q27G41XMN).")
+            return
+        lines = [f"Зафиксированные цены РФ ({len(priced)} мод., используйте /rf_price <модель> для поиска):"]
+        for i, m in enumerate(priced[:10], 1):
+            pr = int(m.get("price_verified_rub") or 0)
+            prev = int(m.get("price_prev_rub") or 0)
+            delta = " ↓" if (prev > 0 and pr < prev) else (" ↑" if (prev > 0 and pr > prev) else "")
+            dt = str(m.get("price_checked_at") or "")
+            st_name = str(m.get("price_store") or m["stores"][0].get("name") or "РФ")
+            st_url = m["stores"][0].get("url") or ""
+            lines.append(f"{i}. {m.get('model')} — {pr:,} ₽{delta} ({st_name}, пров. {dt}) | {st_url}")
+        await update.message.reply_text("\n".join(lines))
+        return
+
+    matches = [m for m in CATALOG if q in (str(m.get("brand") or "") + " " + str(m.get("model") or "")).lower()]
+    if not matches:
+        await update.message.reply_text(f"Модель по запросу «{q}» не найдена в базе.")
+        return
+    lines = [f"Цены и прямые ссылки РФ по запросу «{q}»:"]
+    for i, m in enumerate(matches[:6], 1):
+        stores = [s for s in (m.get("stores") or []) if isinstance(s, dict) and s.get("url")]
+        pr = int(m.get("price_verified_rub") or 0)
+        prev = int(m.get("price_prev_rub") or 0)
+        dt = str(m.get("price_checked_at") or "")
+        st_name = str(m.get("price_store") or (stores[0].get("name") if stores else "РФ"))
+        if pr > 0 and stores:
+            delta = f" ↓ (было {prev:,} ₽)" if (prev > 0 and pr < prev) else (f" ↑ (было {prev:,} ₽)" if (prev > 0 and pr > prev) else "")
+            price_line = f"{pr:,} ₽{delta} ({st_name}, пров. {dt})"
+        elif stores:
+            price_line = "Цена в магазине по ссылке"
+        else:
+            price_line = "Нет прямой ссылки РФ"
+        links = " | ".join(f"{s.get('name')}: {s.get('url')}" for s in stores[:3])
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}) — {price_line}" + (f"\n   {links}" if links else ""))
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_rf_drops(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show models with a verified RF RUB price drop (or latest verified prices if no drops yet)."""
+    drops = [
+        m for m in CATALOG
+        if int(m.get("price_verified_rub") or 0) > 0
+        and int(m.get("price_prev_rub") or 0) > 0
+        and int(m.get("price_verified_rub") or 0) < int(m.get("price_prev_rub") or 0)
+        and isinstance(m.get("stores"), list)
+        and len(m.get("stores")) > 0
+    ]
+    drops.sort(key=lambda x: -(int(x.get("price_prev_rub") or 0) - int(x.get("price_verified_rub") or 0)))
+    if drops:
+        lines = [f"Снижения зафиксированных цен РФ ({len(drops)} мод.):"]
+        for i, m in enumerate(drops[:10], 1):
+            pr = int(m.get("price_verified_rub") or 0)
+            pv = int(m.get("price_prev_rub") or 0)
+            diff = pv - pr
+            dt = str(m.get("price_checked_at") or "")
+            st = m["stores"][0]
+            lines.append(f"{i}. {m.get('model')} — {pr:,} ₽ ↓ (-{diff:,} ₽, было {pv:,} ₽, {st.get('name')}, {dt}) | {st.get('url')}")
+        await update.message.reply_text("\n".join(lines))
+        return
+    priced = [m for m in CATALOG if int(m.get("price_verified_rub") or 0) > 0 and isinstance(m.get("stores"), list) and len(m.get("stores")) > 0]
+    priced.sort(key=lambda x: str(x.get("price_checked_at") or ""), reverse=True)
+    lines = ["Снижений относительно предыдущего замера пока нет. Последние зафиксированные цены РФ:"]
+    for i, m in enumerate(priced[:8], 1):
+        pr = int(m.get("price_verified_rub") or 0)
+        dt = str(m.get("price_checked_at") or "")
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} — {pr:,} ₽ ({st.get('name')}, пров. {dt}) | {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_rf_price_top(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """List verified RF RUB prices sorted from lowest to highest with check dates & direct store links."""
+    priced = [
+        m for m in CATALOG
+        if int(m.get("price_verified_rub") or 0) > 0
+        and isinstance(m.get("stores"), list)
+        and len(m.get("stores")) > 0
+    ]
+    priced.sort(key=lambda x: int(x.get("price_verified_rub") or 0))
+    if not priced:
+        await update.message.reply_text("Зафиксированных цен РФ пока нет.")
+        return
+    lines = [f"Топ моделей с зафиксированной ценой РФ ({len(priced)} шт.):"]
+    for i, m in enumerate(priced[:15], 1):
+        pr = int(m.get("price_verified_rub") or 0)
+        pv = int(m.get("price_prev_rub") or 0)
+        delta = " ↓" if (pv > 0 and pr < pv) else (" ↑" if (pv > 0 and pr > pv) else "")
+        dt = str(m.get("price_checked_at") or "")
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('hz')}) — {pr:,} ₽{delta} ({st.get('name')}, {dt}) | {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_rf_fresh(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show the latest verified RF price check date and 10 freshest price snapshots."""
+    priced = [
+        m for m in CATALOG
+        if int(m.get("price_verified_rub") or 0) > 0
+        and isinstance(m.get("stores"), list)
+        and len(m.get("stores")) > 0
+    ]
+    priced.sort(key=lambda x: (str(x.get("price_checked_at") or ""), -int(x.get("price_verified_rub") or 0)), reverse=True)
+    if not priced:
+        await update.message.reply_text("Зафиксированных цен РФ пока нет.")
+        return
+    latest = str(priced[0].get("price_checked_at") or "—")
+    lines = [f"Свежие замеры цен РФ (всего {len(priced)} мод., последний замер: {latest}):"]
+    for i, m in enumerate(priced[:10], 1):
+        pr = int(m.get("price_verified_rub") or 0)
+        dt = str(m.get("price_checked_at") or "")
+        st = m["stores"][0]
+        lines.append(f"{i}. {m.get('model')} — {pr:,} ₽ ({st.get('name')}, {dt}) | {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_rf_store(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """List top monitors with direct verified links from a specific RF store (e.g. /rf_store ситилинк)."""
+    q = " ".join(context.args).strip().lower() if context.args else ""
+    if not q:
+        await update.message.reply_text("Укажите магазин: /rf_store ситилинк | /rf_store dns | /rf_store регард")
+        return
+    matches = []
+    for m in CATALOG:
+        for st in (m.get("stores") or []):
+            if isinstance(st, dict) and st.get("url"):
+                nm = str(st.get("name") or "").lower()
+                ur = str(st.get("url") or "").lower()
+                if q in nm or q in ur:
+                    matches.append((m, st))
+                    break
+    matches.sort(key=lambda pair: (-int(pair[0].get("price_verified_rub") or 0 > 0), -int(pair[0].get("year") or 0), TIER_RANK.get(str(pair[0].get("tier") or "").split()[0], 9)))
+    if not matches:
+        await update.message.reply_text(f"Модели с прямыми ссылками для магазина «{q}» не найдены.")
+        return
+    lines = [f"Прямые карточки магазина «{q}» ({len(matches)} мод., показано до 10):"]
+    for i, (m, st) in enumerate(matches[:10], 1):
+        pr = int(m.get("price_verified_rub") or 0)
+        pstr = f" — {pr:,} ₽" if pr > 0 else ""
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}){pstr} | {st.get('url')}")
+    await update.message.reply_text("\n".join(lines))
+
+
+
+
+async def cmd_rf_multi(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """List top monitors with direct verified links in 2+ RF stores."""
+    matches = []
+    for m in CATALOG:
+        stores = [st for st in (m.get("stores") or []) if isinstance(st, dict) and st.get("url")]
+        if len(stores) >= 2:
+            matches.append((m, stores))
+    matches.sort(key=lambda pair: (
+        -int(int(pair[0].get("price_verified_rub") or 0) > 0),
+        -len(pair[1]),
+        -int(pair[0].get("year") or 0),
+        TIER_RANK.get(str(pair[0].get("tier") or "").split()[0], 9),
+    ))
+    if not matches:
+        await update.message.reply_text("Модели с 2+ проверенными магазинами РФ не найдены.")
+        return
+    lines = [f"Модели с 2+ проверенными магазинами РФ ({len(matches)} мод., показано до 10):"]
+    for i, (m, stores) in enumerate(matches[:10], 1):
+        pr = int(m.get("price_verified_rub") or 0)
+        pstr = f" — {pr:,} ₽" if pr > 0 else ""
+        snames = ", ".join(str(s.get("name") or "Магазин") for s in stores[:3])
+        lines.append(f"{i}. {m.get('model')} ({m.get('diag')}″ {m.get('res')}, {m.get('hz')}){pstr} [{len(stores)} маг.: {snames}]")
+    await update.message.reply_text("\n".join(lines))
+
+
 def main() -> None:
     load_local_env()
     token = os.environ.get("TELEGRAM_BOT_TOKEN")
@@ -2511,6 +2831,18 @@ def main() -> None:
     app.add_handler(CommandHandler("rf_reviewed", cmd_rf_reviewed))
     app.add_handler(CommandHandler("rf_new2026", cmd_rf_new2026))
     app.add_handler(CommandHandler("rf_speakers", cmd_rf_speakers))
+    app.add_handler(CommandHandler("rf_180qhd", cmd_rf_180qhd))
+    app.add_handler(CommandHandler("rf_usbc90", cmd_rf_usbc90))
+    app.add_handler(CommandHandler("rf_pivot", cmd_rf_pivot))
+    app.add_handler(CommandHandler("rf_360hz", cmd_rf_360hz))
+    app.add_handler(CommandHandler("rf_macbook", cmd_rf_macbook))
+    app.add_handler(CommandHandler("rf_budget", cmd_rf_budget))
+    app.add_handler(CommandHandler("rf_price", cmd_rf_price))
+    app.add_handler(CommandHandler("rf_drops", cmd_rf_drops))
+    app.add_handler(CommandHandler("rf_price_top", cmd_rf_price_top))
+    app.add_handler(CommandHandler("rf_fresh", cmd_rf_fresh))
+    app.add_handler(CommandHandler("rf_store", cmd_rf_store))
+    app.add_handler(CommandHandler("rf_multi", cmd_rf_multi))
     app.add_handler(CallbackQueryHandler(on_callback))
     app.add_handler(InlineQueryHandler(inline_query))
     print(f"Telegram bot (menu + compare + inline + alerts) started ({len(CATALOG)} models)...")

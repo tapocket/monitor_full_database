@@ -4189,7 +4189,19 @@ if (!hasDirect || (rubVal <= 0 && handVal <= 0)) {
 const syncBtnZero = hasDirect
 ? `<button type="button" data-sync-price-id="${r.id}" class="btn-sync-single text-[10px] text-blue-600 dark:text-sky-400 hover:underline font-semibold ml-1.5" title="Проверить актуальную цену по прямой ссылке">По ссылке</button>`
 : "";
-const statusLbl = hasDirect ? "Цена в магазине по ссылке" : "Нет прямой ссылки";
+const _vpRub = Number(r.price_verified_rub || 0);
+const _vpPrev = Number(r.price_prev_rub || 0);
+const _vpDateRaw = String(r.price_checked_at || "");
+const _vpDateFmt = /^\d{4}-\d{2}-\d{2}$/.test(_vpDateRaw) ? _vpDateRaw.split("-").reverse().join(".") : _vpDateRaw;
+const _vpStore = String(r.price_store || (Array.isArray(r.stores) && r.stores[0] ? r.stores[0].name : "РФ"));
+const _vpDelta = (_vpRub > 0 && _vpPrev > 0 && _vpPrev !== _vpRub)
+? (_vpRub < _vpPrev
+? `<span class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 ml-1" title="Цена снизилась (было ${_vpPrev.toLocaleString("ru-RU")} ₽)">↓</span>`
+: `<span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 ml-1" title="Цена выросла (было ${_vpPrev.toLocaleString("ru-RU")} ₽)">↑</span>`)
+: "";
+const statusLbl = (hasDirect && _vpRub > 0)
+? `<span class="font-bold text-slate-900 dark:text-white">${_vpRub.toLocaleString("ru-RU")} ₽</span>${_vpDelta}<span class="text-[10px] font-normal text-slate-500 dark:text-slate-400 ml-1">(${_vpStore}${_vpDateFmt ? " • пров. " + _vpDateFmt : ""})</span>`
+: (hasDirect ? "Цена в магазине по ссылке" : "Нет прямой ссылки");
 return `<div class="font-semibold text-slate-700 dark:text-slate-300 mb-0.5 flex flex-wrap items-center">${statusLbl}</div>
 <div class="mt-0.5 mb-1">${flowSpan}</div>`;
 }
@@ -8767,8 +8779,19 @@ const _cmpBtnHdr = document.getElementById("btnModalCompareToggle");
 if (_cmpBtnHdr) _cmpBtnHdr.textContent = compareIds.has(r.id) ? "В сравнении" : "Сравнить";
 const _issHdr = document.getElementById("lnkModalReportIssueHdr");
 if (_issHdr) _issHdr.href = "https://github.com/tapocket/monitor_full_database/issues/new?template=fix-error.yml&title=" + encodeURIComponent("[Ошибка] " + (r.brand || "") + " " + (r.model || ""));
+const _mdlVpRub = Number(r.price_verified_rub || 0);
+const _mdlVpPrev = Number(r.price_prev_rub || 0);
+const _mdlVpDateRaw = String(r.price_checked_at || "");
+const _mdlVpDateFmt = /^\d{4}-\d{2}-\d{2}$/.test(_mdlVpDateRaw) ? _mdlVpDateRaw.split("-").reverse().join(".") : _mdlVpDateRaw;
+const _mdlVpStore = String(r.price_store || (Array.isArray(r.stores) && r.stores[0] ? r.stores[0].name : "РФ"));
+const _mdlVpMin = Number(r.price_min_rub || 0);
+const _mdlVpMax = Number(r.price_max_rub || 0);
+const _mdlVpRange = (_mdlVpMin > 0 && _mdlVpMax > _mdlVpMin) ? ` • диапазон: ${_mdlVpMin.toLocaleString("ru-RU")}–${_mdlVpMax.toLocaleString("ru-RU")} ₽` : "";
+const _mdlVpDelta = (_mdlVpRub > 0 && _mdlVpPrev > 0 && _mdlVpPrev !== _mdlVpRub)
+? (_mdlVpRub < _mdlVpPrev ? ` <span class="text-emerald-600 dark:text-emerald-400 font-semibold" title="Снижение (было ${_mdlVpPrev.toLocaleString("ru-RU")} ₽)">↓</span>` : ` <span class="text-slate-500 dark:text-slate-400 font-semibold" title="Повышение (было ${_mdlVpPrev.toLocaleString("ru-RU")} ₽)">↑</span>`)
+: "";
 const dutyLine = !(Number(r.hand) > 0)
-? (hasDirectStoreCard(r) ? `<strong>0 ₽</strong> — цена уточняется по прямой ссылке магазина` : `<strong>0 ₽</strong> — нет прямой ссылки на магазин`)
+? (hasDirectStoreCard(r) && _mdlVpRub > 0 ? `<strong>${_mdlVpRub.toLocaleString("ru-RU")} ₽</strong>${_mdlVpDelta} (${_mdlVpStore}${_mdlVpDateFmt ? " • пров. " + _mdlVpDateFmt : ""}${_mdlVpRange})` : hasDirectStoreCard(r) ? `<strong>0 ₽</strong> — цена уточняется по прямой ссылке магазина` : `<strong>0 ₽</strong> — нет прямой ссылки на магазин`)
 : (r.duty > 0
 ? `Цена витрины: <strong>${r.rub.toLocaleString("ru-RU")} ₽</strong> ($${r.usd} / ¥${r.cny}) + Таможенная пошлина РФ (>200€): <strong>+${r.duty.toLocaleString("ru-RU")} ₽</strong> = <strong>${r.hand.toLocaleString("ru-RU")} ₽ ИТОГО «НА РУКИ»</strong>`
 : `<strong>${r.rub.toLocaleString("ru-RU")} ₽</strong> ($${r.usd} / ¥${r.cny}) — Пошлина РФ: 0 ₽ (Итого на руки: ${r.hand.toLocaleString("ru-RU")} ₽)`);
@@ -9155,6 +9178,10 @@ const onlyMultiStoreW230 = (document.getElementById("chkCatMultiStoreW230") || {
 const onlyRevDirectRfW235 = (document.getElementById("chkCatReviewedDirectRfW235") || {}).checked || false;
 const onlyUsbcDirectRfW240 = (document.getElementById("chkCatUsbcDirectRfW240") || {}).checked || false;
 const onlyNew2526DirectRfW245 = (document.getElementById("chkCatNew2526DirectRfW245") || {}).checked || false;
+const onlyOledDirectRfW250 = (document.getElementById("chkCatOledDirectRfW250") || {}).checked || false;
+const onlyMiniLedDirectRfW255 = (document.getElementById("chkCatMiniLedDirectRfW255") || {}).checked || false;
+const onlyVerifiedPriceW267 = (document.getElementById("chkCatVerifiedPriceW267") || {}).checked || false;
+const onlyPriceDropW272 = (document.getElementById("chkCatPriceDropW272") || {}).checked || false;
 const w140Coat = (document.getElementById("selCatCoatingW140") || {}).value || "all";
 const w140OledGen = (document.getElementById("selCatOledGenW140") || {}).value || "all";
 const w150Aspect = (document.getElementById("selCatAspectW150") || {}).value || "all";
@@ -9251,6 +9278,10 @@ if (onlyMultiStoreW230 && !(Array.isArray(r.stores) && r.stores.length >= 2)) re
 if (onlyRevDirectRfW235 && !(Boolean(r.rev_url) && Array.isArray(r.stores) && r.stores.length > 0)) return false;
 if (onlyUsbcDirectRfW240 && !((/usb-c|type-c/i.test(String(r.ports || ""))) && Array.isArray(r.stores) && r.stores.length > 0)) return false;
 if (onlyNew2526DirectRfW245 && !(Number(r.year || 0) >= 2025 && Array.isArray(r.stores) && r.stores.length > 0)) return false;
+if (onlyOledDirectRfW250 && !(/oled/i.test(String(r.ptype || "") + " " + String(r.panel || "")) && Array.isArray(r.stores) && r.stores.length > 0)) return false;
+if (onlyMiniLedDirectRfW255 && !((/mini-led/i.test(String(r.ptype || "")) || (Number(r.zones || 0) >= 300 && !/oled/i.test(String(r.ptype || "")))) && Array.isArray(r.stores) && r.stores.length > 0)) return false;
+if (onlyVerifiedPriceW267 && !(Number(r.price_verified_rub || 0) > 0 && hasDirectStoreCard(r))) return false;
+if (onlyPriceDropW272 && !(Number(r.price_verified_rub || 0) > 0 && Number(r.price_prev_rub || 0) > 0 && Number(r.price_verified_rub || 0) < Number(r.price_prev_rub || 0))) return false;
 if (storeFilterW205 !== "all" && !(Array.isArray(r.stores) && r.stores.some(s => s && String(s.url || "").toLowerCase().includes(storeFilterW205)))) return false;
 if (w140Coat === "glossy" && !/gloss|глян|semi-gloss|trueblack|blackshield/i.test(String(r.coat || ""))) return false;
 if (w140Coat === "matte" && !/mat|мат|aglr|glare free/i.test(String(r.coat || ""))) return false;
@@ -9412,6 +9443,27 @@ const _directRe = /(dns-shop\.ru\/product\/|citilink\.ru\/product\/|ozon\.ru\/pr
 const _hasDirect = (m) => Array.isArray(m.stores) && m.stores.some(s => s && _directRe.test(String(s.url || "")));
 filtered.sort((a, b) => (_hasDirect(b) ? 1 : 0) - (_hasDirect(a) ? 1 : 0));
 }
+if (_selSortVal === "stores_desc") {
+filtered.sort((a, b) => ((Array.isArray(b.stores) ? b.stores.length : 0) - (Array.isArray(a.stores) ? a.stores.length : 0)));
+}
+if (_selSortVal === "verified_price_asc") {
+filtered.sort((a, b) => {
+const pa = Number(a.price_verified_rub || 0), pb = Number(b.price_verified_rub || 0);
+if (pa > 0 && pb > 0) return pa - pb;
+if (pa > 0) return -1;
+if (pb > 0) return 1;
+return 0;
+});
+}
+if (_selSortVal === "verified_price_desc") {
+filtered.sort((a, b) => {
+const pa = Number(a.price_verified_rub || 0), pb = Number(b.price_verified_rub || 0);
+if (pa > 0 && pb > 0) return pb - pa;
+if (pa > 0) return -1;
+if (pb > 0) return 1;
+return 0;
+});
+}
 document.querySelectorAll(".sort-th").forEach(th => {
 const ind = th.querySelector(".sort-ind");
 if (!ind) return;
@@ -9483,7 +9535,7 @@ const kvmBadge = r.has_kvm
 ? `<div class="text-blue-800 font-semibold mt-0.5">Есть KVM-хаб</div>`
 : "";
 const revLink = r.rev_url
-? `<a href="${r.rev_url}" target="_blank" rel="noopener" class="text-blue-600 hover:underline block mt-1">${r.rev_auth}</a>`
+? `<a href="${r.rev_url}" target="_blank" rel="noopener" class="text-blue-600 hover:underline block mt-1" title="Открыть обзор: ${r.rev_auth}">Обзор: ${String(r.rev_auth || "Ссылка").replace(/^Сайт:\s*/i, "")}</a>`
 : "";
 const regBadge = r.reg.includes("CN")
 ? `<span class="inline-block bg-amber-100 text-amber-900 text-[10px] font-bold px-1.5 py-0.5 rounded mt-0.5">${r.reg}</span>`
@@ -11780,7 +11832,7 @@ showToast(`Загружено ${compareIds.size} флагмана в табли�
 const tbody = document.getElementById("tblFlagshipsBody");
 tbody.innerHTML = filteredFlagships.map(f => {
 const revHtml = f.rev_url
-? `<a href="${f.rev_url}" target="_blank" rel="noopener" class="text-blue-600 hover:underline font-semibold block mt-1">${f.rev_auth || "Обзор / Тест"}</a>`
+? `<a href="${f.rev_url}" target="_blank" rel="noopener" class="text-blue-600 hover:underline font-semibold block mt-1" title="Открыть обзор: ${f.rev_auth || "Тест"}">Обзор: ${String(f.rev_auth || "Тест").replace(/^Сайт:\s*/i, "")}</a>`
 : "";
 const cid = resolveCatalogModelId(f.model, f.cat_id);
 const mdlHtml = cid

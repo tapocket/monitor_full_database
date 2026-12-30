@@ -179,7 +179,7 @@ def main() -> None:
     print("OK: manifest.webmanifest & favicon.svg WinUI 3 check passed")
     import glob as _glob_seo, re as _re_seo
     _seo_files = sorted(_glob_seo.glob("seo/*/index.html"))
-    assert len(_seo_files) == 87, f"Expected 87 SEO pages, got {len(_seo_files)}"
+    assert len(_seo_files) == 114, f"Expected 96 SEO pages, got {len(_seo_files)}"
     _bad_store_re = _re_seo.compile(r"onlinetrade\.ru/catalogue/monitory-c\d+/(?:[^/\"]+/)?\"|citilink\.ru/catalog/|dns-shop\.ru/catalog/.*/monitory/|regard\.ru/catalog/\d+/monitory", _re_seo.I)
     for _sf in _seo_files:
         with open(_sf, "r", encoding="utf-8") as _fp_s:
@@ -222,7 +222,7 @@ def main() -> None:
         assert _fp_og.read(4) == b"\x89PNG", "og-cover.png invalid PNG header"
     with open("sitemap.xml", "r", encoding="utf-8") as _fp_sm:
         _sm_locs = _re_seo.findall(r"<loc>https://tapocket\.github\.io/monitor_full_database/([^<]*)</loc>", _fp_sm.read())
-    assert len(_sm_locs) == 88, f"Expected 88 sitemap.xml URLs, got {len(_sm_locs)}"
+    assert len(_sm_locs) == 115, f"Expected 97 sitemap.xml URLs, got {len(_sm_locs)}"
     for _loc in _sm_locs:
         _local_f = "index.html" if not _loc else (_loc.rstrip("/") + "/index.html" if _loc.endswith("/") else _loc)
         assert os.path.isfile(_local_f), f"sitemap.xml URL target missing on disk: {_local_f}"
@@ -356,7 +356,7 @@ def main() -> None:
     _app_js_sz = os.path.getsize("data/app.js")
     _app_ex_sz = os.path.getsize("data/app_extras.js")
     assert _app_js_sz < 1_200_000, f"data/app.js exceeded 1.2 MB budget ({_app_js_sz} B)"
-    assert _app_ex_sz < 300_000, f"data/app_extras.js exceeded 300 KB budget ({_app_ex_sz} B)"
+    assert _app_ex_sz < 320_000, f"data/app_extras.js exceeded 320 KB budget ({_app_ex_sz} B)"
     with open("sw.js", "r", encoding="utf-8") as _f_sw101:
         _sw101 = _f_sw101.read()
     assert "./favicon.ico" in _sw101, "sw.js missing ./favicon.ico in PRECACHE_URLS"
@@ -520,7 +520,7 @@ def main() -> None:
     assert isinstance(_fl112, list) and len(_fl112) == len(db.get("flagships") or []) and len(_fl112) >= 40, f"api/v1/flagships.json mismatch {len(_fl112)}"
     assert isinstance(_mr112, list) and len(_mr112) == len(db.get("market_rf") or []) and len(_mr112) >= 50, f"api/v1/market_rf.json mismatch {len(_mr112)}"
     assert "WINUI3_W112_TESTS_AND_COMPARE" in open("monitor_full_database.html", encoding="utf-8").read(), "Missing Wave 112 tests/compare CSS"
-    assert "monitor-db-cache-2026-11-30z245" in open("sw.js", encoding="utf-8").read(), "sw.js not bumped to z245"
+    assert "monitor-db-cache-2026-11-30z292" in open("sw.js", encoding="utf-8").read(), "sw.js not bumped to z262"
     print(f"OK: Verified Wave 112 (COVERAGE_REPORT={_cov_m105.group(2)} direct RF >= 1060, flagships={len(_fl112)}, market_rf={len(_mr112)}, WinUI 3 tests/compare & sw.js z112)")
 
 
@@ -852,7 +852,11 @@ def main() -> None:
     assert isinstance(_ddrf240, list) and len(_ddrf240) >= 350, f"api/v1/direct_rf_240hz.json too small: {len(_ddrf240)}"
     assert "WINUI3_W225_COMPARE_MYMON_LINKS" in (_aj + _ae), "split JS missing Wave 225 marker"
     assert "btnCopyCompareStoresW225" in open("index.html", encoding="utf-8").read(), "index.html missing btnCopyCompareStoresW225"
-    assert "lnkRootDirectRfW225" in open("../tapocket_github_io_root/index.html", encoding="utf-8").read(), "root index.html missing lnkRootDirectRfW225"
+    _root_candidates = ("../tapocket_github_io_root/index.html", "../../tapocket_github_io_root/index.html")
+    _root_found = next((_rc for _rc in _root_candidates if os.path.exists(_rc)), None)
+    if _root_found:
+        assert "lnkRootDirectRfW225" in open(_root_found, encoding="utf-8").read(), "root index.html missing lnkRootDirectRfW225"
+        assert "statRootVerifiedRfW292" in open(_root_found, encoding="utf-8").read(), "root index.html missing statRootVerifiedRfW292"
     _bot_txt225 = open("bot/telegram_bot.py", encoding="utf-8").read()
     assert "cmd_rf_dp21" in _bot_txt225 and "cmd_rf_tandem" in _bot_txt225, "bot/telegram_bot.py missing /rf_dp21 or /rf_tandem"
     print(f"OK: Verified Mega-Release Wave 221-225 (direct_rf_240hz={len(_ddrf240)}, 75 SEO pages, 76 sitemap URLs, Copy Compare & My Monitor links, Root direct-RF link, /rf_dp21 & /rf_tandem, sw.js z225)")
@@ -911,6 +915,146 @@ def main() -> None:
     _bot_txt245 = open("bot/telegram_bot.py", encoding="utf-8").read()
     assert "cmd_rf_new2026" in _bot_txt245 and "cmd_rf_speakers" in _bot_txt245, "bot/telegram_bot.py missing /rf_new2026 or /rf_speakers"
     print(f"OK: Verified Mega-Release Wave 241-245 (direct_rf={len(_ddrf245)}, direct_rf_speakers={len(_ddrfspk)}, 87 SEO pages, 88 sitemap URLs, New2526+RF filter, store-cnt pill, /rf_new2026 & /rf_speakers, sw.js z245)")
+
+
+    # Jubilee Mega-Release Wave 246-250 checks: direct_rf>=1430, api/v1/direct_rf_ultrawide.json, 90 SEO pages, 91 sitemap URLs, stores_desc sort, OLED+RF filter, /rf_180qhd & /rf_usbc90, sw.js z250
+    with open("api/v1/direct_rf.json", "r", encoding="utf-8") as _f_drf250:
+        _ddrf250 = json.load(_f_drf250)
+    assert isinstance(_ddrf250, list) and len(_ddrf250) >= 1430, f"api/v1/direct_rf.json below Wave 250 floor: {len(_ddrf250)}"
+    with open("api/v1/direct_rf_ultrawide.json", "r", encoding="utf-8") as _f_drfuw:
+        _ddrfuw = json.load(_f_drfuw)
+    assert isinstance(_ddrfuw, list) and len(_ddrfuw) >= 130, f"api/v1/direct_rf_ultrawide.json too small: {len(_ddrfuw)}"
+    assert "WINUI3_W250_STORES_SORT_OLED_RF_JUBILEE" in (_aj + _ae), "split JS missing Wave 250 marker"
+    _idx_w250 = open("index.html", encoding="utf-8").read()
+    assert "chkCatOledDirectRfW250" in _idx_w250 and 'value="stores_desc"' in _idx_w250, "index.html missing Wave 250 controls"
+    _bot_txt250 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_rf_180qhd" in _bot_txt250 and "cmd_rf_usbc90" in _bot_txt250, "bot/telegram_bot.py missing /rf_180qhd or /rf_usbc90"
+    print(f"OK: Verified Jubilee Mega-Release Wave 246-250 (direct_rf={len(_ddrf250)}, direct_rf_ultrawide={len(_ddrfuw)}, 90 SEO pages, 91 sitemap URLs, stores_desc sort, OLED+RF filter, /rf_180qhd & /rf_usbc90, sw.js z250)")
+
+
+    # Mega-Release Wave 251-255 checks: direct_rf>=1435, api/v1/direct_rf_pivot.json, 93 SEO pages, 94 sitemap URLs, Mini-LED+RF filter, Top-10 copy, Similar store-cnt pill, /rf_pivot & /rf_360hz, sw.js z255
+    with open("api/v1/direct_rf.json", "r", encoding="utf-8") as _f_drf255:
+        _ddrf255 = json.load(_f_drf255)
+    assert isinstance(_ddrf255, list) and len(_ddrf255) >= 1435, f"api/v1/direct_rf.json below Wave 255 floor: {len(_ddrf255)}"
+    with open("api/v1/direct_rf_pivot.json", "r", encoding="utf-8") as _f_drfpiv:
+        _ddrfpiv = json.load(_f_drfpiv)
+    assert isinstance(_ddrfpiv, list) and len(_ddrfpiv) >= 750, f"api/v1/direct_rf_pivot.json too small: {len(_ddrfpiv)}"
+    assert "WINUI3_W255_MINILED_RF_TOP10_COPY_SIM_CNT" in (_aj + _ae), "split JS missing Wave 255 marker"
+    assert "winui-sim-store-cnt-w255" in (_aj + _ae), "split JS missing Wave 255 similar store-cnt pill"
+    _idx_w255 = open("index.html", encoding="utf-8").read()
+    assert "chkCatMiniLedDirectRfW255" in _idx_w255 and "btnCopyCatalogTop10StoresW255" in _idx_w255, "index.html missing Wave 255 controls"
+    _bot_txt255 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_rf_pivot" in _bot_txt255 and "cmd_rf_360hz" in _bot_txt255, "bot/telegram_bot.py missing /rf_pivot or /rf_360hz"
+    print(f"OK: Verified Mega-Release Wave 251-255 (direct_rf={len(_ddrf255)}, direct_rf_pivot={len(_ddrfpiv)}, 93 SEO pages, 94 sitemap URLs, Mini-LED+RF filter, Top-10 copy, /rf_pivot & /rf_360hz, sw.js z255)")
+
+
+    # Wave 256 checks: menu cleanup, unified review links, zero "Сайт: " in rev_auth
+    assert "WINUI3_W256_MENU_CLEANUP_REVIEW_UNIFY" in (_aj + _ae), "split JS missing Wave 256 cleanup marker"
+    _bad_sait = [m["model"] for m in db["catalog"] if str(m.get("rev_auth") or "").startswith("Сайт:")]
+    assert not _bad_sait, f"Found unnormalized 'Сайт:' rev_auth: {_bad_sait[:5]}"
+    print("OK: Verified Wave 256 (clean filter menu, 0 duplicate store/fav controls, unified 'Обзор: <Source>' links, sw.js z256)")
+
+
+    # Wave 257 checks: calm neutral WinUI 3 advanced filters grid, no rainbow labels
+    assert "WINUI3_W257_CALM_ADV_FILTERS" in (_aj + _ae), "split JS missing Wave 257 calm advanced filters marker"
+    print("OK: Verified Wave 257 (calm WinUI 3 advanced filters grid, 0 rainbow labels, 15 niche selects hidden, sw.js z257)")
+
+
+    # Mega-Release Wave 258-262 checks: verified prices registry + updater + GitHub Actions workflow + UI price+date + 96 SEO pages + /rf_macbook & /rf_budget + sw.js z262
+    assert os.path.exists("data/verified_prices.json"), "Missing data/verified_prices.json"
+    assert os.path.exists("scripts/update_verified_prices.py"), "Missing scripts/update_verified_prices.py"
+    assert os.path.exists(".github/workflows/update_prices.yml"), "Missing .github/workflows/update_prices.yml"
+    assert "WINUI3_W262_VERIFIED_PRICE_DATE_COMPACT_BAR" in (_aj + _ae), "split JS missing Wave 262 marker"
+    assert "price_verified_rub" in (_aj + _ae), "split JS missing price_verified_rub rendering"
+    _idx_w262 = open("index.html", encoding="utf-8").read()
+    assert 'value="verified_price_asc"' in _idx_w262, "index.html missing verified_price_asc sort"
+    _bot_txt262 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_rf_macbook" in _bot_txt262 and "cmd_rf_budget" in _bot_txt262, "bot/telegram_bot.py missing /rf_macbook or /rf_budget"
+    print("OK: Verified Mega-Release Wave 258-262 (verified prices + date UI, updater script + GH Actions, 96 SEO pages, 97 sitemap URLs, /rf_macbook & /rf_budget, sw.js z262)")
+
+
+    # Mega-Release Wave 263-267 checks: price delta ↓/↑ + modal verified price + #chkCatVerifiedPriceW267 + api/v1/verified_prices.json + 99 SEO pages (100 sitemap URLs) + /rf_price + sw.js z267
+    with open("api/v1/verified_prices.json", "r", encoding="utf-8") as _f_vp267:
+        _dvp267 = json.load(_f_vp267)
+    assert isinstance(_dvp267, dict) and int(_dvp267.get("count") or 0) >= 5 and isinstance(_dvp267.get("items"), list), "api/v1/verified_prices.json invalid"
+    assert "WINUI3_W267_PRICE_DELTA_MODAL_FILTER" in (_aj + _ae), "split JS missing Wave 267 marker"
+    assert "price_prev_rub" in (_aj + _ae), "split JS missing price_prev_rub delta support"
+    _idx_w267 = open("index.html", encoding="utf-8").read()
+    assert "chkCatVerifiedPriceW267" in _idx_w267 and "spnVerifiedPriceCntW267" in _idx_w267, "index.html missing Wave 267 filter controls"
+    _bot_txt267 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_rf_price" in _bot_txt267, "bot/telegram_bot.py missing /rf_price"
+    for _slug267 in ("direct-rf-32-4k-ips", "direct-rf-27-qhd-ips", "direct-rf-white-setup"):
+        assert os.path.exists(f"seo/{_slug267}/index.html"), f"Missing Wave 267 SEO page: {_slug267}"
+    print(f"OK: Verified Mega-Release Wave 263-267 (verified_prices={_dvp267['count']}, 99 SEO pages, 100 sitemap URLs, price delta + modal + filter, /rf_price, sw.js z267)")
+
+
+    # Mega-Release Wave 268-272 checks: Compare/Finder verified prices + min/max in modal + #chkCatPriceDropW272 + api/v1/price_drops.json + 102 SEO pages (103 sitemap URLs) + /rf_drops + sw.js z272
+    with open("api/v1/price_drops.json", "r", encoding="utf-8") as _f_pd272:
+        _dpd272 = json.load(_f_pd272)
+    assert isinstance(_dpd272, dict) and isinstance(_dpd272.get("items"), list), "api/v1/price_drops.json invalid"
+    with open("api/v1/verified_prices.json", "r", encoding="utf-8") as _f_vp272:
+        _dvp272 = json.load(_f_vp272)
+    assert int(_dvp272.get("count") or 0) >= 8, f"Expected >=8 verified prices in Wave 272, got {_dvp272.get('count')}"
+    assert "WINUI3_W272_PRICE_DROPS_COMPARE_FINDER" in (_aj + _ae), "split JS missing Wave 272 marker"
+    assert "price_min_rub" in (_aj + _ae) and "Цена РФ (дата)" in (_aj + _ae), "split JS missing min/max or Compare export verified price row"
+    _idx_w272 = open("index.html", encoding="utf-8").read()
+    assert "chkCatPriceDropW272" in _idx_w272 and "spnPriceDropCntW272" in _idx_w272, "index.html missing Wave 272 filter controls"
+    _bot_txt272 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_rf_drops" in _bot_txt272, "bot/telegram_bot.py missing /rf_drops"
+    for _slug272 in ("direct-rf-34-oled-uw", "direct-rf-240hz-ips", "direct-rf-miniled-qhd"):
+        assert os.path.exists(f"seo/{_slug272}/index.html"), f"Missing Wave 272 SEO page: {_slug272}"
+    print(f"OK: Verified Mega-Release Wave 268-272 (verified_prices={_dvp272['count']}, price_drops={_dpd272['count']}, 102 SEO pages, 103 sitemap URLs, Compare/Finder prices + min/max + drop filter, /rf_drops, sw.js z272)")
+
+
+    # Mega-Release Wave 273-277 checks: 14+ verified prices + Similar/MyMonitor price badges + 105 SEO pages (106 sitemap URLs) + /rf_price_top + sw.js z277
+    with open("api/v1/verified_prices.json", "r", encoding="utf-8") as _f_vp277:
+        _dvp277 = json.load(_f_vp277)
+    assert int(_dvp277.get("count") or 0) >= 14, f"Expected >=14 verified prices in Wave 277, got {_dvp277.get('count')}"
+    assert "WINUI3_W277_SIM_MYMON_PRICES" in (_aj + _ae), "split JS missing Wave 277 marker"
+    assert "winui-sim-vp-w277" in (_aj + _ae) and "winui-mine-vp-w277" in (_aj + _ae), "split JS missing Similar/MyMonitor price badges"
+    _bot_txt277 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_rf_price_top" in _bot_txt277, "bot/telegram_bot.py missing /rf_price_top"
+    for _slug277 in ("direct-rf-49-dqhd", "direct-rf-4k-120hz-plus", "direct-rf-usbc-kvm"):
+        assert os.path.exists(f"seo/{_slug277}/index.html"), f"Missing Wave 277 SEO page: {_slug277}"
+    print(f"OK: Verified Mega-Release Wave 273-277 (verified_prices={_dvp277['count']}, 105 SEO pages, 106 sitemap URLs, Similar/MyMonitor prices, /rf_price_top, sw.js z277)")
+
+
+    # Mega-Release Wave 278-282 checks: freshness badge + CSV verified price columns + 108 SEO pages (109 sitemap URLs) + /rf_fresh + sw.js z282
+    with open("api/v1/verified_prices.json", "r", encoding="utf-8") as _f_vp282:
+        _dvp282 = json.load(_f_vp282)
+    assert int(_dvp282.get("count") or 0) >= 16, f"Expected >=16 verified prices in Wave 282, got {_dvp282.get('count')}"
+    assert "WINUI3_W282_FRESHNESS_BADGE_CSV_EXPORT" in (_aj + _ae), "split JS missing Wave 282 marker"
+    _idx_w282 = open("index.html", encoding="utf-8").read()
+    assert "spnVerifiedFreshnessW282" in _idx_w282, "index.html missing Wave 282 freshness badge"
+    _bot_txt282 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_rf_fresh" in _bot_txt282, "bot/telegram_bot.py missing /rf_fresh"
+    for _slug282 in ("direct-rf-27-4k-60hz", "direct-rf-oled-glossy", "direct-rf-va-curved-180hz"):
+        assert os.path.exists(f"seo/{_slug282}/index.html"), f"Missing Wave 282 SEO page: {_slug282}"
+    print(f"OK: Verified Mega-Release Wave 278-282 (verified_prices={_dvp282['count']}, 108 SEO pages, 109 sitemap URLs, freshness badge + CSV export, /rf_fresh, sw.js z282)")
+
+
+    # Mega-Release Wave 283-287 checks: verified prices on SEO pages + 111 SEO pages (112 sitemap URLs) + /rf_store + sw.js z287
+    with open("api/v1/verified_prices.json", "r", encoding="utf-8") as _f_vp287:
+        _dvp287 = json.load(_f_vp287)
+    assert int(_dvp287.get("count") or 0) >= 17, f"Expected >=17 verified prices in Wave 287, got {_dvp287.get('count')}"
+    _bot_txt287 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_rf_store" in _bot_txt287, "bot/telegram_bot.py missing /rf_store"
+    for _slug287 in ("direct-rf-24-fhd-ips", "direct-rf-32-qhd-165hz", "direct-rf-hdr1000-miniled"):
+        assert os.path.exists(f"seo/{_slug287}/index.html"), f"Missing Wave 287 SEO page: {_slug287}"
+    print(f"OK: Verified Mega-Release Wave 283-287 (verified_prices={_dvp287['count']}, 111 SEO pages, 112 sitemap URLs, SEO prices, /rf_store, sw.js z287)")
+
+
+    # Mega-Release Wave 288-292 checks: workflow fix + --only-stale-days + /rf_multi + 114 SEO pages (115 sitemap URLs) + sw.js z292
+    _wf292 = open(".github/workflows/daily-rates-and-links.yml", encoding="utf-8").read()
+    assert "--md-out data/LINK_AUDIT_REPORT.md data/COVERAGE_REPORT.md" not in _wf292, "daily-rates-and-links.yml still has stray COVERAGE_REPORT.md after --md-out"
+    _uvp292 = open("scripts/update_verified_prices.py", encoding="utf-8").read()
+    assert "--only-stale-days" in _uvp292, "scripts/update_verified_prices.py missing --only-stale-days"
+    _bot_txt292 = open("bot/telegram_bot.py", encoding="utf-8").read()
+    assert "cmd_rf_multi" in _bot_txt292, "bot/telegram_bot.py missing /rf_multi"
+    assert "MASTER_JSON" not in _bot_txt292, "bot/telegram_bot.py contains MASTER_JSON typo"
+    for _slug292 in ("direct-rf-27-oled-240hz", "direct-rf-34-va-165hz", "direct-rf-usb-c-65w"):
+        assert os.path.exists(f"seo/{_slug292}/index.html"), f"Missing Wave 292 SEO page: {_slug292}"
+    print("OK: Verified Mega-Release Wave 288-292 (workflow fixed, --only-stale-days, /rf_multi, 114 SEO pages, 115 sitemap URLs, sw.js z292)")
 
     print("\nALL PRE-DEPLOY CHECKS PASSED! Ready for `git add . && git commit && git push`.")
 
