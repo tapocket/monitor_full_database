@@ -13,11 +13,11 @@
     "version": "Wave 258-262 (2026-11-30)",
     "pricing_mode": "zeroed_awaiting_verified_prices",
     "cbr_rates": {
-      "USD_RUB": 82.08,
-      "EUR_RUB": 87.64,
-      "CNY_RUB": 12.3
+      "USD_RUB": 83.0,
+      "EUR_RUB": 88.5,
+      "CNY_RUB": 12.43
     },
-    "rates_updated_at": "2026-12-30"
+    "rates_updated_at": "2026-12-31"
   },
   "brand_normalization_rules": {
     "ARDOR GAMING": [

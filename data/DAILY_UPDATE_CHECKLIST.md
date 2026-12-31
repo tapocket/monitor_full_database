@@ -1,10 +1,10 @@
-# Ежедневный чеклист обновления `monitor_full_database` (2026-12-30)
+# Ежедневный чеклист обновления `monitor_full_database` (2026-12-31)
 
 ## Сводка состояния базы
 - Всего моделей в каталоге: **3431** (витрина РФ: 53, флагманы: 41)
 - Прямые карточки DNS `/product/`: **756** | Целевой поиск DNS `/search/`: **0**
-- История цен (`data/price_history/`): **2** файл(ов), **171** записей
-- Битые ссылки из последнего CI-аудита (404/410): **2**
+- История цен (`data/price_history/`): **2** файл(ов), **342** записей
+- Битые ссылки из последнего CI-аудита (404/410): **3**
 
 ## 1. Приоритет: новинки 2026 (OLED / Mini-LED) без ссылки на обзор
 Найдено **126** моделей (показаны первые 15):
@@ -51,6 +51,7 @@
 ## 4. Битые ссылки (404/410) к замене
 
 - [ ] **ASUS TUF Gaming VG27UQEL5A** (410): https://www.regard.ru/product/798417/monitor-asus-27-vg27uqel5a-tuf-gaming
+- [ ] **ASUS ROG Swift Pro PG248QP** (410): https://www.regard.ru/product/664454/monitor-asus-24-pg248qp-rog-swift-pro
 - [ ] **ASUS ROG Strix OLED XG27UCDMG** (410): https://www.dns-shop.ru/product/663356be23d0d9cb/265-monitor-asus-rog-strix-oled-xg27ucdmg-cernyj/
 
 ## Команды для обновления
@@ -62,6 +63,7 @@ python3 scripts/pre_deploy_check.py
 
 ## 5. Свежие обзоры и новости (RSS-радар TFTCentral / «Джун»)
 
+- [ ] **[TFTCentral]** Gigabyte Announce Their New Monitor Line-up for CES 2027 — https://tftcentral.co.uk/news/gigabyte-announce-their-new-monitor-line-up-for-ces-2027
 - [ ] **[TFTCentral]** Samsung Announce Their New Odyssey Gaming Monitor Line-up for CES 2027 — https://tftcentral.co.uk/news/samsung-announce-their-new-odyssey-gaming-monitor-line-up-for-ces-2027
 - [ ] **[TFTCentral]** Samsung Display Announce New QD-OLED Panels Reaching Up to 1,100Hz and 5K — https://tftcentral.co.uk/news/samsung-display-announce-new-qd-oled-panels-reaching-up-to-1100hz-and-5k
 - [ ] **[TFTCentral]** Z-EDGE AG34P — https://tftcentral.co.uk/best-settings/z-edge-ag34p-2
@@ -75,5 +77,4 @@ python3 scripts/pre_deploy_check.py
 - [ ] **[TFTCentral]** Samsung Odyssey G60H — https://tftcentral.co.uk/best-settings/samsung-odyssey-g60h-2
 - [ ] **[TFTCentral]** The LG UltraGear evo 45GX950C Brings Tandem WOLED to the 45″ OLED Market — https://tftcentral.co.uk/news/the-lg-ultragear-evo-45gx950c-brings-tandem-woled-to-the-45-oled-market
 - [ ] **[TFTCentral]** MSI MPG OLED 322URDX36 — https://tftcentral.co.uk/reviews/msi-mpg-oled-322urdx36
-- [ ] **[TFTCentral]** TCL Unleash the FFALCON 32U8B, a 32″ Mini-LED 4K Display with Dual-Mode — https://tftcentral.co.uk/news/tcl-unleash-the-ffalcon-32u8b-a-32-mini-led-4k-display-with-dual-mode
 - [ ] **[Джун (YouTube/TG)]** Видеообзор на канале «Джун» — https://youtu.be/Z8rs_atsDHI
