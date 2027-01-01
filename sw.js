@@ -1,4 +1,4 @@
-const CACHE_NAME = "monitor-db-cache-2026-12-31";
+const CACHE_NAME = "monitor-db-cache-2027-01-01";
 const PRECACHE_URLS = [
   "./",
   "./manifest.webmanifest",

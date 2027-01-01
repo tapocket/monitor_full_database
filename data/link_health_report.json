@@ -1,8 +1,8 @@
 {
-  "checked_at": "2026-12-31T14:06:21.713041Z",
+  "checked_at": "2027-01-01T14:44:22.517866Z",
   "total_checked": 120,
-  "ok": 70,
-  "restricted": 47,
+  "ok": 68,
+  "restricted": 49,
   "dead": 3,
   "error": 0,
   "dead_urls": [
